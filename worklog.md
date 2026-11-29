@@ -656,3 +656,14 @@ Addendum to Task 38: the owner reported the Features toggle is not visible in th
 Addendum to Task 38 (connector verification): exercised the updated skill end to end with the github_app connector. Verified working: connector auth and reach, PR read (PR 20, state open, mergeable_state clean, 2 commits, head 46bfb69), and check-run read (all 6 checks success: CodeQL, lint/typecheck/build pages, e2e sweep (do-harness verification set), Analyze actions/javascript-typescript/python). Verified blocked exactly as the skill predicts: github_app_issue_write create on do-harness-page returns 410 "Issues has been disabled in this repository" (has_issues still false via the REST read), confirming no connector tool bypasses a server-side feature toggle. The drafted issue text (E2E_PORT [env] split plus pkill cleanup scope) stays ready; per the skill it is recorded here until the owner flips Settings, General, Features, Issues, after which it can be filed in one call.
 
 Addendum to Task 38 (issue filed): after the owner enabled the Issues feature, github_app_issue_write created issue #21 (qa-e2e.sh: E2E_PORT override conflicts with [env], and cleanup kills unrelated servers) with the full drafted findings; the worklog record above was the holding place while the feature was off, per the skill's end-of-chain rule.
+## Task 39 - qa-e2e.sh: port single-sourced from do-harness.toml, PID-scoped cleanup (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: implement the two findings tracked in issue #21.
+
+Work Log:
+- Fix 1 (port split): scripts/qa-e2e.sh no longer accepts E2E_PORT. It reads WEB_AUDIT_BASE_URL out of the do-harness.toml [env] table (sed over the toml, exit 2 when missing or unparseable) and boots the standalone server on that port, then exports E2E_BASE_URL and WEB_AUDIT_BASE_URL from the same value. do-harness.toml [env] gains E2E_BASE_URL pinned to the same URL, so every sensor process receives both variables in lockstep and a caller-supplied port variable can no longer be split by [env] overriding the inherited environment.
+- Fix 2 (cleanup scope): the cleanup trap now kills only the process group the script launched (setsid makes the server a session leader, so its PGID equals its captured PID: kill -- -PID, falling back to plain kill), plus a wait to reap. The old pkill -f "standalone/server.js", which matched every standalone Next.js server on the machine, is gone.
+- Docs: the script header and the do-harness.toml [env] comment state the port contract (change WEB_AUDIT_BASE_URL in do-harness.toml to sweep on another port); CHANGELOG Unreleased Fixed gained the entry.
+
+Stage Summary: the sweep's failure modes from the PR 19 review are closed at the root: one port source (the [env] table the harness itself applies) and a cleanup that cannot touch processes it did not start.
