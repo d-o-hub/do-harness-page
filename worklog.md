@@ -637,3 +637,15 @@ Work Log:
 Stage Summary: after PR 18 merges, one manual "Run workflow" dispatch of apply-protection.yml lands and verifies the rule; the sandbox-blocked settings step is reduced to a single UI click.
 
 Addendum to Task 37: the dispatch-workflow approach is void. `administration` is not a valid GITHUB_TOKEN permission scope: GitHub rejects the workflow file at parse time (startup failure, zero jobs) and actionlint - including the latest 1.7.12 - reports the unknown scope. The workflow was removed in the same PR; branch protection on main requires the owner's UI or a PAT with admin scope. The one-time rule to apply: require PR + required check "lint, typecheck, build pages" (strict), 0 approvals, enforce_admins off, force pushes and deletions off.
+
+## Task 39 - qa-e2e.sh: port single-sourced from do-harness.toml, PID-scoped cleanup (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: implement the two findings tracked in issue #21.
+
+Work Log:
+- Fix 1 (port split): scripts/qa-e2e.sh no longer accepts E2E_PORT. It reads WEB_AUDIT_BASE_URL out of the do-harness.toml [env] table (sed over the toml, exit 2 when missing or unparseable) and boots the standalone server on that port, then exports E2E_BASE_URL and WEB_AUDIT_BASE_URL from the same value. do-harness.toml [env] gains E2E_BASE_URL pinned to the same URL, so every sensor process receives both variables in lockstep and a caller-supplied port variable can no longer be split by [env] overriding the inherited environment.
+- Fix 2 (cleanup scope): the cleanup trap now kills only the process group the script launched (setsid makes the server a session leader, so its PGID equals its captured PID: kill -- -PID, falling back to plain kill), plus a wait to reap. The old pkill -f "standalone/server.js", which matched every standalone Next.js server on the machine, is gone.
+- Docs: the script header and the do-harness.toml [env] comment state the port contract (change WEB_AUDIT_BASE_URL in do-harness.toml to sweep on another port); CHANGELOG Unreleased Fixed gained the entry.
+
+Stage Summary: the sweep's failure modes from the PR 19 review are closed at the root: one port source (the [env] table the harness itself applies) and a cleanup that cannot touch processes it did not start.

@@ -1,18 +1,54 @@
 #!/usr/bin/env bash
-# qa-e2e.sh — end-to-end QA sweep in one process: boots the standalone
+# qa-e2e.sh - end-to-end QA sweep in one process: boots the standalone
 # production server, then runs the do-harness verification set (lint,
 # typecheck, tests, and the web sensors including scripts/e2e.mjs) against
 # it. One process because background servers are reaped between tool calls.
 # Rebuild first: bun run build.
+#
+# The port is single-sourced from WEB_AUDIT_BASE_URL in the do-harness.toml
+# [env] table: the harness applies [env] over the caller's environment for
+# every sensor process, so a port chosen anywhere else would be silently
+# split between sensors. To sweep on another port, change WEB_AUDIT_BASE_URL
+# in do-harness.toml.
 set -u
 
-PORT="${E2E_PORT:-3000}"
+TOML_URL="$(sed -n 's/^WEB_AUDIT_BASE_URL[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' do-harness.toml | head -n 1)"
+if [ -z "$TOML_URL" ]; then
+  echo "qa-e2e.sh: WEB_AUDIT_BASE_URL not found in do-harness.toml [env]" >&2
+  exit 2
+fi
+PORT="${TOML_URL##*:}"
+case "$PORT" in
+  ''|*[!0-9]*)
+    echo "qa-e2e.sh: cannot parse a port from WEB_AUDIT_BASE_URL '$TOML_URL'" >&2
+    exit 2
+    ;;
+esac
+
+SERVER_PID=""
+PIDFILE=/tmp/do-harness-e2e-server.pid
 FAIL=0
 
-cleanup() { pkill -f "standalone/server.js" 2>/dev/null; }
+cleanup() {
+  if [ -n "$SERVER_PID" ]; then
+    # The pidfile names the session leader, so its process group id is its
+    # pid; kill the group, then fall back to the pid alone.
+    kill -- "-$SERVER_PID" 2>/dev/null || kill "$SERVER_PID" 2>/dev/null
+  fi
+  rm -f "$PIDFILE"
+}
 trap cleanup EXIT
 
-setsid nohup env FORCE_PORT=$PORT HOSTNAME=127.0.0.1 NODE_ENV=production bun .next/standalone/server.js </dev/null > /tmp/do-harness-e2e-server.log 2>&1 &
+rm -f "$PIDFILE"
+# setsid may fork, which would make $! the short-lived parent and not the
+# server; the inner sh records its own pid (the session leader) instead.
+setsid nohup sh -c 'echo $$ > "$1"; exec env FORCE_PORT="$2" HOSTNAME=127.0.0.1 NODE_ENV=production bun .next/standalone/server.js' sh "$PIDFILE" "$PORT" </dev/null > /tmp/do-harness-e2e-server.log 2>&1 &
+i=0
+while [ ! -s "$PIDFILE" ] && [ "$i" -lt 50 ]; do
+  sleep 0.1
+  i=$((i + 1))
+done
+SERVER_PID="$(cat "$PIDFILE" 2>/dev/null || true)"
 for i in $(seq 1 30); do
   sleep 1
   if node -e "fetch('http://127.0.0.1:$PORT').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then
@@ -20,8 +56,8 @@ for i in $(seq 1 30); do
   fi
 done
 
-export E2E_BASE_URL="http://127.0.0.1:$PORT"
-export WEB_AUDIT_BASE_URL="http://127.0.0.1:$PORT"
+export E2E_BASE_URL="$TOML_URL"
+export WEB_AUDIT_BASE_URL="$TOML_URL"
 export WEB_AUDIT_ROUTES="/"
 
 if command -v do-harness > /dev/null 2>&1; then
