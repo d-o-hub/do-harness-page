@@ -584,3 +584,5 @@ Work Log:
 - Verified: actionlint 1.7.7 exit 0 on both workflows.
 
 Stage Summary: every third-party action in CI is commit-SHA pinned, dependency advisories are visible in every CI run without gating on dev-only findings, and the remote carries no orphan branches.
+
+Addendum (same session, after PR 17 CI failed): the first version of the audit step was wrong. Local verification had piped bun audit through tail and read tail's exit code, masking that bun audit exits 1 when advisories exist - CI failed in 9s. Fixed with continue-on-error: true: the step still reports the advisory summary and shows as a failed step annotation, but the job and the required check stay green. Local exit codes must be read without a pipe.

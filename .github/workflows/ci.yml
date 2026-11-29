@@ -25,12 +25,12 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Informational: bun audit always exits 0 today, so this surfaces
-      # the advisory summary in the job log without gating. All current
-      # findings are build-toolchain dependencies that never ship in the
-      # static export.
+      # Informational: bun audit exits 1 when advisories exist, and all
+      # current findings are build-toolchain dependencies that never ship
+      # in the static export, so the step reports without gating the job.
       - name: Dependency audit (informational)
         run: bun audit
+        continue-on-error: true
 
       - name: Lint workflows (actionlint, pinned)
         run: |
