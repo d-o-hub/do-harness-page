@@ -198,6 +198,11 @@ Constraints:
 - The connector has no repository-settings tool. Feature toggles and branch
   protection remain owner actions in the web UI. Record them as manual steps
   instead of failing the task.
+- Never archive a repository that hosts a continuously deployed site, even
+  as cleanup after merging everything: archiving disables its Actions, so
+  CI and the GitHub Pages deploy stop and the published site freezes at
+  its last build. Housekeeping stops at stray branches, issues, and PRs.
+  Unarchiving restores the pipeline, but the site stays frozen until then.
 
 End of the fallback chain: when issue creation is refused because the
 repository has issues disabled, enablement is a web UI action at Settings,

@@ -70,3 +70,6 @@ to main; there are no site release tags.
   `gh` operation, repository feature toggles stay owner actions in the
   web UI, and while issues are disabled findings are recorded in the
   worklog instead of being dropped (2026-11-29, #20).
+- `AGENTS.md` and the harness skill state that this repository, as the
+  CLI's continuously deployed website, is never archived: archiving
+  disables Actions and freezes the live Pages deploy (2026-11-29).
