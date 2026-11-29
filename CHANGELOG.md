@@ -50,5 +50,11 @@ to main; there are no site release tags.
 - The axe sensor runner now creates an explicit browser context, as
   @axe-core/playwright requires, instead of crashing on analyze
   (2026-11-29).
+- The e2e sweep (`scripts/qa-e2e.sh`) takes its port from
+  `WEB_AUDIT_BASE_URL` in `do-harness.toml` instead of an `E2E_PORT`
+  variable, so the e2e and web audit sensors can no longer be split
+  across two ports by the harness `[env]` table overriding the caller's
+  environment, and the cleanup trap kills only the server process group
+  it launched instead of every matching standalone server (2026-11-29).
 - Destructive text on its own tint now passes WCAG AA in both themes
   through the new --destructive-ink token (2026-11-27).
