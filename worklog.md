@@ -649,3 +649,15 @@ Work Log:
 - Docs: the script header and the do-harness.toml [env] comment state the port contract (change WEB_AUDIT_BASE_URL in do-harness.toml to sweep on another port); CHANGELOG Unreleased Fixed gained the entry.
 
 Stage Summary: the sweep's failure modes from the PR 19 review are closed at the root: one port source (the [env] table the harness itself applies) and a cleanup that cannot touch processes it did not start.
+
+## Task 40 - Changelog updated with the merged PRs (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: "Can you update the changelog with the merged PRs?"
+
+Work Log:
+- CHANGELOG.md Unreleased entries from this session's merged PRs now carry PR references: #19 (sensor pack adoption, flow e2e suite, pulse dot removal, reflow, target size, label mismatch, axe runner context) and #22 (qa-e2e.sh port single-sourcing and scoped cleanup).
+- New "Internal" subsection for engineering PRs that are not site-visible, per the file header's scope: #18 (legacy branch-based deploy path removal) and #20 (harness skill GitHub delivery fallback docs) gained entries.
+- The changelog's Added/Changed/Fixed sections keep only user-visible site changes; worklog.md remains the engineering history.
+
+Stage Summary: every PR merged into main in this session is now traceable from the changelog by PR number, with site-visible and engineering changes separated per the file's stated scope.

@@ -12,11 +12,11 @@ to main; there are no site release tags.
   the Playwright viewport, axe accessibility, console, and bundled web-ui
   suites plus the repo's own lint, typecheck, test, and e2e sensors;
   `bun run qa:e2e` runs the whole verification set strict against the
-  built site (2026-11-29).
+  built site (2026-11-29, #19).
 - Flow-level e2e suite (`scripts/e2e.mjs`) in a new CI `e2e` job with a
   pinned do-harness install: navigation, theme switch, mobile menu,
   clipboard copy, branded 404, overflow matrix at 1440/768/390, and
-  visibility-gated animation advancement (2026-11-29).
+  visibility-gated animation advancement (2026-11-29, #19).
 
 - Release line in the Install section linking the latest do-harness
   release tag resolved at build time (2026-11-28).
@@ -30,7 +30,7 @@ to main; there are no site release tags.
 
 - Removed the always-on pulsing status dots from the loop panel and
   how-it-works diagrams; the sensor-grid running dot keeps its
-  state-bound pulse (2026-11-29).
+  state-bound pulse (2026-11-29, #19).
 - Mono annotation in the how-it-works footer raised from 11px to 12px
   (2026-11-27).
 - Static export reduced from 1.7 MB to 1.3 MB by removing unused
@@ -40,21 +40,33 @@ to main; there are no site release tags.
 
 - Horizontal reflow overflow at 320px: the nav action cluster pushed the
   document to 342px; the mobile Install shortcut now appears only from
-  640px up (the menu carries it below that) (2026-11-29).
+  640px up (the menu carries it below that) (2026-11-29, #19).
 - WCAG 2.5.8 target size on the desktop nav links, the how-it-works
   quickstart link, and the CTA adoption link (now at least 24px tall)
-  (2026-11-29).
+  (2026-11-29, #19).
 - WCAG 2.5.3 label-content-name-mismatch on the four loop-stage buttons:
   JSX strips the whitespace between the number and label spans, so the
-  visible text did not appear in the accessible name (2026-11-29).
+  visible text did not appear in the accessible name (2026-11-29, #19).
 - The axe sensor runner now creates an explicit browser context, as
   @axe-core/playwright requires, instead of crashing on analyze
-  (2026-11-29).
+  (2026-11-29, #19).
 - The e2e sweep (`scripts/qa-e2e.sh`) takes its port from
   `WEB_AUDIT_BASE_URL` in `do-harness.toml` instead of an `E2E_PORT`
   variable, so the e2e and web audit sensors can no longer be split
   across two ports by the harness `[env]` table overriding the caller's
   environment, and the cleanup trap kills only the server process group
-  it launched instead of every matching standalone server (2026-11-29).
+  it launched instead of every matching standalone server (2026-11-29,
+  #22).
 - Destructive text on its own tint now passes WCAG AA in both themes
   through the new --destructive-ink token (2026-11-27).
+
+### Internal
+
+- Removed the deprecated branch-based deploy path: `deploy-gh-pages.sh`,
+  its `deploy:pages` npm script, and the origin `gh-pages` branch; the
+  Actions artifact pipeline is the sole publisher (2026-11-29, #18).
+- Harness skill (`.agents/skills/harness/SKILL.md`) documents the GitHub
+  delivery fallback: `github_app` connector tools take over a blocked
+  `gh` operation, repository feature toggles stay owner actions in the
+  web UI, and while issues are disabled findings are recorded in the
+  worklog instead of being dropped (2026-11-29, #20).
