@@ -10,7 +10,11 @@ The single-page marketing site for
 [github.com/d-o-hub/do-harness](https://github.com/d-o-hub/do-harness):
 Next.js 16 (App Router, Turbopack, standalone output) and Tailwind
 v4. One page, ten sections, no CMS, no database, no
-server state beyond a cached GitHub star fetch.
+server state beyond a cached GitHub star fetch. This repository is
+the CLI's live, continuously deployed website and is **never
+archived**: archiving disables Actions and freezes the GitHub Pages
+deploy at its last build. If the site is ever superseded, hand over
+to a replacement through a documented pull request instead.
 
 ## Commands
 
@@ -107,6 +111,11 @@ server state beyond a cached GitHub star fetch.
 8. **Tokens only.** Colors come from the OKLCH variables in
    `globals.css`; never hardcode a hex. Both light and dark themes
    must be verified for any visual change.
+9. **Never archive this repository.** It hosts the CLI's live
+   website; archiving disables Actions, so CI and the continuous
+   GitHub Pages deploy stop and the published site freezes at its
+   last build. Cleanup of stray branches, issues, or PRs is fine;
+   archiving the repo is not.
 
 ## Definition of done
 

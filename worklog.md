@@ -679,3 +679,15 @@ Work Log:
 - The changelog's Added/Changed/Fixed sections keep only user-visible site changes; worklog.md remains the engineering history.
 
 Stage Summary: every PR merged into main in this session is now traceable from the changelog by PR number, with site-visible and engineering changes separated per the file's stated scope.
+
+## Task 41 - Never-archive rule for the site repo (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: "do-harness is the cli, do-harness-page is the website for the cli never archived. update .md skills agents.md to prevent the same issue again"
+
+Work Log:
+- Owner correction recorded: do-harness is the CLI; do-harness-page is its website and is never archived. This session's pre-archive sweep had already cleaned the stray branches and proven the snapshot green, but the archive itself is off the table for this repo.
+- AGENTS.md: "What this is" now states the repo is the CLI's live, continuously deployed website and is never archived (archiving disables Actions and freezes the Pages deploy); Hard rules gained rule 9 so an archive proposal fails review, with the boundary drawn: stray branches, issues, and PRs are fair cleanup, archiving the repo is not.
+- .agents/skills/harness/SKILL.md: the GitHub Delivery constraints gained the general rule for any consumer repo: never archive a repository hosting a continuously deployed site as post-merge cleanup; unarchiving restores the pipeline but the site stays frozen until then.
+
+Stage Summary: the archive suggestion from this session is now a documented defect: both the repo contract (AGENTS.md rule 9) and the transferable harness guide (SKILL.md constraint) block it for any future session in this or any continuously deployed repo.
