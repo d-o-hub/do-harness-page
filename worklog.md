@@ -587,7 +587,7 @@ Stage Summary: every third-party action in CI is commit-SHA pinned, dependency a
 
 Addendum (same session, after PR 17 CI failed): the first version of the audit step was wrong. Local verification had piped bun audit through tail and read tail's exit code, masking that bun audit exits 1 when advisories exist - CI failed in 9s. Fixed with continue-on-error: true: the step still reports the advisory summary and shows as a failed step annotation, but the job and the required check stay green. Local exit codes must be read without a pipe.
 
-## Task 36 - do-harness web pack: e2e suite, sensor fixes, page a11y fixes (2026-11-29)
+## Task 37 - do-harness web pack: e2e suite, sensor fixes, page a11y fixes (2026-11-29)
 
 Agent: Vibe Code (Z.ai)
 Task: "install the do-harness cli and use it with skills" - adopt the upstream harness as this repo's own coding workflow and let its web sensor pack drive the UI/UX and e2e work.
@@ -608,3 +608,32 @@ Work Log:
 - Verified: `do-harness verify --set verification --strict` all 8 sensors PASS (web-ui-tests, viewport-ux, a11y, console, e2e, lint, typecheck, test); bun run lint zero warnings; bunx tsc --noEmit zero errors; bun run build:pages exit 0; bun test tests/ 6 pass / 0 fail; impeccable detect on the served page drops both pulsing-dot findings (remaining advisories: overused-font Space Grotesk, pinned brand choice; em-dash advisory counts CLI -- flags, zero em dashes in src).
 
 Stage Summary: the harness now guards its own documentation site - one command (bun run qa:e2e) runs the strict verification set over the built site, the web sensors were fixed to measure honestly, and every finding they surfaced (reflow, target size, label mismatch, decorative pulse) is fixed and regression-covered by the suite that found it.
+## Task 36 - Remove the legacy Pages pipeline (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: "set up branch protection for main and remove the legacy Pages pipeline" - repo-file half: retire the deprecated branch-based deploy path.
+
+Work Log:
+- Pages API confirms build_type "workflow" (source "GitHub Actions"); all recent deploy-pages.yml runs green, so the Actions artifact pipeline is the sole publisher. The legacy pages-build-deployment system workflow last fired 2026-11-21 and only triggers on pushes to a legacy branch.
+- scripts/deploy-gh-pages.sh deleted (DEPRECATED since Task 31; worklog history above preserves the record).
+- package.json: deploy:pages script removed (its only target is gone).
+- DEPLOY.md section 3 rewritten: documents the deploy-pages.yml artifact pipeline, the workflow_dispatch redeploy path, and the upstream-release.yml cadence instead of the stale "Deploy from a branch" setup.
+- next.config.ts: stale "gh-pages branch" comment corrected.
+- Remaining manual items (settings mutations, pending owner decision on strictness): branch protection on main, deletion of the origin gh-pages branch.
+
+Stage Summary: the only deploy path is the Actions artifact pipeline; the deprecated script, its npm script, and the stale docs that could re-arm the legacy builder are gone.
+
+## Task 37 - Branch protection on main via dispatch workflow (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: continuation of Task 36 request: apply branch protection for main.
+
+Work Log:
+- Direct settings mutation from the sandbox is blocked (same API restriction recorded in Task 33), so the rule ships as .github/workflows/apply-protection.yml: workflow_dispatch only, GITHUB_TOKEN with administration: write, idempotent PUT of the classic branch-protection rule plus a verification step that prints the landed rule to the step log.
+- Rule chosen (option 2, confirmed with the owner): merge via PR with required check "lint, typecheck, build pages" (strict, up-to-date branches), 0 approvals, enforce_admins false (admin bypass for emergencies), no force pushes, no deletions.
+- The workflow uses no third-party actions (gh api only), so no SHA pinning applies; actionlint in CI covers the YAML.
+- Remote-side cleanup completed alongside Task 36: origin gh-pages branch deleted (Pages build_type "workflow" confirmed first; nothing publishes from it).
+
+Stage Summary: after PR 18 merges, one manual "Run workflow" dispatch of apply-protection.yml lands and verifies the rule; the sandbox-blocked settings step is reduced to a single UI click.
+
+Addendum to Task 37: the dispatch-workflow approach is void. `administration` is not a valid GITHUB_TOKEN permission scope: GitHub rejects the workflow file at parse time (startup failure, zero jobs) and actionlint - including the latest 1.7.12 - reports the unknown scope. The workflow was removed in the same PR; branch protection on main requires the owner's UI or a PAT with admin scope. The one-time rule to apply: require PR + required check "lint, typecheck, build pages" (strict), 0 approvals, enforce_admins off, force pushes and deletions off.

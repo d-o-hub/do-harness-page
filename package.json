@@ -8,7 +8,6 @@
     "start": "NODE_ENV=production FORCE_PORT=3000 bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
     "build:pages": "sh scripts/build-pages.sh",
-    "deploy:pages": "sh scripts/deploy-gh-pages.sh",
     "qa:e2e": "bun run build && sh scripts/qa-e2e.sh"
   },
   "dependencies": {
