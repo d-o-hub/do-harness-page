@@ -42,6 +42,7 @@
     "src/components/ui",
     "src/hooks/use-toast.ts",
     "src/lib/db.ts",
-    "examples"
+    "examples",
+    "scripts/archive"
   ]
 }

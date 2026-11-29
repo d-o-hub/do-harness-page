@@ -79,6 +79,19 @@ export function Install({
               Read install.sh before running it.
             </a>
           </p>
+          {latestVersion && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Latest release:{' '}
+              <a
+                href={`${REPO_URL}/releases/tag/${latestVersion}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              >
+                {latestVersion}
+              </a>
+            </p>
+          )}
         </Reveal>
 
         <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">

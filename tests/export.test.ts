@@ -30,6 +30,8 @@ describe("static export", () => {
     const match = html.match(/data-release-version="([^"]*)"/);
     if (!match) return;
     expect(match[1]).toMatch(/^v\d+\.\d+\.\d+/);
+    expect(html).toContain("Latest release:");
+    expect(html).toContain(`releases/tag/${match[1]}`);
   });
 
   test("robots.txt carries the Sitemap line", () => {

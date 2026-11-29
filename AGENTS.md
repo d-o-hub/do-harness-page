@@ -34,6 +34,8 @@ server state beyond a cached GitHub star fetch.
   infrastructure.
 - `scripts/og.html` — source of truth for `public/og.png`.
 - `scripts/qa-prod.sh` — one-shot production QA sweep.
+- `scripts/archive/` — one-off evidence scripts referenced by
+  historical worklog entries; kept for history, not current tooling.
 - `DESIGN.md` — the design token reference: full color/typography/
   shape/motion inventory with values, semantic rules, and the
   extension checklist. Keep it in sync with `globals.css`.
