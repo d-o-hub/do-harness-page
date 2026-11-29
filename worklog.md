@@ -571,3 +571,18 @@ Work Log:
 - Verified: bun run lint exit 0 (zero warnings); bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun test 6 pass / 0 fail.
 
 Stage Summary: the resolved upstream release tag is now user-visible on the page (marker and badge cannot drift apart per the smoke test), the site has a user-facing changelog, and scripts/ reads as current tooling with one-off evidence archived and excluded from typecheck.
+
+## Task 35 - SHA-pin Actions, informational dependency audit, stray branch cleanup (2026-11-28)
+
+Agent: Vibe Code (Z.ai)
+Task: "next" - continue the audit plan onto the supply-chain tier: pin GitHub Actions by commit SHA, surface dependency advisories in CI, clean up the branch this workflow recreated after PR 10 merged.
+
+Work Log:
+- All seven `uses:` references across ci.yml and deploy-pages.yml now pin commit SHAs (verified real commit objects via the GitHub API, version kept as a trailing comment): checkout@v5, setup-bun@v2, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5. Supply-chain hardening: a moved or hijacked version tag can no longer inject code into CI.
+- Informational `bun audit` step added to ci.yml after install. Verified locally: bun audit always exits 0 today (no fail-on flag exists), so the step is a log-surface for the advisory summary, not a gate. Current state on the lockfile: 28 advisories (19 high), all in build-toolchain dependencies (eslint, babel, next transitive deps such as browserslist, minimatch, picomatch, js-yaml) that never ship in the static export, so none are production-relevant.
+- Deleted the stray origin branch vibe/ci-hardening-e3a486: the previous session's post-merge push recreated it after GitHub auto-deleted the merged PR 10 head; the Task 34 commit it carried was cherry-picked into PR 16 as 07e646d, so nothing was lost.
+- Verified: actionlint 1.7.7 exit 0 on both workflows.
+
+Stage Summary: every third-party action in CI is commit-SHA pinned, dependency advisories are visible in every CI run without gating on dev-only findings, and the remote carries no orphan branches.
+
+Addendum (same session, after PR 17 CI failed): the first version of the audit step was wrong. Local verification had piped bun audit through tail and read tail's exit code, masking that bun audit exits 1 when advisories exist - CI failed in 9s. Fixed with continue-on-error: true: the step still reports the advisory summary and shows as a failed step annotation, but the job and the required check stay green. Local exit codes must be read without a pipe.
