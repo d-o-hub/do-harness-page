@@ -7,6 +7,6 @@
 - [ ] `bun run lint` exits 0 (zero warnings)
 - [ ] `bunx tsc --noEmit` exits 0 (zero errors, whole repo)
 - [ ] `bun run build:pages` exits 0
-- [ ] `bun test` passes (export smoke)
+- [ ] `bun test tests/` passes (export smoke)
 - [ ] `DESIGN.md` synced if tokens/typography/motion changed
 - [ ] `worklog.md` entry appended

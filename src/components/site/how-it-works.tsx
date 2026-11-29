@@ -401,7 +401,7 @@ export function HowItWorks() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-h-5 items-center gap-2.5">
               <span
-                className="size-1.5 shrink-0 animate-pulse rounded-full bg-signal motion-reduce:animate-none"
+                className="size-1.5 shrink-0 rounded-full bg-signal"
                 aria-hidden="true"
               />
               <p
@@ -415,7 +415,7 @@ export function HowItWorks() {
               href="https://github.com/d-o-hub/do-harness/blob/main/docs/adoption.md"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-foreground underline-offset-4 hover:underline"
+              className="inline-flex min-h-6 shrink-0 items-center gap-1.5 text-[13px] font-medium text-foreground underline-offset-4 hover:underline"
             >
               Per-ecosystem quickstarts in docs/adoption.md
               <ArrowUpRight className="size-3.5" aria-hidden="true" />

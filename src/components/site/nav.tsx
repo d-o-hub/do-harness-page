@@ -111,7 +111,7 @@ export function Nav({ stars }: { stars: number | null }) {
             <a
               key={l.href}
               href={l.href}
-              className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              className="inline-flex min-h-6 items-center text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               {l.label}
             </a>
@@ -121,7 +121,7 @@ export function Nav({ stars }: { stars: number | null }) {
         <div className="flex items-center gap-1.5">
           <a
             href="#install"
-            className="inline-flex h-11 items-center px-1 font-mono text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground md:hidden"
+            className="hidden h-11 items-center px-1 font-mono text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground sm:inline-flex md:hidden"
           >
             Install
           </a>

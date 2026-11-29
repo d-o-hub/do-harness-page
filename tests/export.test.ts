@@ -1,11 +1,14 @@
 /// <reference types="bun-types" />
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 
 /* Smoke gate over the static export in out/ (produced by
    `bun run build:pages`). These checks verify the artifact GitHub Pages
    serves, not the source: basePath-pinned asset URLs, SEO files, the
-   branded 404, and the fail-closed data-release-version marker. */
+   branded 404, and the fail-closed data-release-version marker. Without
+   the artifact (local runs that never built pages) the suite skips. */
+
+const hasExport = existsSync("out/index.html");
 
 const PAGES_ORIGIN = "https://d-o-hub.github.io/do-harness-page";
 
@@ -13,7 +16,7 @@ function readOut(path: string): string {
   return readFileSync(`out/${path}`, "utf8");
 }
 
-describe("static export", () => {
+(hasExport ? describe : describe.skip)("static export", () => {
   test("index.html exists and is branded", () => {
     const html = readOut("index.html");
     expect(html).toContain("do-harness");

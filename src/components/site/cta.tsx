@@ -44,7 +44,7 @@ export function Cta() {
               href={ADOPTION_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-1 text-[15px] font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
+              className="inline-flex min-h-6 w-fit items-center gap-1 text-[15px] font-medium text-muted-foreground underline-offset-4 transition-colors duration-150 hover:text-foreground hover:underline"
             >
               Read the adoption guide
               <ArrowUpRight
