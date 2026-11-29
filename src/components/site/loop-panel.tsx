@@ -46,7 +46,7 @@ function Node({
       onMouseEnter={onPin}
       onFocus={onPin}
       onClick={onPin}
-      aria-label={`Stage ${n}: ${label}`}
+      aria-label={`Stage ${n} ${label}`}
       aria-pressed={active}
       className={`flex flex-col items-start gap-0.5 rounded-lg border px-3 py-2.5 text-left transition-colors duration-500 ${
         active ? 'border-signal/50 bg-signal-tint' : 'border-border bg-background'
@@ -57,7 +57,7 @@ function Node({
           active ? 'text-signal-ink' : 'text-muted-foreground'
         }`}
       >
-        {n}
+        {n}{' '}
       </span>
       <span className="font-mono text-[13px] leading-none text-foreground">
         {label}
@@ -184,7 +184,7 @@ export function LoopPanel() {
       {/* The explanation line, bound to the active stage. */}
       <div className="mt-5 flex min-h-6 items-center gap-2.5 border-t border-border pt-4">
         <span
-          className="size-1.5 shrink-0 animate-pulse rounded-full bg-signal motion-reduce:animate-none"
+          className="size-1.5 shrink-0 rounded-full bg-signal"
           aria-hidden="true"
         />
         <p

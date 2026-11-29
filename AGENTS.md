@@ -21,6 +21,7 @@ server state beyond a cached GitHub star fetch.
 | `bun run start` | Run the standalone production server (`PORT` env selects the port) |
 | `bun run lint` | ESLint — must exit with **zero warnings** |
 | `bunx tsc --noEmit` | Typecheck — must exit with **zero errors** (no filters; `skills/` is excluded in tsconfig) |
+| `bun run qa:e2e` | Build, boot the standalone server, and run the full do-harness verification set (lint, typecheck, tests, e2e flows, web sensors) under `--strict` |
 
 ## Repository map
 
@@ -34,6 +35,9 @@ server state beyond a cached GitHub star fetch.
   infrastructure.
 - `scripts/og.html` — source of truth for `public/og.png`.
 - `scripts/qa-prod.sh` — one-shot production QA sweep.
+- `scripts/qa-e2e.sh` — one-shot e2e sweep: boots the standalone server, then runs `do-harness verify --set verification --strict` (or the web sensors directly when the do-harness CLI is not installed). Requires `bun run build` first; `bun run qa:e2e` chains both.
+- `scripts/e2e.mjs` — flow-level e2e suite (navigation, theme switch, mobile menu, clipboard, branded 404, overflow matrix, visibility-gated animation). Prints `SKIP:` and exits 0 with no server at `E2E_BASE_URL`; fails closed on any failed check.
+- `do-harness.toml` + `scripts/web-ui/` + the `scripts/*-audit.mjs` runners — the do-harness web sensor pack (viewport text audit, axe a11y, console noise, plus local-only perf/visual/i18n runners). `do-harness verify --set verification --changed` is the change gate; the repo's own `lint`/`typecheck`/`test`/`e2e` sensors wrap the same commands CI runs.
 - `scripts/archive/` — one-off evidence scripts referenced by
   historical worklog entries; kept for history, not current tooling.
 - `DESIGN.md` — the design token reference: full color/typography/
@@ -52,9 +56,11 @@ server state beyond a cached GitHub star fetch.
 - `.github/workflows/ci.yml` — CI on push/PR runs the definition-of-done
   gates (lint, typecheck) plus the static export
   (`bun run build:pages`), an actionlint check on the workflow YAMLs,
-  and `bun test` over `tests/export.test.ts`, which smoke-checks the
+  and `bun test tests/` over `tests/export.test.ts`, which smoke-checks the
   exported artifact in `out/` (basePath URLs, robots/sitemap, branded
-  404, release marker format). Keep it in sync when a gate changes.
+  404, release marker format). A second `e2e` job builds the standalone
+  bundle and runs `scripts/qa-e2e.sh` with the do-harness CLI (pinned
+  install). Keep it in sync when a gate changes.
 - `.agents/skills/impeccable/` — external design skill pack
   (impeccable v4.8.0): 24 design commands plus a 62-rule slop
   detector. Copilot integration lives in `.github/` (agents, hooks,

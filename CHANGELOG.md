@@ -8,6 +8,16 @@ to main; there are no site release tags.
 
 ### Added
 
+- do-harness web sensor pack adopted in this repo: `do-harness.toml` with
+  the Playwright viewport, axe accessibility, console, and bundled web-ui
+  suites plus the repo's own lint, typecheck, test, and e2e sensors;
+  `bun run qa:e2e` runs the whole verification set strict against the
+  built site (2026-11-29).
+- Flow-level e2e suite (`scripts/e2e.mjs`) in a new CI `e2e` job with a
+  pinned do-harness install: navigation, theme switch, mobile menu,
+  clipboard copy, branded 404, overflow matrix at 1440/768/390, and
+  visibility-gated animation advancement (2026-11-29).
+
 - Release line in the Install section linking the latest do-harness
   release tag resolved at build time (2026-11-28).
 - Export smoke tests in CI: `bun test` verifies the static export in
@@ -18,6 +28,9 @@ to main; there are no site release tags.
 
 ### Changed
 
+- Removed the always-on pulsing status dots from the loop panel and
+  how-it-works diagrams; the sensor-grid running dot keeps its
+  state-bound pulse (2026-11-29).
 - Mono annotation in the how-it-works footer raised from 11px to 12px
   (2026-11-27).
 - Static export reduced from 1.7 MB to 1.3 MB by removing unused
@@ -25,5 +38,17 @@ to main; there are no site release tags.
 
 ### Fixed
 
+- Horizontal reflow overflow at 320px: the nav action cluster pushed the
+  document to 342px; the mobile Install shortcut now appears only from
+  640px up (the menu carries it below that) (2026-11-29).
+- WCAG 2.5.8 target size on the desktop nav links, the how-it-works
+  quickstart link, and the CTA adoption link (now at least 24px tall)
+  (2026-11-29).
+- WCAG 2.5.3 label-content-name-mismatch on the four loop-stage buttons:
+  JSX strips the whitespace between the number and label spans, so the
+  visible text did not appear in the accessible name (2026-11-29).
+- The axe sensor runner now creates an explicit browser context, as
+  @axe-core/playwright requires, instead of crashing on analyze
+  (2026-11-29).
 - Destructive text on its own tint now passes WCAG AA in both themes
   through the new --destructive-ink token (2026-11-27).
