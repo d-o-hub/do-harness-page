@@ -586,3 +586,33 @@ Work Log:
 Stage Summary: every third-party action in CI is commit-SHA pinned, dependency advisories are visible in every CI run without gating on dev-only findings, and the remote carries no orphan branches.
 
 Addendum (same session, after PR 17 CI failed): the first version of the audit step was wrong. Local verification had piped bun audit through tail and read tail's exit code, masking that bun audit exits 1 when advisories exist - CI failed in 9s. Fixed with continue-on-error: true: the step still reports the advisory summary and shows as a failed step annotation, but the job and the required check stay green. Local exit codes must be read without a pipe.
+
+## Task 36 - Remove the legacy Pages pipeline (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: "set up branch protection for main and remove the legacy Pages pipeline" - repo-file half: retire the deprecated branch-based deploy path.
+
+Work Log:
+- Pages API confirms build_type "workflow" (source "GitHub Actions"); all recent deploy-pages.yml runs green, so the Actions artifact pipeline is the sole publisher. The legacy pages-build-deployment system workflow last fired 2026-11-21 and only triggers on pushes to a legacy branch.
+- scripts/deploy-gh-pages.sh deleted (DEPRECATED since Task 31; worklog history above preserves the record).
+- package.json: deploy:pages script removed (its only target is gone).
+- DEPLOY.md section 3 rewritten: documents the deploy-pages.yml artifact pipeline, the workflow_dispatch redeploy path, and the upstream-release.yml cadence instead of the stale "Deploy from a branch" setup.
+- next.config.ts: stale "gh-pages branch" comment corrected.
+- Remaining manual items (settings mutations, pending owner decision on strictness): branch protection on main, deletion of the origin gh-pages branch.
+
+Stage Summary: the only deploy path is the Actions artifact pipeline; the deprecated script, its npm script, and the stale docs that could re-arm the legacy builder are gone.
+
+## Task 37 - Branch protection on main via dispatch workflow (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: continuation of Task 36 request: apply branch protection for main.
+
+Work Log:
+- Direct settings mutation from the sandbox is blocked (same API restriction recorded in Task 33), so the rule ships as .github/workflows/apply-protection.yml: workflow_dispatch only, GITHUB_TOKEN with administration: write, idempotent PUT of the classic branch-protection rule plus a verification step that prints the landed rule to the step log.
+- Rule chosen (option 2, confirmed with the owner): merge via PR with required check "lint, typecheck, build pages" (strict, up-to-date branches), 0 approvals, enforce_admins false (admin bypass for emergencies), no force pushes, no deletions.
+- The workflow uses no third-party actions (gh api only), so no SHA pinning applies; actionlint in CI covers the YAML.
+- Remote-side cleanup completed alongside Task 36: origin gh-pages branch deleted (Pages build_type "workflow" confirmed first; nothing publishes from it).
+
+Stage Summary: after PR 18 merges, one manual "Run workflow" dispatch of apply-protection.yml lands and verifies the rule; the sandbox-blocked settings step is reduced to a single UI click.
+
+Addendum to Task 37: the dispatch-workflow approach is void. `administration` is not a valid GITHUB_TOKEN permission scope: GitHub rejects the workflow file at parse time (startup failure, zero jobs) and actionlint - including the latest 1.7.12 - reports the unknown scope. The workflow was removed in the same PR; branch protection on main requires the owner's UI or a PAT with admin scope. The one-time rule to apply: require PR + required check "lint, typecheck, build pages" (strict), 0 approvals, enforce_admins off, force pushes and deletions off.

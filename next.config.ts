@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 /* Output mode is chosen at build time:
    - default      -> "standalone" (self-contained server for the platform deploy)
-   - PAGES_EXPORT=1 -> "export"  (static bundle for GitHub Pages, gh-pages branch)
+   - PAGES_EXPORT=1 -> "export"  (static bundle for GitHub Pages)
    The Pages target serves the site from a repository subpath, so export mode
    also pins basePath to the repo name and drops server-only config: custom
    headers are not possible on GitHub Pages, and output:"export" rejects them. */
