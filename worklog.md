@@ -555,3 +555,19 @@ Work Log:
 - Verified: bun install --frozen-lockfile clean; bun run lint exit 0 (zero warnings); bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun test 6 pass / 0 fail.
 
 Stage Summary: CI now verifies the exported artifact itself (the thing Pages serves) with a zero-dependency bun test suite, workflow YAML is actionlint-guarded against the Task 29 failure class, the deploy job is bounded by a timeout, the repo carries MIT + SECURITY.md + a PR template, and the only remaining manual item is enabling branch protection on main.
+
+## Task 34 - Release badge, CHANGELOG, scripts/archive (2026-11-28)
+
+Agent: Vibe Code (Z.ai)
+Task: "yes" - continue the audit plan onto the remaining items: visible release surfacing (item 5), changelog/tagging story (item 6), worklog/scripts archival (item 7).
+
+Work Log:
+- Release line added to the Install section (install.tsx): "Latest release: <tag>" rendered only when getLatestRelease resolves, linking the upstream release tag page. Copy follows hard rule 2 (checkable claim, link text is the version). Sandbox cannot reach api.github.com, so the rendered badge was verified by typecheck + the conditional test coupling, not visually; CI deploys resolve the tag and will render it live.
+- tests/export.test.ts extended: when the data-release-version marker renders, the export must also carry "Latest release:" and the releases/tag link, so the marker and the visible line cannot drift apart.
+- CHANGELOG.md added (Keep-a-Changelog shape): user-visible site changes only, dated, with an explicit statement that the site deploys continuously and has no site release tags. Engineering history stays in worklog.md. Seeded from worklog Tasks 31-34 facts.
+- 16 one-off evidence scripts git-mv'd to scripts/archive/ (verify-15/16/18/19.sh, live-deliver-581befb1.py, live-variant-board.py, audit-reprobe.sh, audit-scan.sh, critique-a-shots.sh, critique-b-scan.sh, crop_how.py, daemonize.py, diag-terminal.sh, measure-js.sh, probe-install-states.tsx, capture-host.py) with a README. Reference check first: only scripts/publish.sh (DEPLOY.md), scripts/og.html + scripts/qa-prod.sh (AGENTS.md), and scripts/verify-ssr.sh (current SSR QA, cited by a live audit doc) stay in scripts/; the .agents impeccable new-work.md "daemonizes" hit is prose, not a script reference.
+- tsconfig excludes scripts/archive (same pattern as skills/examples): the archived probe-install-states.tsx has a relative import that only resolved from its old path and broke next build's typecheck.
+- AGENTS.md repository map: scripts/archive bullet added.
+- Verified: bun run lint exit 0 (zero warnings); bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun test 6 pass / 0 fail.
+
+Stage Summary: the resolved upstream release tag is now user-visible on the page (marker and badge cannot drift apart per the smoke test), the site has a user-facing changelog, and scripts/ reads as current tooling with one-off evidence archived and excluded from typecheck.
