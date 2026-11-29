@@ -195,9 +195,22 @@ Constraints:
 - The connector covers hosted objects only. Local work (clone, branch,
   commit, `git push`) stays on the CLI; the file-write tools are remote
   commits of last resort when a local push is impossible.
-- The connector has no repository-settings tool. Feature toggles (Settings,
-  General, Features, Issues) and branch protection remain owner actions in
-  the web UI. Record them as manual steps instead of failing the task.
+- The connector has no repository-settings tool. Feature toggles and branch
+  protection remain owner actions in the web UI. Record them as manual steps
+  instead of failing the task.
+
+End of the fallback chain: when issue creation is refused because the
+repository has issues disabled, enablement is a web UI action at Settings,
+General, "Features" (the checkbox is labeled Issues; documented at
+[Disabling issues](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/disabling-issues)),
+and no tool in the session changes it. The toggle sits on the repo's own
+Settings page, below the repository name and description section and above
+"Pull Requests"; if it is not visible, confirm the URL is
+`https://github.com/<owner>/<repo>/settings` for the target repository and
+that the signed-in account holds admin. While the feature stays off, record
+the finding under the current Task entry in `worklog.md` (or `plans/` for
+distilled guides) and surface the enablement URL in the delivery report; do
+not file the issue in an unrelated repository without asking.
 
 ## New-Repo Adoption (Dogfood Rule)
 
