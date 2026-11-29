@@ -637,3 +637,16 @@ Work Log:
 Stage Summary: after PR 18 merges, one manual "Run workflow" dispatch of apply-protection.yml lands and verifies the rule; the sandbox-blocked settings step is reduced to a single UI click.
 
 Addendum to Task 37: the dispatch-workflow approach is void. `administration` is not a valid GITHUB_TOKEN permission scope: GitHub rejects the workflow file at parse time (startup failure, zero jobs) and actionlint - including the latest 1.7.12 - reports the unknown scope. The workflow was removed in the same PR; branch protection on main requires the owner's UI or a PAT with admin scope. The one-time rule to apply: require PR + required check "lint, typecheck, build pages" (strict), 0 approvals, enforce_admins off, force pushes and deletions off.
+
+## Task 38 - Harness skill: github connector fallback for blocked gh CLI (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: "update the skill to use the github connector if available if gh cli is not working"
+
+Work Log:
+- .agents/skills/harness/SKILL.md gained a "GitHub Delivery (CLI First, Connector Fallback)" section: gh CLI and plain git stay the default delivery path; a connector fallback triggers on auth failure, a sandbox refusal of a mutating API call (the "Mutating GitHub API calls are not allowed" response recorded in Tasks 33 and 37), a repository feature the CLI path cannot reach such as disabled issues, or a rate limit that survives one retry.
+- The section pins the procedure used in this session: list_tools with a capability query, get_tool for the exact parameter schema before the first call, then an operation-to-tool table (issue write, issue read/list, comments, PR create/update/read/list, reviews, merge, update-branch, file writes, branch creation) naming the github_app tools observed in this session.
+- Constraints recorded: the connector covers hosted objects only (local git stays on the CLI), and it has no repository-settings tool, so feature toggles and branch protection remain owner actions in the web UI and are recorded as manual steps rather than task failures.
+- Gotchas gained one line: after one gh api mutation refusal, route the operation through a connector tool instead of re-running the command.
+
+Stage Summary: the delivery path that the sandbox kept blocking (gh api PATCH, issue creation on a repo with issues disabled) is now a documented fallback in the harness skill, so the next session maps a blocked gh call to a github_app connector tool in one step instead of rediscovering it.
