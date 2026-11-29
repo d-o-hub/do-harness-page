@@ -638,6 +638,24 @@ Stage Summary: after PR 18 merges, one manual "Run workflow" dispatch of apply-p
 
 Addendum to Task 37: the dispatch-workflow approach is void. `administration` is not a valid GITHUB_TOKEN permission scope: GitHub rejects the workflow file at parse time (startup failure, zero jobs) and actionlint - including the latest 1.7.12 - reports the unknown scope. The workflow was removed in the same PR; branch protection on main requires the owner's UI or a PAT with admin scope. The one-time rule to apply: require PR + required check "lint, typecheck, build pages" (strict), 0 approvals, enforce_admins off, force pushes and deletions off.
 
+## Task 38 - Harness skill: github connector fallback for blocked gh CLI (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: "update the skill to use the github connector if available if gh cli is not working"
+
+Work Log:
+- .agents/skills/harness/SKILL.md gained a "GitHub Delivery (CLI First, Connector Fallback)" section: gh CLI and plain git stay the default delivery path; a connector fallback triggers on auth failure, a sandbox refusal of a mutating API call (the "Mutating GitHub API calls are not allowed" response recorded in Tasks 33 and 37), a repository feature the CLI path cannot reach such as disabled issues, or a rate limit that survives one retry.
+- The section pins the procedure used in this session: list_tools with a capability query, get_tool for the exact parameter schema before the first call, then an operation-to-tool table (issue write, issue read/list, comments, PR create/update/read/list, reviews, merge, update-branch, file writes, branch creation) naming the github_app tools observed in this session.
+- Constraints recorded: the connector covers hosted objects only (local git stays on the CLI), and it has no repository-settings tool, so feature toggles and branch protection remain owner actions in the web UI and are recorded as manual steps rather than task failures.
+- Gotchas gained one line: after one gh api mutation refusal, route the operation through a connector tool instead of re-running the command.
+
+Stage Summary: the delivery path that the sandbox kept blocking (gh api PATCH, issue creation on a repo with issues disabled) is now a documented fallback in the harness skill, so the next session maps a blocked gh call to a github_app connector tool in one step instead of rediscovering it.
+
+Addendum to Task 38: the owner reported the Features toggle is not visible in the GitHub UI. Verified against the live official docs (docs.github.com, "Disabling issues", fetched 2026-11-29): the toggle still lives at Settings, General, "Features", checkbox Issues, on the repository's own /settings page. The repo is user-owned, not archived, not a fork, and the owner account holds admin, so the section should render. The github_app connector inventory (75 tools queried) confirms no repository-settings or update-repository tool exists, so no automated enablement path is available in this session. The skill's GitHub Delivery section now documents the end of the fallback chain: while issues stay disabled, findings are recorded under the current Task entry in worklog.md and the enablement URL is surfaced to the owner; do not file the issue in an unrelated repository without asking.
+
+Addendum to Task 38 (connector verification): exercised the updated skill end to end with the github_app connector. Verified working: connector auth and reach, PR read (PR 20, state open, mergeable_state clean, 2 commits, head 46bfb69), and check-run read (all 6 checks success: CodeQL, lint/typecheck/build pages, e2e sweep (do-harness verification set), Analyze actions/javascript-typescript/python). Verified blocked exactly as the skill predicts: github_app_issue_write create on do-harness-page returns 410 "Issues has been disabled in this repository" (has_issues still false via the REST read), confirming no connector tool bypasses a server-side feature toggle. The drafted issue text (E2E_PORT [env] split plus pkill cleanup scope) stays ready; per the skill it is recorded here until the owner flips Settings, General, Features, Issues, after which it can be filed in one call.
+
+Addendum to Task 38 (issue filed): after the owner enabled the Issues feature, github_app_issue_write created issue #21 (qa-e2e.sh: E2E_PORT override conflicts with [env], and cleanup kills unrelated servers) with the full drafted findings; the worklog record above was the holding place while the feature was off, per the skill's end-of-chain rule.
 ## Task 39 - qa-e2e.sh: port single-sourced from do-harness.toml, PID-scoped cleanup (2026-11-29)
 
 Agent: Vibe Code (Z.ai)
