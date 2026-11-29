@@ -1,0 +1,56 @@
+name: Apply branch protection
+
+# One-time settings bootstrap: applies branch protection to main through
+# the classic branch-protection API. Manual dispatch only, so the rule
+# cannot be silently changed by a push; re-dispatching re-applies the
+# same rule (idempotent).
+#
+# Rule: merge main only through a PR with the "lint, typecheck, build
+# pages" check green (strict: branches must be up to date), no approval
+# requirement (0), admins may bypass (enforce_admins: false). No force
+# pushes, no deletions.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  administration: write
+
+jobs:
+  protect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: PUT branch protection on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' '{
+            "required_status_checks": {
+              "strict": true,
+              "checks": [{"context": "lint, typecheck, build pages"}]
+            },
+            "enforce_admins": false,
+            "required_pull_request_reviews": {
+              "dismiss_stale_reviews": false,
+              "require_code_owner_reviews": false,
+              "required_approving_review_count": 0
+            },
+            "restrictions": null,
+            "allow_force_pushes": false,
+            "allow_deletions": false,
+            "required_conversation_resolution": false,
+            "lock_branch": false
+          }' | gh api --method PUT "/repos/${{ github.repository }}/branches/main/protection" --input -
+
+      - name: Verify the rule landed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/${{ github.repository }}/branches/main/protection" \
+            --jq '{required_checks: .required_status_checks.contexts,
+                   strict: .required_status_checks.strict,
+                   require_pr: (.required_pull_request_reviews != null),
+                   admins_bypass: (.enforce_admins.enabled | not)}'

@@ -601,3 +601,16 @@ Work Log:
 - Remaining manual items (settings mutations, pending owner decision on strictness): branch protection on main, deletion of the origin gh-pages branch.
 
 Stage Summary: the only deploy path is the Actions artifact pipeline; the deprecated script, its npm script, and the stale docs that could re-arm the legacy builder are gone.
+
+## Task 37 - Branch protection on main via dispatch workflow (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: continuation of Task 36 request: apply branch protection for main.
+
+Work Log:
+- Direct settings mutation from the sandbox is blocked (same API restriction recorded in Task 33), so the rule ships as .github/workflows/apply-protection.yml: workflow_dispatch only, GITHUB_TOKEN with administration: write, idempotent PUT of the classic branch-protection rule plus a verification step that prints the landed rule to the step log.
+- Rule chosen (option 2, confirmed with the owner): merge via PR with required check "lint, typecheck, build pages" (strict, up-to-date branches), 0 approvals, enforce_admins false (admin bypass for emergencies), no force pushes, no deletions.
+- The workflow uses no third-party actions (gh api only), so no SHA pinning applies; actionlint in CI covers the YAML.
+- Remote-side cleanup completed alongside Task 36: origin gh-pages branch deleted (Pages build_type "workflow" confirmed first; nothing publishes from it).
+
+Stage Summary: after PR 18 merges, one manual "Run workflow" dispatch of apply-protection.yml lands and verifies the rule; the sandbox-blocked settings step is reduced to a single UI click.
