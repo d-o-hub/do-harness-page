@@ -49,15 +49,17 @@ and drops the `headers()` block (Pages cannot set custom headers).
 ```sh
 bun run build:pages   # static export into out/ (NEXT_PUBLIC_SITE_URL
                       # defaults to https://d-o-hub.github.io/do-harness-page)
-bun run deploy:pages  # build:pages + force-push out/ to the gh-pages branch
-                      # of d-o-hub/do-harness-page (GITHUB_TOKEN or existing
-                      # git credentials required)
 ```
 
-One-time repo setup (already done for do-harness-page): Settings →
-Pages → Source: "Deploy from a branch", branch `gh-pages`, folder
-`/(root)`. The export includes a `.nojekyll` so the `_next/` tree is
-served untouched.
+Publishing is handled by `.github/workflows/deploy-pages.yml`: every
+push to main runs `build:pages`, uploads `out/` as a Pages artifact,
+and publishes it atomically through `actions/deploy-pages`. The Pages
+source is "GitHub Actions" (`build_type: workflow` in the Pages API);
+there is no deploy branch. A manual redeploy is a `workflow_dispatch`
+of that workflow, and `upstream-release.yml` dispatches it on a 6h
+schedule to keep the rendered release tag current.
+The export includes a `.nojekyll` so the `_next/` tree is served
+untouched.
 
 Export-mode differences to know about:
 

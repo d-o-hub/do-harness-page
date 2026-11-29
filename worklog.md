@@ -586,3 +586,18 @@ Work Log:
 Stage Summary: every third-party action in CI is commit-SHA pinned, dependency advisories are visible in every CI run without gating on dev-only findings, and the remote carries no orphan branches.
 
 Addendum (same session, after PR 17 CI failed): the first version of the audit step was wrong. Local verification had piped bun audit through tail and read tail's exit code, masking that bun audit exits 1 when advisories exist - CI failed in 9s. Fixed with continue-on-error: true: the step still reports the advisory summary and shows as a failed step annotation, but the job and the required check stay green. Local exit codes must be read without a pipe.
+
+## Task 36 - Remove the legacy Pages pipeline (2026-11-29)
+
+Agent: Vibe Code (Z.ai)
+Task: "set up branch protection for main and remove the legacy Pages pipeline" - repo-file half: retire the deprecated branch-based deploy path.
+
+Work Log:
+- Pages API confirms build_type "workflow" (source "GitHub Actions"); all recent deploy-pages.yml runs green, so the Actions artifact pipeline is the sole publisher. The legacy pages-build-deployment system workflow last fired 2026-11-21 and only triggers on pushes to a legacy branch.
+- scripts/deploy-gh-pages.sh deleted (DEPRECATED since Task 31; worklog history above preserves the record).
+- package.json: deploy:pages script removed (its only target is gone).
+- DEPLOY.md section 3 rewritten: documents the deploy-pages.yml artifact pipeline, the workflow_dispatch redeploy path, and the upstream-release.yml cadence instead of the stale "Deploy from a branch" setup.
+- next.config.ts: stale "gh-pages branch" comment corrected.
+- Remaining manual items (settings mutations, pending owner decision on strictness): branch protection on main, deletion of the origin gh-pages branch.
+
+Stage Summary: the only deploy path is the Actions artifact pipeline; the deprecated script, its npm script, and the stale docs that could re-arm the legacy builder are gone.
