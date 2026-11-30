@@ -751,3 +751,5 @@ Work Log:
 - Gates: lint and typecheck exit 0 on the merged branch; CI on push covers build pages, e2e sweep, and CodeQL, which must re-scan the updated regex.
 
 Stage Summary: PR 26 now carries the full fix for alert 10 with the newline gap alert 14 flagged in review closed, and the branch is current with main so a single squash merge lands both.
+
+Addendum to Task 43 (merge hand-off): all six PR 28 checks passed (CI lint/typecheck/build pages, strict e2e sweep, CodeQL, three Analyze jobs). The owner asked for the merge; both execution paths were refused by the session's policy layer, not by GitHub: the gh CLI merge and the github_app_merge_pull_request connector both answered a blanket "merge is not allowed". No retry loop, per the skill. State handed to the owner: PR 28 ready for review, CI green on the verified head, mergeable state clean. One click remains: the squash merge in the GitHub UI (suggested subject: "fix: archived Task 18 probe runs again, import path corrected (#28)").
