@@ -47,6 +47,24 @@ function readOut(path: string): string {
     expect(llms).toContain("# do-harness");
     expect(llms).toContain("https://github.com/d-o-hub/do-harness");
     expect(llms).toContain("npx do-harness init");
+    expect(llms).toContain("llms-full.txt");
+  });
+
+  test("llms-full.txt ships the expanded agent text", () => {
+    const full = readOut("llms-full.txt");
+    expect(full).toContain("# do-harness");
+    expect(full).toContain("npx do-harness init");
+    expect(full).toContain("2 VACUOUS");
+    expect(full).toContain("agent_state.db");
+    expect(full).toContain("NIST AI RMF 1.0");
+  });
+
+  test("security.txt is published under .well-known", () => {
+    const security = readOut(".well-known/security.txt");
+    expect(security).toContain(
+      "Contact: https://github.com/d-o-hub/do-harness/security/advisories/new",
+    );
+    expect(security).toMatch(/^Expires: \d{4}-\d{2}-\d{2}T/m);
   });
 
   test("sitemap.xml lists the canonical page URL", () => {

@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next'
 
-/* Generated robots.txt. The explicit social-crawler entries carry
-   over from the previous static file; the Sitemap line resolves
-   against NEXT_PUBLIC_SITE_URL (localhost fallback in dev). The URL
-   is joined as a relative path so subpath origins keep the path,
-   new URL('/sitemap.xml', base) would drop it (GitHub Pages serves
-   from /<repo>/, so the joined form is the safe one). */
+/* Generated robots.txt. The explicit social-crawler and AI-retrieval
+   entries document who is welcome (the wildcard Allow already admits
+   them); the Sitemap line resolves against NEXT_PUBLIC_SITE_URL
+   (localhost fallback in dev). The URL is joined as a relative path so
+   subpath origins keep the path, new URL('/sitemap.xml', base) would
+   drop it (GitHub Pages serves from /<repo>/, so the joined form is the
+   safe one). */
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
@@ -18,6 +19,17 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: ['Googlebot', 'Bingbot', 'Twitterbot', 'facebookexternalhit'],
+        allow: '/',
+      },
+      {
+        userAgent: [
+          'GPTBot',
+          'ClaudeBot',
+          'PerplexityBot',
+          'Google-Extended',
+          'CCBot',
+          'Amazonbot',
+        ],
         allow: '/',
       },
       { userAgent: '*', allow: '/' },

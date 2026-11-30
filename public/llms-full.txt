@@ -1,0 +1,108 @@
+# do-harness
+
+> A compiled agent-execution harness CLI. Feedforward guides shape what the
+> agent writes; feedback sensors verify what shipped. One command (`init`)
+> scaffolds the contract, the skills, the sensors, and the workspace; agents
+> and CI pass the same checks before code ships. Success is a workspace that
+> answers "done?" with an exit code.
+
+This file is the expanded text version of llms.txt. It carries the full
+claims of the marketing page so an agent can quote them without rendering
+the site. The source repository is the source of truth for docs and the
+install script.
+
+## Repository
+
+- [Source and docs](https://github.com/d-o-hub/do-harness)
+- [Adoption quickstarts](https://github.com/d-o-hub/do-harness/blob/main/docs/adoption.md)
+- [Skills catalog](https://github.com/d-o-hub/do-harness/blob/main/docs/skills.md)
+- [Compliance mapping](https://github.com/d-o-hub/do-harness/blob/main/docs/compliance.md)
+- [install.sh (read before piping)](https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh)
+
+## Install
+
+```sh
+npx do-harness init
+curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh | sh
+cargo binstall do-harness
+cargo install do-harness --locked
+```
+
+- npx: zero install on Linux and macOS, Node 18 and up.
+- Shell: checksum-verified binary into ~/.local/bin.
+- Cargo: prebuilt release through cargo-binstall.
+- Source: compile the current release on a Rust 1.85+ toolchain.
+
+## How the loop works
+
+One contract, read in two directions: feedforward guides shape what the
+agent writes, feedback sensors decide whether the result is done.
+
+1. Feedforward: the agent loads one guide (AGENTS.md plus .agents/skills/),
+   not the whole corpus, before it codes.
+2. Execution: the agent edits. Tasks are sensor gated; every executed
+   command is recorded.
+3. Feedback: verify returns exit 0 GREEN or exit 1 RED.
+4. Learning: repeated failures distill into new skills.
+
+The stages are enforced at pre-commit, commit-msg, pre-push, and CI
+--strict.
+
+## What init scaffolds
+
+`do-harness init` writes the contract, the skills, the sensors, and the
+state store into the repository. Existing files are left untouched unless
+you pass --force.
+
+- Language packs: rust, node, web, generic. Each pack selects the sensors
+  that fit the stack. The web pack adds axe accessibility, console noise,
+  performance, visual diff, and i18n sensors on top of Playwright and
+  Lighthouse.
+- Git hooks: pre-commit, commit-msg, pre-push. A fast sensor set on commit,
+  the full suite on push.
+- Evidence and metrics: verify --record writes each sensor result into
+  agent_state.db, append-only. audit-chain recomputes the hash chain and
+  reports the first divergence. dora derives deployment metrics straight
+  from git history, deterministic and read-only. metrics pr reports
+  time-to-green and pushes per green.
+- Compliance mapping: one command prints the mapping to the frameworks
+  listed below.
+
+## Key facts
+
+- Exit codes: 0 GREEN (all sensors passed), 1 RED (a sensor failed),
+  2 VACUOUS (zero sensors, nothing proven). init reports GREEN, RED, or
+  VACUOUS, and exits non-zero on RED. VACUOUS is part of the contract: a
+  check that cannot fail never reads as green.
+- Strike halt: with --record, every sensor result is written to
+  agent_state.db as a beat and bumps that sensor's error signature. Three
+  consecutive failures and the sensor is halted: it stops running and
+  reports failed until the fix lands.
+- Agent compatibility: the harness wraps the workspace loop, so it works
+  with coding agents like Claude Code and Codex. Guides and sensors are
+  files the agent reads; the verdict is an exit code any tool can read.
+- Platforms: prebuilt binaries for Linux, macOS, and Windows; the installer
+  verifies the SHA-256 checksum before anything lands on PATH.
+- CI gate: `do-harness verify --format json --evidence .do-harness/evidence.json --strict`
+- Wire-up: `do-harness init`, then `do-harness hook install`, then
+  `do-harness verify --set verification --changed --strict`.
+- Runtime: Rust and libSQL under the hood. MIT licensed.
+
+## Compliance
+
+do-harness enforces deterministic, computational controls over the agent
+development loop: build-time verification sensors, workflow gates,
+tamper-evident logs, and machine-readable evidence artifacts. It claims
+build-loop assurance, not runtime policy.
+
+`do-harness compliance` prints the mapping to:
+
+- OWASP Agentic Top 10 (2026)
+- NIST AI RMF 1.0
+- EU AI Act
+- SOC 2
+
+The green path is dogfooded: CI runs init and verify on every push of the
+harness repository, and the test suite drives the real binary on fresh
+workspaces, asserting the pack goes green, then red once the crate is
+removed.
