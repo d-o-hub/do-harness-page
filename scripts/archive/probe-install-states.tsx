@@ -6,7 +6,7 @@
  * render.
  */
 import { renderToString } from 'react-dom/server'
-import { Install } from '../src/components/site/install'
+import { Install } from '../../src/components/site/install'
 
 const fakeHash = 'ab'.repeat(32)
 
