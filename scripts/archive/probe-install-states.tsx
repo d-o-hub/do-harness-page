@@ -28,7 +28,12 @@ const success = renderToString(
   />,
 )
 // React separates adjacent text nodes with <!-- --> markers in SSR output.
-const clean = success.replace(/<!--.*?-->/g, '')
+let clean = success
+let previous: string
+do {
+  previous = clean
+  clean = clean.replace(/<!--[\s\S]*?-->/g, '')
+} while (clean !== previous)
 const ok3 = /fetched\s+18:09\s+UTC/.test(clean)
 const ok4 = success.includes(fakeHash)
 const ok5 = success.includes('sha256') && !success.includes('sha256 unavailable')

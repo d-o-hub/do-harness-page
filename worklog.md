@@ -724,3 +724,17 @@ Work Log:
 Stage Summary: the review's cheap high-value items are done (320px + 1024 matrix, cross-browser CI, reduced-motion and theme-persistence e2e, FAQ + FAQPage schema, mobile scroll lock, star a11y). Deferred with reasons: interactive verify replay (design-heavy, needs the impeccable flow), "what's new" release strip (third GitHub fetch, needs layout pass), forced-colors/prefers-contrast tokens (DESIGN.md sync contract), mobile menu focus trap (needs a focus-trap decision).
 
 Addendum to Task 43 (CI round 1 fixes): the first CI run failed on two findings. (1) viewport-ux text-overlap: closed details answers in FAQ expose layout boxes under modern Chromium's content-visibility-hidden details content, which the geometry probe (skips only zero-area rects) reads as overlapping the next summary; fixed with a `details:not([open]) .faq-answer` display:none rule in globals.css, the class documented in DESIGN.md's component table. (2) e2e firefox: Playwright cannot grant clipboard-read/write outside Chromium; the clipboard read-back check is now chromium-only (the click still fires elsewhere). The run also exposed the delivery blocker behind "CI never started": the PR sat CONFLICTING with main after PR 25 merged, so GitHub could not build the merge ref and the pull_request event produced no run; resolved by unshallowing and rebasing onto origin/main (the worklog Task 42 collision was resolved by renumbering this entry to Task 43).
+
+## Task 43 - CodeQL alert 10 autofix PR: newline-safe comment stripping (2026-11-30)
+
+Agent: Vibe Code (Z.ai)
+Task: "address https://github.com/d-o-hub/do-harness-page/pull/26"
+
+Work Log:
+- PR 26 (Copilot Autofix for code scanning alert 10, incomplete multi-character sanitization) changed scripts/archive/probe-install-states.tsx from a single-pass `replace(/<!--.*?-->/g, '')` to a convergence loop, so removal that exposes a new `<!--...-->` pattern is also stripped. CodeQL reviewed the new code and flagged alert 14 (bad HTML filtering regexp): `.` does not match newlines, so a multi-line comment marker would survive.
+- The loop regex is now `/<!--[\s\S]*?-->/g`: the `[\s\S]` class matches across newlines (alert 14) while the convergence loop keeps the alert 10 fix. Per HTML semantics a comment ends at its first `-->`, so the non-greedy first-terminated match is the correct parse for marker-like input; React SSR only emits balanced `<!-- -->` text separators.
+- Branch updated with main (merge, no conflicts) so the PR merges clean.
+- Verification: strip logic exercised under bun against 8 cases (plain markers, multiple markers, the assertion's `fetched 18:09` adjacency, a multi-line marker, a nested marker, no markers, trailing marker, whitespace preservation) - all match a real HTML parser's output; `bun run lint` 0 warnings; `bunx tsc --noEmit` 0 errors. Note: `bun scripts/archive/probe-install-states.tsx` cannot run on main or this branch because its `../src/...` import predates the scripts/archive/ move (Task 16); pre-existing, untouched here.
+- Gates: lint and typecheck exit 0 on the merged branch; CI on push covers build pages, e2e sweep, and CodeQL, which must re-scan the updated regex.
+
+Stage Summary: PR 26 now carries the full fix for alert 10 with the newline gap alert 14 flagged in review closed, and the branch is current with main so a single squash merge lands both.
