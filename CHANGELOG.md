@@ -77,4 +77,4 @@ to main; there are no site release tags.
   scripts (`scripts/publish.sh`, `scripts/verify-ssr.sh`) made portable
   again: repo-relative paths, pidfile-scoped server cleanup, node-fetch
   health checks, and `FORCE_PORT` where the standalone pin reads it
-  (2026-11-30).
+  (2026-11-30, #25).
