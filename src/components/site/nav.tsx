@@ -72,6 +72,7 @@ function ThemeToggle() {
 export function Nav({ stars }: { stars: number | null }) {
   const [open, setOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -81,6 +82,25 @@ export function Nav({ stars }: { stars: number | null }) {
       if (e.key === 'Escape') {
         setOpen(false)
         menuButtonRef.current?.focus()
+        return
+      }
+      /* Tab cycles inside the header while the menu is open: the rest of
+         the page is locked behind the body scroll lock, so focus that
+         escapes the header would land on unreachable content. */
+      if (e.key === 'Tab' && headerRef.current) {
+        const focusables = headerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled])',
+        )
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
     document.addEventListener('keydown', onKey)
@@ -98,7 +118,7 @@ export function Nav({ stars }: { stars: number | null }) {
         : `${stars}`
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-background">
       <nav
         aria-label="Main"
         className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 md:px-8"

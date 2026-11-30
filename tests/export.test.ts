@@ -42,6 +42,13 @@ function readOut(path: string): string {
     expect(robots).toContain(`Sitemap: ${PAGES_ORIGIN}/sitemap.xml`);
   });
 
+  test("llms.txt ships with the repo and install links", () => {
+    const llms = readOut("llms.txt");
+    expect(llms).toContain("# do-harness");
+    expect(llms).toContain("https://github.com/d-o-hub/do-harness");
+    expect(llms).toContain("npx do-harness init");
+  });
+
   test("sitemap.xml lists the canonical page URL", () => {
     const sitemap = readOut("sitemap.xml");
     expect(sitemap).toContain(`<loc>${PAGES_ORIGIN}</loc>`);

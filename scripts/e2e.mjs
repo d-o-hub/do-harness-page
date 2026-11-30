@@ -136,6 +136,15 @@ async function runSuite(browserName) {
       await button.click();
       const menu = page.locator("#mobile-nav");
       assert.ok(await menu.isVisible(), "menu not visible after open");
+      await page.evaluate(() => {
+        const els = document.querySelector("header").querySelectorAll("a[href], button:not([disabled])");
+        els[els.length - 1].focus();
+      });
+      await page.keyboard.press("Tab");
+      assert.ok(
+        await page.evaluate(() => !!document.activeElement.closest("header")),
+        "Tab from the last header element escaped the menu trap",
+      );
       await page.keyboard.press("Escape");
       assert.equal(await menu.count() === 0 || !(await menu.isVisible()), true, "menu still visible after Escape");
       assert.ok(await page.getByRole("button", { name: "Open menu" }).isVisible(), "focus did not return to the menu button");

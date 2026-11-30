@@ -8,6 +8,13 @@ to main; there are no site release tags.
 
 ### Added
 
+- `public/llms.txt` for agent discovery: repo and install links, the
+  exit-code contract, and the CI gate, asserted by an export smoke
+  test (2026-11-29).
+- `prefers-contrast: more` border hardening and a `forced-colors`
+  (Windows High Contrast) edge for the fill-only controls, both
+  documented in DESIGN.md (2026-11-29).
+
 - FAQ section with a `FAQPage` JSON-LD block generated from the same
   question list, nav and mobile-menu link included; answers state only
   claims checkable against the upstream repo (2026-11-29).
@@ -38,7 +45,8 @@ to main; there are no site release tags.
 
 ### Changed
 
-- Mobile menu locks body scroll while open; GitHub star count announced
+- Mobile menu locks body scroll while open and traps Tab focus inside
+  the header; GitHub star count announced
   via visually-hidden text instead of an `aria-label` on a non-interactive
   span (2026-11-29).
 
