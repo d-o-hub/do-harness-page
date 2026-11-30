@@ -32,7 +32,7 @@ let clean = success
 let previous: string
 do {
   previous = clean
-  clean = clean.replace(/<!--.*?-->/g, '')
+  clean = clean.replace(/<!--[\s\S]*?-->/g, '')
 } while (clean !== previous)
 const ok3 = /fetched\s+18:09\s+UTC/.test(clean)
 const ok4 = success.includes(fakeHash)
