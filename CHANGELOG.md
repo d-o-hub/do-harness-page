@@ -92,3 +92,6 @@ to main; there are no site release tags.
   again: repo-relative paths, pidfile-scoped server cleanup, node-fetch
   health checks, and `FORCE_PORT` where the standalone pin reads it
   (2026-11-30, #25).
+- The archived Task 18 probe (`scripts/archive/probe-install-states.tsx`)
+  is runnable again: its import path was broken one level by the archive
+  move (2026-11-30).

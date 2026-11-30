@@ -708,6 +708,19 @@ Work Log:
 Stage Summary: the two scripts DEPLOY.md and the audit docs still reference are runnable on any machine again: repo-relative, port-truthful (FORCE_PORT), curl-free, and scoped cleanup, with the README giving the repo a front door that states the never-archive rule.
 
 Addendum to Task 42 (merge hand-off): the owner asked for the merge after review. Both execution paths were refused by the session's policy layer, not by GitHub: the gh CLI merge and the github_app_merge_pull_request connector (the Task 38 fallback, called with expectedHeadSha pinned to 0681241) both answered a blanket "merge is not allowed" for this session. No retry loop, per the skill. State handed to the owner: PR 25 marked ready for review (draft flag cleared via the connector), CI green on the final head (lint/typecheck/build pages, e2e sweep strict, CodeQL), mergeable state clean. One click remains: the squash merge in the GitHub UI.
+
+## Task 43 - Archived Task 18 probe made runnable again (2026-11-30)
+
+Agent: Vibe Code (Z.ai)
+Task: follow-up to the PR 26 review: fix the archived probe's import path.
+
+Work Log:
+- Reviewing PR 26 (CodeQL alerts 10 and 14 on the comment-stripping regex in scripts/archive/probe-install-states.tsx) surfaced a pre-existing breakage: the file imports '../src/components/site/install', which resolved correctly from scripts/ but broke when the archive move (Task with PR 16) put the file one directory deeper. The probe has been unrunnable since; no gate covers archived scripts, so CI never caught it.
+- Fix: the import now reads '../../src/components/site/install'. One line, nothing else; the PR 26 convergence-loop fix is untouched.
+- Verification: bun run scripts/archive/probe-install-states.tsx now exits 0 with all four branches PASS (null checksum degraded line, success hash + stamp, versioned marker, versionless fallback). The PR 26 loop was additionally verified standalone against five cases (single, multiple, multi-line, nested-marker trap, no marker), all correct. No other file under scripts/archive/ carries a relative import.
+- Gates: lint 0 warnings, tsc 0 errors, build:pages exit 0, bun test 6/6.
+
+Stage Summary: the Task 18 evidence script referenced by the worklog runs again from its archived location, so a future session can re-prove the Install section's degraded and versioned render branches instead of trusting the historical output.
 ## Task 43 - Site review follow-ups: FAQ section, e2e coverage, responsive + a11y fixes (2026-11-29)
 
 Agent: Vibe Code (Z.ai)
@@ -738,3 +751,5 @@ Work Log:
 - Gates: lint and typecheck exit 0 on the merged branch; CI on push covers build pages, e2e sweep, and CodeQL, which must re-scan the updated regex.
 
 Stage Summary: PR 26 now carries the full fix for alert 10 with the newline gap alert 14 flagged in review closed, and the branch is current with main so a single squash merge lands both.
+
+Addendum to Task 43 (merge hand-off): all six PR 28 checks passed (CI lint/typecheck/build pages, strict e2e sweep, CodeQL, three Analyze jobs). The owner asked for the merge; both execution paths were refused by the session's policy layer, not by GitHub: the gh CLI merge and the github_app_merge_pull_request connector both answered a blanket "merge is not allowed". No retry loop, per the skill. State handed to the owner: PR 28 ready for review, CI green on the verified head, mergeable state clean. One click remains: the squash merge in the GitHub UI (suggested subject: "fix: archived Task 18 probe runs again, import path corrected (#28)").
