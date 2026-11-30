@@ -235,6 +235,12 @@
     background: var(--primary);
     color: var(--primary-foreground);
   }
+  /* Closed FAQ answers must leave no layout boxes: modern Chromium hides
+     details content via content-visibility, which keeps geometry that the
+     text-overlap sensor reads as overlapping the next summary. */
+  details:not([open]) .faq-answer {
+    display: none;
+  }
   @media (hover: hover) and (pointer: fine) {
     .copy-ink:hover {
       background: color-mix(in oklab, var(--primary) 86%, var(--background));

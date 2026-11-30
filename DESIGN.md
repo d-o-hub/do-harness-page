@@ -203,6 +203,7 @@ Defined in `globals.css` under `@layer components`:
 | `.chip-tinted` | signal-tint fill, signal-ink text, no border |
 | `.cmd` | mono 13px command row, muted fill, hairline border, radius 8px |
 | `.flow-line` / `.flow-arrow` | diagram connectors at 34% muted-foreground |
+| `.faq-answer` | FAQ answer body; `display: none` while its `<details>` is closed (closed content must leave no layout boxes) |
 | `.flow-label` | mono 11px label on background, masks the line it interrupts |
 | `.flow-signal` | modifier: the loop-back edge renders in signal colors |
 | `.flow-dot-*` | 7px signal dot with a 3px background halo, travels an edge once per activation; the span is an invisible transform-animated wrapper, the dot is `::after` |
