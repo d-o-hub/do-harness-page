@@ -1,0 +1,90 @@
+import { ChevronDown } from 'lucide-react'
+import { Reveal } from './reveal'
+
+/* Every answer must stay checkable against the upstream repo and the
+   page itself (PRODUCT.md principle 1): no benchmark numbers, no
+   adoption claims, no testimonial language. The JSON-LD at the bottom
+   is generated from this same list, so the two can never drift. */
+const FAQS = [
+  {
+    q: 'What is do-harness?',
+    a: 'A compiled agent-execution harness CLI. Feedforward guides shape what the agent writes; feedback sensors verify what shipped. One command (init) scaffolds the contract, the skills, the sensors, and the workspace, and success answers "done?" with an exit code.',
+  },
+  {
+    q: 'What do the exit codes mean?',
+    a: '0 is GREEN (pass), 1 is RED (fail), 2 is VACUOUS (a check that cannot fail in this workspace). VACUOUS is part of the contract: a sensor that reports nothing verifiable never reads as green.',
+  },
+  {
+    q: 'Which platforms run it?',
+    a: 'Prebuilt binaries for Linux, macOS, and Windows. The install script checks the SHA-256 checksum before anything lands on PATH, and the page shows the checksum it fetched.',
+  },
+  {
+    q: 'Does it work with my coding agent?',
+    a: 'It wraps the workspace loop, so it works with coding agents like Claude Code and Codex. Guides and sensors are files the agent reads; the verdict is an exit code any tool can read.',
+  },
+  {
+    q: 'How does CI run the same gates?',
+    a: 'The hook gates commits and pushes through the sensors; the pipeline runs do-harness verify --format json --evidence .do-harness/evidence.json --strict and reads the evidence artifact. This site\'s own repo is verified the same way on every push.',
+  },
+  {
+    q: 'Can it map results to compliance frameworks?',
+    a: 'One command prints the mapping to OWASP Agentic Top 10 (2026), NIST AI RMF 1.0, the EU AI Act, and SOC 2. It claims build-loop assurance, not runtime policy.',
+  },
+]
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+}
+
+export function Faq() {
+  return (
+    <section
+      id="faq"
+      aria-labelledby="faq-heading"
+      className="scroll-mt-24 border-t border-border"
+    >
+      <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
+        <Reveal className="mx-auto max-w-[46rem]">
+          <h2
+            id="faq-heading"
+            className="text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
+          >
+            Questions
+          </h2>
+
+          <div className="mt-8 space-y-3">
+            {FAQS.map((f) => (
+              <details
+                key={f.q}
+                className="group rounded-lg border border-border bg-card px-5 py-4"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <ChevronDown
+                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p className="faq-answer mt-3 text-pretty text-[15px] leading-relaxed text-muted-foreground">
+                  {f.a}
+                </p>
+              </details>
+            ))}
+          </div>
+
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+          />
+        </Reveal>
+      </div>
+    </section>
+  )
+}

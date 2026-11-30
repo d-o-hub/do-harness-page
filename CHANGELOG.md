@@ -8,6 +8,16 @@ to main; there are no site release tags.
 
 ### Added
 
+- FAQ section with a `FAQPage` JSON-LD block generated from the same
+  question list, nav and mobile-menu link included; answers state only
+  claims checkable against the upstream repo (2026-11-29).
+- e2e suite coverage: overflow matrix extended to 1024 and 320 px,
+  theme persistence across reload, a `prefers-reduced-motion` pass that
+  asserts the loop diagrams stay static, and an `E2E_BROWSERS` variable
+  (CI runs the suite on chromium and firefox; the clipboard read-back
+  check runs on chromium only — Firefox cannot grant clipboard
+  permissions) (2026-11-29).
+
 - do-harness web sensor pack adopted in this repo: `do-harness.toml` with
   the Playwright viewport, axe accessibility, console, and bundled web-ui
   suites plus the repo's own lint, typecheck, test, and e2e sensors;
@@ -27,6 +37,10 @@ to main; there are no site release tags.
 - MIT LICENSE and SECURITY.md (2026-11-28).
 
 ### Changed
+
+- Mobile menu locks body scroll while open; GitHub star count announced
+  via visually-hidden text instead of an `aria-label` on a non-interactive
+  span (2026-11-29).
 
 - Removed the always-on pulsing status dots from the loop panel and
   how-it-works diagrams; the sensor-grid running dot keeps its
