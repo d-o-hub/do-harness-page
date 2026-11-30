@@ -37,6 +37,24 @@ const jsonLd = {
     name: 'd-o-hub',
     url: 'https://github.com/d-o-hub',
   },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  license: 'https://github.com/d-o-hub/do-harness/blob/main/LICENSE',
+  downloadUrl: 'https://github.com/d-o-hub/do-harness/releases/latest',
+  softwareRequirements: 'Rust 1.85 or newer for source builds',
+  featureList: [
+    'Feedforward guides that shape what the agent writes',
+    'Feedback sensors that verify what shipped',
+    'Exit codes: 0 GREEN (pass), 1 RED (fail), 2 VACUOUS (vacuous workspace)',
+    'A sensor that fails three consecutive times is halted until the fix lands',
+    'verify --record writes beats to agent_state.db',
+    'Prebuilt binaries for Linux, macOS, and Windows with SHA-256 checksum verification',
+    'CI gate: do-harness verify --format json --evidence .do-harness/evidence.json --strict',
+    'Compliance mapping to OWASP Agentic Top 10 (2026), NIST AI RMF 1.0, the EU AI Act, and SOC 2',
+  ],
 }
 
 async function getStars(): Promise<number | null> {

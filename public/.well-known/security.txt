@@ -1,0 +1,4 @@
+Contact: https://github.com/d-o-hub/do-harness/security/advisories/new
+Expires: 2027-06-30T00:00:00.000Z
+Canonical: https://d-o-hub.github.io/do-harness-page/.well-known/security.txt
+Policy: https://github.com/d-o-hub/do-harness-page/blob/main/SECURITY.md

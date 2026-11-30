@@ -8,6 +8,16 @@ to main; there are no site release tags.
 
 ### Added
 
+- Expanded agent-discovery surface: `public/llms-full.txt` carries the
+  full claims of the page in text form, linked from `llms.txt`; robots.txt
+  explicitly allows the AI retrieval crawlers (GPTBot, ClaudeBot,
+  PerplexityBot, Google-Extended, CCBot, Amazonbot); and
+  `.well-known/security.txt` points at the advisory channel. All three
+  asserted by export smoke tests (2026-11-30).
+- `SoftwareApplication` JSON-LD enrichment: `offers` (price 0),
+  `downloadUrl`, `license`, `softwareRequirements`, and a `featureList`
+  stating only facts checkable against the upstream README (2026-11-30).
+- Open Graph `siteName` and `url` metadata (2026-11-30).
 - `public/llms.txt` for agent discovery: repo and install links, the
   exit-code contract, and the CI gate, asserted by an export smoke
   test (2026-11-29).

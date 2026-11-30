@@ -765,3 +765,18 @@ Work Log:
 - Gates in sandbox: lint 0 warnings, tsc 0 errors, build:pages + 7/7 export smoke tests, standalone build serves /llms.txt (verified by node fetch). Browser flows and the sensor pack run in CI.
 
 Stage Summary: the agent-discovery surface (llms.txt) and the two remaining cheap a11y gaps (focus containment in the locked mobile menu, high-contrast and forced-colors rendering) are closed; PR 27 now carries the full review follow-up set except the deliberately deferred interactive verify replay and release strip.
+## Task 45 - Site review follow-ups: schema enrichment, llms-full.txt, AI crawler entries, security.txt (2026-11-30)
+
+Agent: Vibe Code (Z.ai)
+Task: "analyze for improvements, seo, best practice web, explainaitin, animiation, found by ai agents" then "open that draft PR with the prioritized improvements".
+
+Work Log:
+- SoftwareApplication JSON-LD (src/app/page.tsx) enriched with offers (price 0), license, downloadUrl, softwareRequirements (Rust 1.85+ for source builds), and an eight-item featureList. Every entry is a fact already stated on the page or sanctioned by AGENTS.md rule 1 (exit codes, 3 strike halt, verify --record beats, platforms and checksum, CI gate, compliance mapping); nothing new is claimed.
+- src/app/layout.tsx openGraph gains siteName and url; the export now emits og:site_name and a basePath-correct og:url.
+- src/app/robots.ts adds an explicit Allow group for the AI retrieval crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, Amazonbot), documenting intent while the wildcard rule stays unchanged.
+- public/llms-full.txt added: the expanded text version of llms.txt (loop, scaffolds, key facts, compliance), every claim checkable against the page sections; llms.txt links it first in the Repository list. Copy obeys rule 2: no em/en dashes, no buzzwords, verb-led commands.
+- public/.well-known/security.txt added, pointing at the upstream advisory channel per SECURITY.md, with Expires and Canonical fields; served by both deploy targets because public/ is copied verbatim and the Pages export ships .nojekyll.
+- tests/export.test.ts extended: llms.txt must link llms-full.txt; llms-full.txt must carry the exit-code, agent_state.db, and compliance facts; security.txt must carry the advisory Contact and an Expires date. 6 tests became 9.
+- Docs sync: AGENTS.md CI smoke description now names llms-full.txt and security.txt; CHANGELOG Unreleased Added entries for all three artifacts plus the schema and OG changes.
+
+Stage Summary: the "found by AI agents" surface is now indexable end to end: named AI crawlers in robots.txt, a full-text llms-full.txt, and an enriched SoftwareApplication schema; the social-card metadata gap (og:site_name, og:url) and the missing security.txt discovery point are closed. Verified in the sandbox: lint 0 warnings, tsc 0 errors, build:pages green, export smoke 9/9, and the built out/ inspected for featureList, og:site_name, og:url, the robots groups, and both new files.

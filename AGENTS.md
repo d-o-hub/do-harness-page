@@ -61,9 +61,9 @@ to a replacement through a documented pull request instead.
   gates (lint, typecheck) plus the static export
   (`bun run build:pages`), an actionlint check on the workflow YAMLs,
   and `bun test tests/` over `tests/export.test.ts`, which smoke-checks the
-  exported artifact in `out/` (basePath URLs, robots/sitemap, llms.txt,
-  branded
-  404, release marker format). A second `e2e` job builds the standalone
+  exported artifact in `out/` (basePath URLs, robots/sitemap, llms.txt +
+  llms-full.txt, .well-known/security.txt, branded 404, release marker
+  format). A second `e2e` job builds the standalone
   bundle and runs `scripts/qa-e2e.sh` with the do-harness CLI (pinned
   install). Keep it in sync when a gate changes.
 - `.agents/skills/impeccable/` — external design skill pack

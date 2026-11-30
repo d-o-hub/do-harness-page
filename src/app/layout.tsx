@@ -32,6 +32,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'd-o-hub contributors' }],
   openGraph: {
+    siteName: 'do-harness',
+    url: '/',
     title: 'do-harness: agents that prove their work',
     description:
       'Feedforward guides plus feedback sensors that agents and CI must pass.',

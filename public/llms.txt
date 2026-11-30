@@ -11,6 +11,7 @@ source of truth for docs, adoption quickstarts, and the install script.
 
 ## Repository
 
+- [Full text for agents (llms-full.txt)](llms-full.txt)
 - [Source and docs](https://github.com/d-o-hub/do-harness)
 - [Adoption quickstarts](https://github.com/d-o-hub/do-harness/blob/main/docs/adoption.md)
 - [install.sh (read before piping)](https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh)
