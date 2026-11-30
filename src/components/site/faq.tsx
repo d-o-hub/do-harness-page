@@ -72,7 +72,7 @@ export function Faq() {
                     aria-hidden="true"
                   />
                 </summary>
-                <p className="mt-3 text-pretty text-[15px] leading-relaxed text-muted-foreground">
+                <p className="faq-answer mt-3 text-pretty text-[15px] leading-relaxed text-muted-foreground">
                   {f.a}
                 </p>
               </details>

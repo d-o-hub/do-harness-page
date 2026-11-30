@@ -14,7 +14,9 @@ to main; there are no site release tags.
 - e2e suite coverage: overflow matrix extended to 1024 and 320 px,
   theme persistence across reload, a `prefers-reduced-motion` pass that
   asserts the loop diagrams stay static, and an `E2E_BROWSERS` variable
-  (CI runs the suite on chromium and firefox) (2026-11-29).
+  (CI runs the suite on chromium and firefox; the clipboard read-back
+  check runs on chromium only — Firefox cannot grant clipboard
+  permissions) (2026-11-29).
 
 - do-harness web sensor pack adopted in this repo: `do-harness.toml` with
   the Playwright viewport, axe accessibility, console, and bundled web-ui
