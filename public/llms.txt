@@ -1,0 +1,36 @@
+# do-harness
+
+> A compiled agent-execution harness CLI. Feedforward guides shape what the
+> agent writes; feedback sensors verify what shipped. One command (`init`)
+> scaffolds the contract, the skills, the sensors, and the workspace; agents
+> and CI pass the same checks before code ships. Success is a workspace that
+> answers "done?" with an exit code.
+
+This site is the single marketing page for the CLI. The repository is the
+source of truth for docs, adoption quickstarts, and the install script.
+
+## Repository
+
+- [Source and docs](https://github.com/d-o-hub/do-harness)
+- [Adoption quickstarts](https://github.com/d-o-hub/do-harness/blob/main/docs/adoption.md)
+- [install.sh (read before piping)](https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh)
+
+## Install
+
+```sh
+npx do-harness init
+curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh | sh
+cargo binstall do-harness
+cargo install do-harness --locked
+```
+
+## Key facts
+
+- Exit-code contract: `0` pass (GREEN), `1` fail (RED), `2` vacuous
+  workspace. VACUOUS is part of the contract: a check that cannot fail
+  never reads as green.
+- Prebuilt binaries for Linux, macOS, and Windows; the installer verifies
+  the SHA-256 checksum before anything lands on PATH.
+- CI gate: `do-harness verify --format json --evidence .do-harness/evidence.json --strict`
+- Compliance mapping: `do-harness compliance` prints the mapping to
+  OWASP Agentic Top 10 (2026), NIST AI RMF 1.0, the EU AI Act, and SOC 2.

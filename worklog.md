@@ -753,3 +753,15 @@ Work Log:
 Stage Summary: PR 26 now carries the full fix for alert 10 with the newline gap alert 14 flagged in review closed, and the branch is current with main so a single squash merge lands both.
 
 Addendum to Task 43 (merge hand-off): all six PR 28 checks passed (CI lint/typecheck/build pages, strict e2e sweep, CodeQL, three Analyze jobs). The owner asked for the merge; both execution paths were refused by the session's policy layer, not by GitHub: the gh CLI merge and the github_app_merge_pull_request connector both answered a blanket "merge is not allowed". No retry loop, per the skill. State handed to the owner: PR 28 ready for review, CI green on the verified head, mergeable state clean. One click remains: the squash merge in the GitHub UI (suggested subject: "fix: archived Task 18 probe runs again, import path corrected (#28)").
+## Task 44 - Agent readiness and a11y batch: llms.txt, mobile-menu focus trap, contrast/forced-colors (2026-11-30)
+
+Agent: Vibe Code (Z.ai)
+Task: "next" (continue the PR 27 review follow-ups).
+
+Work Log:
+- public/llms.txt added: title, summary, repo/adoption/install-script links, the four install commands, and the checkable key facts (exit-code contract, platforms, CI gate, compliance mapping). Served by both targets: standalone at /llms.txt and the Pages export at /do-harness-page/llms.txt. tests/export.test.ts asserts the shipped artifact (title, repo URL, npx command); AGENTS.md's CI smoke description mentions llms.txt.
+- Mobile menu focus trap (nav.tsx): while open, Tab (and Shift+Tab) cycles inside the header's focusable elements, so keyboard focus cannot reach the body that is locked behind the scroll lock; Escape behavior unchanged. scripts/e2e.mjs mobile-menu flow now focuses the last header element, presses Tab, and asserts focus stayed inside the header.
+- globals.css: prefers-contrast more pulls --border/--input 50% toward the scheme foreground in both light and dark; a forced-colors active block gives the fill-only controls (.btn, .icon-btn, .copy-ink) an explicit ButtonBorder edge. Both documented in DESIGN.md section 9. First build attempt failed with an unclosed block: the edit consumed the closing brace of @layer components; restored.
+- Gates in sandbox: lint 0 warnings, tsc 0 errors, build:pages + 7/7 export smoke tests, standalone build serves /llms.txt (verified by node fetch). Browser flows and the sensor pack run in CI.
+
+Stage Summary: the agent-discovery surface (llms.txt) and the two remaining cheap a11y gaps (focus containment in the locked mobile menu, high-contrast and forced-colors rendering) are closed; PR 27 now carries the full review follow-up set except the deliberately deferred interactive verify replay and release strip.

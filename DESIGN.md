@@ -229,6 +229,11 @@ Interaction feedback beyond the classes:
 - `:focus-visible`: 2px `--signal` outline, 2px offset.
 - `::selection`: signal-tint background, foreground text.
 - `html` scrolls smooth; under reduced motion it switches to `auto`.
+- Under `prefers-contrast: more`, `--border`/`--input` pull 50% toward the
+  scheme's foreground in both light and dark; no other token changes.
+- Under `forced-colors: active`, the fill-only controls (`.btn`,
+  `.icon-btn`, `.copy-ink`) gain an explicit `ButtonBorder` edge because
+  the browser strips their fills; bordered classes need no override.
 
 ## 10. Dark theme parity
 

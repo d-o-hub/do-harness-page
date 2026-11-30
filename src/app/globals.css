@@ -121,6 +121,19 @@
       scroll-behavior: auto;
     }
   }
+  /* High-contrast preference: pull --border/--input halfway toward the
+     theme's foreground in both schemes, so hairlines stay readable
+     without flipping the token palette. */
+  @media (prefers-contrast: more) {
+    :root {
+      --border: color-mix(in oklab, var(--foreground) 50%, oklch(0.905 0.01 145));
+      --input: color-mix(in oklab, var(--foreground) 50%, oklch(0.905 0.01 145));
+    }
+    .dark {
+      --border: color-mix(in oklab, var(--foreground) 50%, oklch(0.3 0.012 152));
+      --input: color-mix(in oklab, var(--foreground) 50%, oklch(0.3 0.012 152));
+    }
+  }
 }
 
 @layer components {
@@ -428,4 +441,17 @@
   .spin-continuous-24 {
     animation: spin-continuous 24s linear infinite;
   }
+
+  /* Windows High Contrast / forced colors: the browser strips fills and
+     shadows, so fill-only controls (.btn, .icon-btn, .copy-ink) need an
+     explicit ButtonBorder edge or they become invisible; .chip and .cmd
+     already carry real borders. */
+  @media (forced-colors: active) {
+    .btn,
+    .icon-btn,
+    .copy-ink {
+      border: 1px solid ButtonBorder;
+    }
+  }
+
 }
