@@ -73,3 +73,8 @@ to main; there are no site release tags.
 - `AGENTS.md` and the harness skill state that this repository, as the
   CLI's continuously deployed website, is never archived: archiving
   disables Actions and freezes the live Pages deploy (2026-11-29).
+- `README.md` added at the repo root, and the two referenced one-off
+  scripts (`scripts/publish.sh`, `scripts/verify-ssr.sh`) made portable
+  again: repo-relative paths, pidfile-scoped server cleanup, node-fetch
+  health checks, and `FORCE_PORT` where the standalone pin reads it
+  (2026-11-30, #25).
