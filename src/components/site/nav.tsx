@@ -8,6 +8,7 @@ const LINKS = [
   { href: '#how', label: 'How it works' },
   { href: '#install', label: 'Install' },
   { href: '#compliance', label: 'Compliance' },
+  { href: '#faq', label: 'FAQ' },
 ]
 
 const REPO_URL = 'https://github.com/d-o-hub/do-harness'
@@ -74,6 +75,8 @@ export function Nav({ stars }: { stars: number | null }) {
 
   useEffect(() => {
     if (!open) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false)
@@ -81,7 +84,10 @@ export function Nav({ stars }: { stars: number | null }) {
       }
     }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
   const starLabel =
@@ -135,11 +141,9 @@ export function Nav({ stars }: { stars: number | null }) {
             <Github className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </a>
           {starLabel && (
-            <span
-              className="hidden font-mono text-xs text-muted-foreground sm:inline"
-              aria-label={`${stars} GitHub stars`}
-            >
+            <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
               {starLabel}
+              <span className="sr-only">GitHub stars</span>
             </span>
           )}
           <ThemeToggle />

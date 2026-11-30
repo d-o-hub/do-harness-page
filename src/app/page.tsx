@@ -8,6 +8,7 @@ import { HowItWorks } from '@/components/site/how-it-works'
 import { Bento } from '@/components/site/bento'
 import { Install } from '@/components/site/install'
 import { Compliance } from '@/components/site/compliance'
+import { Faq } from '@/components/site/faq'
 import { Cta } from '@/components/site/cta'
 import { Footer } from '@/components/site/footer'
 
@@ -154,6 +155,7 @@ export default async function Home() {
         <Bento />
         <Install scriptChecksum={scriptChecksum} latestVersion={latestVersion} />
         <Compliance />
+        <Faq />
         <Cta />
       </main>
       <Footer />
