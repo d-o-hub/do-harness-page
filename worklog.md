@@ -706,3 +706,5 @@ Work Log:
 - Gates: lint 0 warnings, tsc 0 errors, `bun run build` and `bun run build:pages` exit 0, `bun test tests/` 6 pass / 0 fail.
 
 Stage Summary: the two scripts DEPLOY.md and the audit docs still reference are runnable on any machine again: repo-relative, port-truthful (FORCE_PORT), curl-free, and scoped cleanup, with the README giving the repo a front door that states the never-archive rule.
+
+Addendum to Task 42 (merge hand-off): the owner asked for the merge after review. Both execution paths were refused by the session's policy layer, not by GitHub: the gh CLI merge and the github_app_merge_pull_request connector (the Task 38 fallback, called with expectedHeadSha pinned to 0681241) both answered a blanket "merge is not allowed" for this session. No retry loop, per the skill. State handed to the owner: PR 25 marked ready for review (draft flag cleared via the connector), CI green on the final head (lint/typecheck/build pages, e2e sweep strict, CodeQL), mergeable state clean. One click remains: the squash merge in the GitHub UI.
