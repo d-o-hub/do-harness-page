@@ -691,3 +691,18 @@ Work Log:
 - .agents/skills/harness/SKILL.md: the GitHub Delivery constraints gained the general rule for any consumer repo: never archive a repository hosting a continuously deployed site as post-merge cleanup; unarchiving restores the pipeline but the site stays frozen until then.
 
 Stage Summary: the archive suggestion from this session is now a documented defect: both the repo contract (AGENTS.md rule 9) and the transferable harness guide (SKILL.md constraint) block it for any future session in this or any continuously deployed repo.
+
+## Task 42 - README, and the two stale one-off scripts made portable (2026-11-30)
+
+Agent: Vibe Code (Z.ai)
+Task: "Can you open a PR for the README and the two script fixes?" (analysis follow-up from the repo review)
+
+Work Log:
+- README.md added at the repo root: what the site is, the stack, the command table mirrored from AGENTS.md, the deploy pointers, the never-archive rule, and the MIT license line. Copy checked against hard rule 2 (no em/en dashes, no buzzwords, every claim checkable in the repo).
+- scripts/publish.sh: the hardcoded `cd /home/z/my-project` is now repo-relative (`cd "$(dirname "$0")/.."`). The bare `pkill -f "standalone/server.js"` (the exact pattern Task 39 removed from qa-e2e.sh) is replaced by a pidfile-scoped kill of the previous instance's process group, so the script can no longer reach standalone servers it did not start. Health checks move from curl to `node -e "fetch(...)"` (the qa-e2e.sh shape), the server boots with `HOSTNAME=127.0.0.1` (the standalone server otherwise binds the container hostname), and the :81 front-proxy check now requires a 200 only when :81 is listening, so the script runs outside the original sandbox.
+- scripts/verify-ssr.sh: same repo-relative cd, the same pidfile-scoped cleanup trap (was the broad pkill), and the health checks moved to node fetch. Portability defect found and fixed: since force-server-port.cjs entered `bun run build`, the standalone server reads `FORCE_PORT || 4000` and ignores `PORT`, so the old script's `PORT=3102` verified whatever was on :4000 while claiming :3102; the script now sets `FORCE_PORT=$PORT`. The hardcoded sandbox Chrome path is now a fallback applied only when the file exists, with `IMPECCABLE_BROWSER` always winning.
+- One stale assertion updated: "2 reports VACUOUS: a workspace with" no longer exists in the page copy; the thesis paragraph now reads "the CLI reports VACUOUS rather than green" (thesis.tsx), and the assertion tracks that wording. The remaining 15 assertions are unchanged, including the deliberately brittle pinned install.sh sha256 (d9612f0f, still matching live upstream at verification time).
+- Verification evidence: `sh scripts/publish.sh` twice - direct :3000 -> 200 both times, second run replaced the first instance's process group (pid 976 -> 1052) and the server outlived the script; `sh scripts/verify-ssr.sh` - server up on :3102, 16/16 assertions PASS, FAIL=0, pidfile removed by the cleanup trap; detector source scan exit 0. The rendered desktop detector scan degrades with an explicit "No Chrome... point IMPECCABLE_BROWSER at a Chromium-based browser executable" message in a machine without the pinned cache - documented behavior of the new conditional, not a failure.
+- Gates: lint 0 warnings, tsc 0 errors, `bun run build` and `bun run build:pages` exit 0, `bun test tests/` 6 pass / 0 fail.
+
+Stage Summary: the two scripts DEPLOY.md and the audit docs still reference are runnable on any machine again: repo-relative, port-truthful (FORCE_PORT), curl-free, and scoped cleanup, with the README giving the repo a front door that states the never-archive rule.

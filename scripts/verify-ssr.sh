@@ -2,22 +2,50 @@
 # Post-fix verification: SSR/no-JS state assertions + detector re-scan.
 # One process (sandbox reaps background servers between tool calls).
 set -u
-cd /home/z/my-project
+cd "$(dirname "$0")/.." || exit 1
 PORT=3102
-CHROME=/home/z/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome
-export IMPECCABLE_BROWSER=$CHROME
+# Pin the puppeteer cache browser only when it exists; IMPECCABLE_BROWSER
+# always wins so another machine can point the detector at its own chrome.
+CHROME="${IMPECCABLE_BROWSER:-}"
+if [ -z "$CHROME" ]; then
+  DEFAULT_CHROME="$HOME/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome"
+  [ -x "$DEFAULT_CHROME" ] && CHROME="$DEFAULT_CHROME"
+fi
+[ -n "$CHROME" ] && export IMPECCABLE_BROWSER="$CHROME"
 IMPECCABLE=".agents/skills/impeccable/scripts/impeccable"
 FAIL=0
 
-cleanup() { pkill -f "standalone/server.js" 2>/dev/null; }
+# probe URL -> prints the HTTP status code, or 000 when the target does
+# not answer. node fetch, not curl (same health-check shape qa-e2e.sh
+# uses, so the script also runs where curl is unavailable).
+probe() {
+  node -e "fetch(process.argv[1],{signal:AbortSignal.timeout(5000)}).then(r=>{console.log(r.status)}).catch(()=>console.log('000'))" "$1" 2>/dev/null || echo "000"
+}
+
+PIDFILE=/tmp/do-harness-verify-server.pid
+SERVER_PID=""
+cleanup() {
+  if [ -n "$SERVER_PID" ]; then
+    # The pidfile names the session leader, so its process group id is
+    # its pid; kill the group, then fall back to the pid alone.
+    kill -- "-$SERVER_PID" 2>/dev/null || kill "$SERVER_PID" 2>/dev/null
+  fi
+  rm -f "$PIDFILE"
+}
 trap cleanup EXIT
 
-setsid nohup env PORT=$PORT NODE_ENV=production bun .next/standalone/server.js </dev/null > /tmp/verify-server.log 2>&1 &
-for i in $(seq 1 20); do curl -s -o /dev/null --max-time 2 http://localhost:$PORT && break; sleep 0.5; done
-curl -s -o /dev/null --max-time 5 http://localhost:$PORT || { echo "FATAL: server not up"; exit 1; }
+rm -f "$PIDFILE"
+# FORCE_PORT, not PORT: force-server-port.cjs (run by bun run build) pins
+# the standalone server to FORCE_PORT || 4000, so a plain PORT is ignored.
+setsid nohup sh -c 'echo $$ > "$1"; exec env FORCE_PORT="$2" HOSTNAME=127.0.0.1 NODE_ENV=production bun .next/standalone/server.js' \
+  sh "$PIDFILE" "$PORT" </dev/null > /tmp/verify-server.log 2>&1 &
+for i in $(seq 1 50); do [ -s "$PIDFILE" ] && break; sleep 0.1; done
+SERVER_PID="$(cat "$PIDFILE" 2>/dev/null || true)"
+for i in $(seq 1 20); do [ "$(probe "http://127.0.0.1:$PORT/")" != "000" ] && break; sleep 0.5; done
+[ "$(probe "http://127.0.0.1:$PORT/")" != "000" ] || { echo "FATAL: server not up"; exit 1; }
 echo "== server up on $PORT =="
 
-HTML=$(curl -s http://localhost:$PORT)
+HTML=$(node -e "fetch(process.argv[1],{signal:AbortSignal.timeout(10000)}).then(r=>r.text()).then(t=>process.stdout.write(t)).catch(()=>process.exit(1))" "http://127.0.0.1:$PORT/")
 assert() { # name, haystack
   if echo "$1" | rg -q "$2"; then echo "PASS: $3"; else echo "FAIL: $3"; FAIL=1; fi
 }
@@ -31,7 +59,7 @@ assert "$HTML" "Read install.sh before running it." "install: read-the-script li
 assert "$HTML" "install.sh · sha256" "install: checksum label (SSR-rendered)"
 assert "$HTML" "d9612f0f8a39c802a28c5b7b902a97ae321c31859175cf7e946765f92c05ebc2" "install: real upstream checksum displayed"
 assert "$HTML" "install.sh" "install: raw script URL present"
-assert "$HTML" "2 reports VACUOUS: a workspace with" "install: VACUOUS exit copy"
+assert "$HTML" "reports VACUOUS rather than green" "install: VACUOUS exit copy"
 assert "$HTML" "RED · a sensor failed" "thesis: RED label"
 assert "$HTML" "VACUOUS · zero sensors, nothing proven" "thesis: VACUOUS label"
 assert "$HTML" "2 VACUOUS" "how-it-works: VACUOUS chip"
@@ -44,7 +72,7 @@ echo "INFO: $N data-reveal blocks (CSS-gated, no inline styles)"
 echo "== detector re-scan: source =="
 $IMPECCABLE detect --json src/app src/components > /tmp/verify-source.json; echo "source exit=$?"
 echo "== detector re-scan: rendered desktop =="
-$IMPECCABLE detect --json --viewport 1440x900 http://localhost:$PORT > /tmp/verify-desktop.json; echo "desktop exit=$?"
+$IMPECCABLE detect --json --viewport 1440x900 http://127.0.0.1:$PORT > /tmp/verify-desktop.json; echo "desktop exit=$?"
 
 python3 - << 'EOF'
 import json
