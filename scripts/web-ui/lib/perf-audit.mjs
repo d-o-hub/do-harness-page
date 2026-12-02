@@ -106,25 +106,12 @@ export function evaluateBudgets(metrics, budgets = DEFAULT_BUDGETS) {
 }
 
 /**
- * Run Lighthouse against one URL and evaluate budgets.
- * @param {{ url: string, budgets?: string | Record<string, number>, chromePath?: string }} options
- * @returns {Promise<{ findings: Array<object>, metrics: object } | { skipped: string }>}
+ * Evaluate one Lighthouse result against budgets.
+ * @param {{ lhr: { audits: Record<string, { numericValue?: number } | undefined>, categories: { performance?: { score?: number | null } | undefined } } }} result
+ * @param {{ url: string }} options
+ * @param {typeof DEFAULT_BUDGETS} budgets
  */
-export async function auditPerformance(options) {
-  let lighthouse;
-  try {
-    lighthouse = (await import("lighthouse")).default;
-  } catch {
-    return { skipped: "lighthouse is not installed in this workspace" };
-  }
-  const budgets = parseBudgets(options.budgets ?? {});
-  if (options.chromePath) {
-    process.env.CHROME_PATH = options.chromePath;
-  }
-  const result = await lighthouse(options.url, {
-    onlyCategories: ["performance"],
-    chromeFlags: ["--headless=new", "--no-sandbox", "--disable-dev-shm-usage"],
-  });
+function evaluateResult(result, options, budgets) {
   const audits = result.lhr.audits;
   const metrics = {
     performanceScore: result.lhr.categories.performance?.score ?? null,
@@ -137,4 +124,60 @@ export async function auditPerformance(options) {
     route: options.url,
   }));
   return { findings, metrics };
+}
+
+/**
+ * Run Lighthouse against one URL and evaluate budgets. Chromium is
+ * launched through Playwright's own launcher (launchServer) and the CDP
+ * port is handed to Lighthouse directly: chrome-launcher's standalone
+ * spawn of the Playwright chromium proved flaky in CI (it never saw the
+ * DevTools line and died connecting to its 9222 fallback). Playwright
+ * launches and supervises the same binary the rest of the sensor pack
+ * uses. When Playwright is absent, falls back to the CHROME_PATH
+ * chrome-launcher flow.
+ * @param {{ url: string, budgets?: string | Record<string, number>, chromePath?: string }} options
+ * @returns {Promise<{ findings: Array<object>, metrics: object } | { skipped: string }>}
+ */
+export async function auditPerformance(options) {
+  let lighthouse;
+  try {
+    lighthouse = (await import("lighthouse")).default;
+  } catch {
+    return { skipped: "lighthouse is not installed in this workspace" };
+  }
+  const budgets = parseBudgets(options.budgets ?? {});
+
+  let playwright;
+  try {
+    playwright = await import("playwright");
+  } catch {
+    playwright = null;
+  }
+
+  if (playwright) {
+    const browser = await playwright.chromium.launchServer({
+      headless: true,
+      executablePath: options.chromePath || undefined,
+      args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    });
+    try {
+      const port = Number(new URL(browser.wsEndpoint()).port);
+      const result = await lighthouse(options.url, {
+        port,
+        onlyCategories: ["performance"],
+      });
+      return evaluateResult(result, options, budgets);
+    } finally {
+      await browser.close();
+    }
+  }
+
+  if (options.chromePath) {
+    process.env.CHROME_PATH = options.chromePath;
+  }
+  const result = await lighthouse(options.url, {
+    onlyCategories: ["performance"],
+    chromeFlags: ["--headless=new", "--no-sandbox", "--disable-dev-shm-usage"],
+  });
+  return evaluateResult(result, options, budgets);
 }

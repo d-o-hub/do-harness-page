@@ -812,3 +812,16 @@ Work Log:
 - Verification in sandbox: bash -n on qa-e2e.sh, YAML parse of ci.yml, node --check on perf-audit.mjs, and the runner's SKIP path exercised (WEB_AUDIT_ROUTES unset). The full Lighthouse run needs chromium system libraries this sandbox cannot install; CI executes it on every e2e job and will gate the PR on the budgets.
 
 Stage Summary: the perf sensor is now a CI gate with no new job, no second build, and no change to local verify semantics: the same server that carries the strict verification set also carries the Lighthouse CWV budget audit when QA_PERF=1.
+## Task 48 - Fix the CI perf gate: launch Lighthouse's Chromium through Playwright (2026-12-02)
+
+Agent: Vibe Code (Z.ai)
+Task: monitor CI on PR 32 after "perf sensor into CI"; the e2e job failed on the new perf phase (run 46929420899).
+
+Work Log:
+- The strict verification set passed (all sensors PASS); the failure was the new perf phase: Lighthouse's chrome-launcher spawned the Playwright chromium binary standalone, never saw the DevTools listening line, fell back to port 9222, and died with ECONNREFUSED ("Failed to fetch browser webSocket URL from http://127.0.0.1:9222").
+- Fix in scripts/web-ui/lib/perf-audit.mjs: when Playwright is available (the pack's own prerequisite), Chromium is launched with chromium.launchServer() and the CDP port from browser.wsEndpoint() is handed to Lighthouse via the port option, with executablePath pinned to the caller's chromePath; chrome-launcher remains only as the no-Playwright fallback. Lighthouse now runs against the same supervised binary every other sensor uses.
+- scripts/perf-audit.mjs: a crashed audit run is caught and fails closed with a one-line reason instead of a bare uncaught exception, so a gate failure names its cause.
+- Verification: node --check on both runners, web-ui pure tests pass, lint 0 warnings. The Lighthouse execution itself runs only in CI (sandbox lacks chromium system libraries); the PR's e2e job is the gate.
+- worklog/CHANGELOG coverage continues in Task 47 entries; this task is the CI-driven fix round.
+
+Stage Summary: the perf gate now launches Chromium the way the pack already proves it can (Playwright), removing the chrome-launcher failure mode; the same CI run that surfaced the bug is the one that verifies the fix.

@@ -33,11 +33,19 @@ try {
   const chromePath = chromium.executablePath();
   const findings = [];
   for (const route of routes) {
-    const result = await auditPerformance({
-      url: new URL(route, base).toString(),
-      budgets,
-      chromePath,
-    });
+    let result;
+    try {
+      result = await auditPerformance({
+        url: new URL(route, base).toString(),
+        budgets,
+        chromePath,
+      });
+    } catch (err) {
+      // Fail closed with the reason instead of a bare stack: a crashed
+      // Lighthouse run is a gate failure, not a pass.
+      console.error(`FAIL: perf audit crashed on ${route}: ${err.message}`);
+      process.exit(1);
+    }
     if (result.skipped) {
       console.log(`SKIP: ${result.skipped}`);
       process.exit(0);
