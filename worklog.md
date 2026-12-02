@@ -799,6 +799,32 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green (all metadata routes exported); bun test tests/ 15/15; node scripts/seo-audit.mjs OK; standalone build serves /feed.xml (application/atom+xml, 34 entries), /manifest.webmanifest, /apple-icon.png, /icon-512.png all 200. The Playwright-based sensors (e2e, a11y, console, viewport, visual) cannot run in this sandbox (chromium needs libglib, no root to install deps); they run in CI on chromium and firefox.
 
 Stage Summary: the discovery surface is complete end to end (manifest, apple touch icon, PNG icon set, brand logo, Atom feed with metadata discovery), the seo sensor closes the audit-pack gap, and the two motion gaps (FAQ accordion, scroll-linked connector draw) are filled as strict progressive enhancements; CI carries the browser-level gates this sandbox cannot.
+## Task 48 - Performance budgets in CI via QA_PERF=1 (2026-12-02)
+
+Agent: Vibe Code (Z.ai)
+Task: "Merge PR 31 and let's do the perf sensor into CI next."
+
+Work Log:
+- PR 31 was already merged by the owner before the session's merge attempt (the gh CLI merge is refused by the session policy layer, as in Task 43); state confirmed MERGED, main fast-forwarded to 482fa6e.
+- Design: the perf sensor stays out of the do-harness verification signal set (running Lighthouse on every local verify would be slow, and a missing lighthouse peer dep would turn the SKIP into a strict failure). Instead scripts/qa-e2e.sh gains an opt-in phase gated by QA_PERF=1 that runs scripts/perf-audit.mjs against the sweep's own server before the cleanup trap tears it down, so one server boot serves both the strict set and the budget audit.
+- CI: the e2e job's sweep step sets QA_PERF=1 (comment documents what it runs). Budgets stay at the web.dev defaults from scripts/web-ui/lib/perf-audit.mjs (score 0.9, LCP 2500ms, CLS 0.1, TBT 600ms) with the WEB_PERF_BUDGETS override still available; deliberately not pinned in do-harness.toml [env] because a JSON value in the single-quoted sed extraction used for the base URL would not round-trip.
+- do-harness.toml deep-sweep comment and AGENTS.md (qa-e2e.sh map line, CI e2e job description) updated to document the promotion; CHANGELOG Unreleased Added entry.
+- Verification in sandbox: bash -n on qa-e2e.sh, YAML parse of ci.yml, node --check on perf-audit.mjs, and the runner's SKIP path exercised (WEB_AUDIT_ROUTES unset). The full Lighthouse run needs chromium system libraries this sandbox cannot install; CI executes it on every e2e job and will gate the PR on the budgets.
+
+Stage Summary: the perf sensor is now a CI gate with no new job, no second build, and no change to local verify semantics: the same server that carries the strict verification set also carries the Lighthouse CWV budget audit when QA_PERF=1.
+## Task 49 - Fix the CI perf gate: launch Lighthouse's Chromium through Playwright (2026-12-02)
+
+Agent: Vibe Code (Z.ai)
+Task: monitor CI on PR 32 after "perf sensor into CI"; the e2e job failed on the new perf phase (run 46929420899).
+
+Work Log:
+- The strict verification set passed (all sensors PASS); the failure was the new perf phase: Lighthouse's chrome-launcher spawned the Playwright chromium binary standalone, never saw the DevTools listening line, fell back to port 9222, and died with ECONNREFUSED ("Failed to fetch browser webSocket URL from http://127.0.0.1:9222").
+- Fix in scripts/web-ui/lib/perf-audit.mjs: when Playwright is available (the pack's own prerequisite), Chromium is launched with chromium.launchServer() and the CDP port from browser.wsEndpoint() is handed to Lighthouse via the port option, with executablePath pinned to the caller's chromePath; chrome-launcher remains only as the no-Playwright fallback. Lighthouse now runs against the same supervised binary every other sensor uses.
+- scripts/perf-audit.mjs: a crashed audit run is caught and fails closed with a one-line reason instead of a bare uncaught exception, so a gate failure names its cause.
+- Verification: node --check on both runners, web-ui pure tests pass, lint 0 warnings. The Lighthouse execution itself runs only in CI (sandbox lacks chromium system libraries); the PR's e2e job is the gate.
+- worklog/CHANGELOG coverage continues in the perf-gate task entry; this task is the CI-driven fix round.
+
+Stage Summary: the perf gate now launches Chromium the way the pack already proves it can (Playwright), removing the chrome-launcher failure mode; the same CI run that surfaced the bug is the one that verifies the fix.
 
 ## Task 47 - Site license copyright aligned with the CLI (2026-12-02)
 

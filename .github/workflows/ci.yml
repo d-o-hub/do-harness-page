@@ -82,3 +82,6 @@ jobs:
           # not pinned there, so it reaches scripts/e2e.mjs and runs the full
           # flow suite once per listed browser (chromium + firefox here).
           E2E_BROWSERS: chromium,firefox
+          # Runs the Lighthouse CWV budget audit (scripts/perf-audit.mjs)
+          # against the sweep's server before it is torn down.
+          QA_PERF: "1"

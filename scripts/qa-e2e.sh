@@ -73,5 +73,16 @@ else
   node --test scripts/web-ui/audit.test.mjs scripts/web-ui/audit.browser.test.mjs > /dev/null 2>&1 || FAIL=1
 fi
 
+# Opt-in performance phase (QA_PERF=1): the Lighthouse CWV budget audit
+# against the same server while it is still up. CI sets QA_PERF=1 on its
+# sweep step; the sensor stays out of the do-harness verification signal
+# set because Lighthouse is too slow for every local verify run. Budgets
+# come from WEB_PERF_BUDGETS when set, else the web.dev CWV defaults in
+# scripts/web-ui/lib/perf-audit.mjs.
+if [ "${QA_PERF:-0}" = "1" ]; then
+  echo "== performance budgets (Lighthouse CWV) =="
+  node scripts/perf-audit.mjs || FAIL=1
+fi
+
 echo "== done (FAIL=$FAIL) =="
 exit $FAIL
