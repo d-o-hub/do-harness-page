@@ -24,6 +24,10 @@ const DOC_LINKS = [
   },
 ]
 
+/* Relative on purpose: it resolves against the page URL, so the link
+   lands on /feed.xml standalone and /do-harness-page/feed.xml on Pages. */
+const FEED_HREF = 'feed.xml'
+
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-border">
@@ -74,6 +78,15 @@ export function Footer() {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href={FEED_HREF}
+                type="application/atom+xml"
+                className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              >
+                Changelog feed
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

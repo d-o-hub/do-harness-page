@@ -8,6 +8,33 @@ to main; there are no site release tags.
 
 ### Added
 
+- Platform icon set and web app manifest: `manifest.ts` emits a
+  manifest with relative `start_url`/icon paths (correct on both the
+  standalone origin and the Pages subpath), the app dir gains a 180px
+  apple touch icon (`apple-icon.png`), and `public/` ships 192/512
+  icons plus a maskable variant. All four PNGs are rendered from the
+  `icon.svg` geometry by `scripts/generate-icons.mjs`, a dependency-free
+  rasterizer; the page itself still ships zero images (2026-12-02).
+- `public/logo.svg` replaced with the real brand mark: the previous
+  file was a stale third-party glyph with a baked-in breathing
+  animation; the new file matches `icon.svg` and the inline `BrandMark`
+  (2026-12-02).
+- Atom changelog feed at `/feed.xml`: generated from `CHANGELOG.md` at
+  build time, one entry per dated bullet, linked from the footer and
+  declared through the `alternates.types` metadata so readers discover
+  it (2026-12-02).
+- Twitter card `imageAlt` (mirroring the Open Graph image alt),
+  asserted by export smoke tests alongside a new `seo` sensor
+  (`scripts/seo-audit.mjs`, local-only over the static export) that
+  validates JSON-LD, social metadata dimensions, robots/sitemap/
+  manifest/feed origins, and anchor targets (2026-12-02).
+- FAQ answer motion: a 200ms entrance on open plus a smooth height
+  collapse via `details::details-content` in browsers with
+  `interpolate-size`; closed answers still leave no layout boxes and
+  reduced motion keeps open/close instant (2026-12-02).
+- Scroll-linked connector draw-in on the how-it-works diagram: pure CSS
+  `animation-timeline: view()`, progressive enhancement only, the base
+  and reduced-motion state is the fully drawn diagram (2026-12-02).
 - Expanded agent-discovery surface: `public/llms-full.txt` carries the
   full claims of the page in text form, linked from `llms.txt`; robots.txt
   explicitly allows the AI retrieval crawlers (GPTBot, ClaudeBot,
