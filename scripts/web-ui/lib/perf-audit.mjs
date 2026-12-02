@@ -10,6 +10,11 @@
 // <= 600ms ("poor" boundary) with the overall performance category score at
 // the 0.9 "good/needs-improvement" crossover by default.
 
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 export const DEFAULT_BUDGETS = Object.freeze({
   performanceScore: 0.9,
   lcpMs: 2500,
@@ -127,14 +132,77 @@ function evaluateResult(result, options, budgets) {
 }
 
 /**
- * Run Lighthouse against one URL and evaluate budgets. Chromium is
- * launched through Playwright's own launcher (launchServer) and the CDP
- * port is handed to Lighthouse directly: chrome-launcher's standalone
- * spawn of the Playwright chromium proved flaky in CI (it never saw the
- * DevTools line and died connecting to its 9222 fallback). Playwright
- * launches and supervises the same binary the rest of the sensor pack
- * uses. When Playwright is absent, falls back to the CHROME_PATH
- * chrome-launcher flow.
+ * Spawn Chromium with a real DevTools CDP server on an ephemeral port and
+ * resolve with its "DevTools listening on ws://..." endpoint parsed from
+ * stderr. Lighthouse probes the DevTools HTTP API (/json/version) on the
+ * port it is given, so the endpoint must be a genuine CDP socket:
+ * chrome-launcher's standalone spawn proved flaky in CI (it never saw the
+ * DevTools line and died connecting to its 9222 fallback), and Playwright's
+ * launchServer endpoint speaks the Playwright wire protocol, not the
+ * DevTools HTTP API, so /json/version never answers there. Spawning the
+ * Playwright chromium binary directly keeps the same binary the rest of the
+ * sensor pack uses while surfacing the DevTools line deterministically.
+ * @param {string} chromePath
+ * @param {{ timeoutMs?: number }} [options]
+ * @returns {Promise<{ child: import("node:child_process").ChildProcess, wsEndpoint: string, cleanup: () => void }>} resolves
+ *   once the DevTools endpoint is known; rejects (after killing the child)
+ *   when Chromium exits early, cannot spawn, or stays silent past the
+ *   timeout.
+ */
+export async function launchChromeForLighthouse(chromePath, options = {}) {
+  const timeoutMs = options.timeoutMs ?? 30_000;
+  const userDataDir = mkdtempSync(join(tmpdir(), "do-harness-lighthouse-"));
+  const child = spawn(
+    chromePath,
+    [
+      "--headless=new",
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      `--user-data-dir=${userDataDir}`,
+      "--remote-debugging-port=0",
+      "about:blank",
+    ],
+    { stdio: ["ignore", "ignore", "pipe"] },
+  );
+  const cleanup = () => {
+    child.kill("SIGKILL");
+    rmSync(userDataDir, { recursive: true, force: true });
+  };
+  try {
+    const wsEndpoint = await new Promise((resolve, reject) => {
+      let stderr = "";
+      const timer = setTimeout(() => {
+        reject(new Error(`Chromium did not report a DevTools endpoint within ${Math.round(timeoutMs / 1000)}s`));
+      }, timeoutMs);
+      child.stderr?.on("data", (chunk) => {
+        stderr += chunk;
+        const match = stderr.match(/DevTools listening on (ws:\/\/\S+)/);
+        if (match) {
+          clearTimeout(timer);
+          resolve(match[1]);
+        }
+      });
+      child.on("error", (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+      child.on("exit", (code, signal) => {
+        clearTimeout(timer);
+        reject(new Error(`Chromium exited before reporting a DevTools endpoint (code ${code}, signal ${signal})`));
+      });
+    });
+    return { child, wsEndpoint, cleanup };
+  } catch (err) {
+    cleanup();
+    throw err;
+  }
+}
+
+/**
+ * Run Lighthouse against one URL and evaluate budgets. Chromium is spawned
+ * directly (see launchChromeForLighthouse) and its real DevTools port is
+ * handed to Lighthouse. When Playwright is absent, falls back to the
+ * CHROME_PATH chrome-launcher flow.
  * @param {{ url: string, budgets?: string | Record<string, number>, chromePath?: string }} options
  * @returns {Promise<{ findings: Array<object>, metrics: object } | { skipped: string }>}
  */
@@ -155,20 +223,18 @@ export async function auditPerformance(options) {
   }
 
   if (playwright) {
-    const browser = await playwright.chromium.launchServer({
-      headless: true,
-      executablePath: options.chromePath || undefined,
-      args: ["--no-sandbox", "--disable-dev-shm-usage"],
-    });
+    const chromePath = options.chromePath || playwright.chromium.executablePath();
+    const { wsEndpoint, cleanup } = await launchChromeForLighthouse(chromePath);
     try {
-      const port = Number(new URL(browser.wsEndpoint()).port);
+      const port = Number(new URL(wsEndpoint).port);
       const result = await lighthouse(options.url, {
         port,
+        hostname: "127.0.0.1",
         onlyCategories: ["performance"],
       });
       return evaluateResult(result, options, budgets);
     } finally {
-      await browser.close();
+      cleanup();
     }
   }
 
