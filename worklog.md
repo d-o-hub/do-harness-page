@@ -799,3 +799,16 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green (all metadata routes exported); bun test tests/ 15/15; node scripts/seo-audit.mjs OK; standalone build serves /feed.xml (application/atom+xml, 34 entries), /manifest.webmanifest, /apple-icon.png, /icon-512.png all 200. The Playwright-based sensors (e2e, a11y, console, viewport, visual) cannot run in this sandbox (chromium needs libglib, no root to install deps); they run in CI on chromium and firefox.
 
 Stage Summary: the discovery surface is complete end to end (manifest, apple touch icon, PNG icon set, brand logo, Atom feed with metadata discovery), the seo sensor closes the audit-pack gap, and the two motion gaps (FAQ accordion, scroll-linked connector draw) are filled as strict progressive enhancements; CI carries the browser-level gates this sandbox cannot.
+
+## Task 47 - Site license copyright aligned with the CLI (2026-12-02)
+
+Agent: OpenCode (Hy4 flash Free)
+Task: "could we change the licence - this is only for do-harness ?" then "best fit licence ?" and "commit and push".
+
+Work Log:
+- LICENSE copyright holder changed from "d-o-hub" to "do-harness contributors", matching the do-harness CLI repo. The MIT body is verbatim and the license type is unchanged, so GitHub still detects this repo as MIT.
+- Scope: site repo only. The CLI repo LICENSE was left untouched.
+- No page copy changed: README.md still links [MIT](LICENSE), CHANGELOG.md still records the MIT LICENSE, and footer.tsx, page.tsx JSON-LD, and llms-full.txt still state MIT and link to the upstream CLI LICENSE, which carries the same license and now the same holder. Export smoke tests do not assert license text, so no test updates were needed.
+- Verification: git diff --check clean; the diff is the single copyright line; GitHub license detection reports MIT. Text-only change, so lint/typecheck/build gates are unaffected.
+
+Stage Summary: the site and CLI now declare the same license and copyright holder, closing the only mismatch between the two repos; the visible MIT claims on the page remain accurate with no copy or sensor churn.
