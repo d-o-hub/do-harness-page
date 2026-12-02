@@ -799,7 +799,7 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green (all metadata routes exported); bun test tests/ 15/15; node scripts/seo-audit.mjs OK; standalone build serves /feed.xml (application/atom+xml, 34 entries), /manifest.webmanifest, /apple-icon.png, /icon-512.png all 200. The Playwright-based sensors (e2e, a11y, console, viewport, visual) cannot run in this sandbox (chromium needs libglib, no root to install deps); they run in CI on chromium and firefox.
 
 Stage Summary: the discovery surface is complete end to end (manifest, apple touch icon, PNG icon set, brand logo, Atom feed with metadata discovery), the seo sensor closes the audit-pack gap, and the two motion gaps (FAQ accordion, scroll-linked connector draw) are filled as strict progressive enhancements; CI carries the browser-level gates this sandbox cannot.
-## Task 47 - Performance budgets in CI via QA_PERF=1 (2026-12-02)
+## Task 48 - Performance budgets in CI via QA_PERF=1 (2026-12-02)
 
 Agent: Vibe Code (Z.ai)
 Task: "Merge PR 31 and let's do the perf sensor into CI next."
@@ -812,7 +812,7 @@ Work Log:
 - Verification in sandbox: bash -n on qa-e2e.sh, YAML parse of ci.yml, node --check on perf-audit.mjs, and the runner's SKIP path exercised (WEB_AUDIT_ROUTES unset). The full Lighthouse run needs chromium system libraries this sandbox cannot install; CI executes it on every e2e job and will gate the PR on the budgets.
 
 Stage Summary: the perf sensor is now a CI gate with no new job, no second build, and no change to local verify semantics: the same server that carries the strict verification set also carries the Lighthouse CWV budget audit when QA_PERF=1.
-## Task 48 - Fix the CI perf gate: launch Lighthouse's Chromium through Playwright (2026-12-02)
+## Task 49 - Fix the CI perf gate: launch Lighthouse's Chromium through Playwright (2026-12-02)
 
 Agent: Vibe Code (Z.ai)
 Task: monitor CI on PR 32 after "perf sensor into CI"; the e2e job failed on the new perf phase (run 46929420899).
@@ -822,6 +822,19 @@ Work Log:
 - Fix in scripts/web-ui/lib/perf-audit.mjs: when Playwright is available (the pack's own prerequisite), Chromium is launched with chromium.launchServer() and the CDP port from browser.wsEndpoint() is handed to Lighthouse via the port option, with executablePath pinned to the caller's chromePath; chrome-launcher remains only as the no-Playwright fallback. Lighthouse now runs against the same supervised binary every other sensor uses.
 - scripts/perf-audit.mjs: a crashed audit run is caught and fails closed with a one-line reason instead of a bare uncaught exception, so a gate failure names its cause.
 - Verification: node --check on both runners, web-ui pure tests pass, lint 0 warnings. The Lighthouse execution itself runs only in CI (sandbox lacks chromium system libraries); the PR's e2e job is the gate.
-- worklog/CHANGELOG coverage continues in Task 47 entries; this task is the CI-driven fix round.
+- worklog/CHANGELOG coverage continues in the perf-gate task entry; this task is the CI-driven fix round.
 
 Stage Summary: the perf gate now launches Chromium the way the pack already proves it can (Playwright), removing the chrome-launcher failure mode; the same CI run that surfaced the bug is the one that verifies the fix.
+
+## Task 47 - Site license copyright aligned with the CLI (2026-12-02)
+
+Agent: OpenCode (Hy4 flash Free)
+Task: "could we change the licence - this is only for do-harness ?" then "best fit licence ?" and "commit and push".
+
+Work Log:
+- LICENSE copyright holder changed from "d-o-hub" to "do-harness contributors", matching the do-harness CLI repo. The MIT body is verbatim and the license type is unchanged, so GitHub still detects this repo as MIT.
+- Scope: site repo only. The CLI repo LICENSE was left untouched.
+- No page copy changed: README.md still links [MIT](LICENSE), CHANGELOG.md still records the MIT LICENSE, and footer.tsx, page.tsx JSON-LD, and llms-full.txt still state MIT and link to the upstream CLI LICENSE, which carries the same license and now the same holder. Export smoke tests do not assert license text, so no test updates were needed.
+- Verification: git diff --check clean; the diff is the single copyright line; GitHub license detection reports MIT. Text-only change, so lint/typecheck/build gates are unaffected.
+
+Stage Summary: the site and CLI now declare the same license and copyright holder, closing the only mismatch between the two repos; the visible MIT claims on the page remain accurate with no copy or sensor churn.
