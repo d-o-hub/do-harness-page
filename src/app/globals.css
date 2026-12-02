@@ -248,11 +248,43 @@
     background: var(--primary);
     color: var(--primary-foreground);
   }
-  /* Closed FAQ answers must leave no layout boxes: modern Chromium hides
-     details content via content-visibility, which keeps geometry that the
-     text-overlap sensor reads as overlapping the next summary. */
+  /* FAQ answer motion. Closed answers must leave no layout boxes: modern
+     Chromium hides details content via content-visibility, which keeps
+     geometry that the text-overlap sensor reads as overlapping the next
+     summary. display:none stays the closed state; what animation adds is
+     an entrance for the answer when the details opens, plus a height
+     transition on details::details-content in browsers that support
+     interpolate-size (Chromium 131+), so the accordion body grows and
+     collapses instead of snapping. The whole block is gated on
+     prefers-reduced-motion: with the preference set, open/close stay
+     instant. */
   details:not([open]) .faq-answer {
     display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] .faq-answer {
+      animation: faq-open 200ms var(--ease-out-strong);
+    }
+    @keyframes faq-open {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
+  }
+  @supports selector(details::details-content) {
+    @media (prefers-reduced-motion: no-preference) {
+      details::details-content {
+        block-size: 0;
+        overflow: hidden;
+        transition:
+          block-size 200ms var(--ease-out-strong),
+          content-visibility 200ms allow-discrete;
+      }
+      details[open]::details-content {
+        block-size: auto;
+      }
+    }
   }
   @media (hover: hover) and (pointer: fine) {
     .copy-ink:hover {
@@ -264,6 +296,39 @@
      themes via the tokens; labels mask the line with the section bg. */
   .flow-line {
     background: color-mix(in oklab, var(--muted-foreground) 34%, transparent);
+  }
+  /* Scroll-linked draw-in: each connector scales from zero to full length
+     as it crosses into the viewport. Pure CSS (animation-timeline: view()),
+     no JS, and fully progressive: the base state is the fully drawn line,
+     the animation applies only in browsers with scroll-driven animation
+     support, and reduced motion keeps the static state. Scoped to the
+     how-it-works section; the hero loop panel is above the fold and keeps
+     its entrance animation instead. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .js #how .flow-line-x {
+        transform-origin: left;
+        animation: flow-draw-x linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 60%;
+      }
+      .js #how .flow-line-y {
+        transform-origin: top;
+        animation: flow-draw-y linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 60%;
+      }
+      @keyframes flow-draw-x {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @keyframes flow-draw-y {
+        from {
+          transform: scaleY(0);
+        }
+      }
+    }
   }
   .flow-arrow {
     color: var(--muted-foreground);

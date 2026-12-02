@@ -13,7 +13,10 @@ import { Cta } from '@/components/site/cta'
 import { Footer } from '@/components/site/footer'
 
 export const metadata: Metadata = {
-  alternates: { canonical: './' },
+  alternates: {
+    canonical: './',
+    types: { 'application/atom+xml': 'feed.xml' },
+  },
 }
 
 const REPO_API = 'https://api.github.com/repos/d-o-hub/do-harness'

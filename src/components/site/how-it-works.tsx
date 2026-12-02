@@ -41,7 +41,7 @@ function ArrowRight({
       className={`relative flex w-full items-center ${active ? 'flow-signal' : ''}`}
       aria-hidden="true"
     >
-      <div className="flow-line h-[2px] w-full rounded-full" />
+      <div className="flow-line flow-line-x h-[2px] w-full rounded-full" />
       {active && <span className="flow-dot flow-dot-x" />}
       <span className="flow-label left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
         {label}
@@ -70,7 +70,7 @@ function ArrowLeft({
       className={`relative flex w-full items-center ${active ? 'flow-signal' : ''}`}
       aria-hidden="true"
     >
-      <div className="flow-line h-[2px] w-full rounded-full" />
+      <div className="flow-line flow-line-x h-[2px] w-full rounded-full" />
       {active && <span className="flow-dot flow-dot-x-rev" />}
       <span className="flow-label left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
         {label}
@@ -103,7 +103,7 @@ function ArrowDown({
       } ${className}`}
       aria-hidden="true"
     >
-      <div className="flow-line w-[2px] flex-1 rounded-full" />
+      <div className="flow-line flow-line-y w-[2px] flex-1 rounded-full" />
       {active && <span className="flow-dot flow-dot-y" />}
       <span className="flow-label left-1/2 top-1/2 max-w-[9.5rem] -translate-x-1/2 -translate-y-1/2">
         {label}
@@ -146,7 +146,7 @@ function FlowArrowUp({
       >
         <path d="M0 0 8 5 0 10Z" fill="currentColor" />
       </svg>
-      <div className="flow-line w-[2px] flex-1 rounded-full" />
+      <div className="flow-line flow-line-y w-[2px] flex-1 rounded-full" />
       {active && <span className="flow-dot flow-dot-y-rev" />}
       <span className="flow-label left-1/2 top-1/2 max-w-[9.5rem] -translate-x-1/2 -translate-y-1/2">
         {label}

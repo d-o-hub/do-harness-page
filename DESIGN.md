@@ -156,8 +156,10 @@ diagram, and never collides with page chrome.
 | 400ms | Scroll reveals (`Reveal`, IntersectionObserver release) |
 | 1.4s + 0.25s delay | `.flow-dot` edge travel |
 | 9s / 24s linear, infinite | `spin-continuous` rotations (loop badges / verdict ring) |
+| 200ms | FAQ answer entrance and `::details-content` height transition |
 | 2200ms | `STAGE_MS` stage advance (use-loop-stage.ts) |
 | 6000ms | `RESUME_MS` pinned-stage resume |
+| scroll-linked | `#how` connector draw-in (`animation-timeline: view()`, `entry 10%` to `entry 60%`) |
 
 ### Non-negotiable guards
 
@@ -188,6 +190,19 @@ diagram, and never collides with page chrome.
   the viewport, via IntersectionObserver; content is
   opacity-animated, never conditionally rendered.
 - Animated transcript heights are reserved up front so nothing jumps.
+- Scroll-driven connector draw-in (`flow-line-x` / `flow-line-y` in the
+  how-it-works section): pure CSS with `animation-timeline: view()`,
+  scoped to `.js #how`, base state is the fully drawn line, so browsers
+  without scroll-driven animation support and no-JS visitors render the
+  static diagram. Reduced motion skips it. Because the animation is
+  scroll-position-based, the visual sensor's full-page captures may
+  catch connectors mid-draw; re-bless with `WEB_VISUAL_UPDATE=1` after
+  changing the range.
+- FAQ open/close: closed answers stay `display: none` (no layout boxes
+  for the overlap sensor). Opening plays a 200ms entrance on the answer
+  body; browsers with `interpolate-size` support (Chromium 131+) also
+  transition `details::details-content` height so the accordion body
+  collapses smoothly on close. Both are reduced-motion gated.
 
 ## 8. Component classes
 

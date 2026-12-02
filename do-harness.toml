@@ -26,7 +26,10 @@ main = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typech
 
 # Local deep sweeps, run via `--only` (not in the sets above):
 # perf (Lighthouse CWV), visual (screenshot diff, bless baselines with
-# WEB_VISUAL_UPDATE=1), i18n (single-locale site, nothing to compare).
+# WEB_VISUAL_UPDATE=1), i18n (single-locale site, nothing to compare),
+# seo (structured data + discovery surface over the static export from
+# `bun run build:pages`; the export smoke tests in tests/export.test.ts
+# carry the CI-side subset).
 
 [[sensors]]
 name = "web-ui-tests"
@@ -62,6 +65,13 @@ when-changed = ["apps/web/**", "packages/ui/**", "src/**", "scripts/web-ui/**"]
 name = "i18n"
 argv = ["node", "scripts/i18n-audit.mjs"]
 when-changed = ["apps/web/**", "packages/ui/**", "src/**", "scripts/web-ui/**", "**/locales/**", "**/i18n/**", "**/messages/**"]
+
+# Needs the static export in out/ (`bun run build:pages`); without it the
+# runner prints SKIP, which is why it stays out of the signal sets.
+[[sensors]]
+name = "seo"
+argv = ["node", "scripts/seo-audit.mjs"]
+when-changed = ["src/**", "public/**", "next.config.*"]
 
 # Add your repo's own sensors below (typecheck/lint/test wrap the same
 # commands CI runs — see docs/adoption.md "Configure sensors for your stack").

@@ -76,4 +76,59 @@ function readOut(path: string): string {
     const notFound = readOut("404.html");
     expect(notFound).toContain("do-harness");
   });
+
+  test("web manifest ships with relative urls and the icon set", () => {
+    const manifest = JSON.parse(readOut("manifest.webmanifest")) as {
+      name?: unknown;
+      start_url?: unknown;
+      icons?: Array<{ src?: unknown; purpose?: unknown }>;
+    };
+    expect(manifest.name).toContain("do-harness");
+    expect(manifest.start_url).toBe(".");
+    expect(manifest.icons?.length).toBeGreaterThanOrEqual(3);
+    expect(manifest.icons?.some((i) => i.purpose === "maskable")).toBe(true);
+    expect(readOut("index.html")).toContain('rel="manifest"');
+  });
+
+  test("platform icons ship as committed pngs", () => {
+    expect(existsSync("out/icon-192.png")).toBe(true);
+    expect(existsSync("out/icon-512.png")).toBe(true);
+    expect(existsSync("out/maskable-512.png")).toBe(true);
+    expect(existsSync("out/apple-icon.png")).toBe(true);
+  });
+
+  test("json-ld blocks parse and carry the page schemas", () => {
+    const html = readOut("index.html");
+    const blocks = [
+      ...html.matchAll(
+        /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g,
+      ),
+    ].map((m) => JSON.parse(m[1]) as { "@type"?: string });
+    expect(blocks.some((o) => o["@type"] === "SoftwareApplication")).toBe(true);
+    expect(blocks.some((o) => o["@type"] === "FAQPage")).toBe(true);
+  });
+
+  test("social metadata carries dimensions and the twitter image alt", () => {
+    const html = readOut("index.html");
+    expect(html).toContain('<meta property="og:image:width" content="1200"');
+    expect(html).toContain('<meta property="og:image:height" content="630"');
+    expect(html).toMatch(/<meta name="twitter:image:alt" content="[^"]+"/);
+    expect(html).toContain('<link rel="canonical"');
+  });
+
+  test("atom changelog feed ships with the live-origin self link", () => {
+    const feed = readOut("feed.xml");
+    expect(feed).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
+    expect(feed).toContain("<entry>");
+    expect(feed).toContain(`href="${PAGES_ORIGIN}/feed.xml"`);
+    expect(feed).not.toContain("localhost");
+  });
+
+  test("every in-page anchor link has a target id", () => {
+    const html = readOut("index.html");
+    const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+    const hrefs = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) expect(ids.has(href)).toBe(true);
+  });
 });

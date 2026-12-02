@@ -33,7 +33,10 @@ to a replacement through a documented pull request instead.
   `page.tsx` (section composition + GitHub star fetch with 1h
   revalidate + JSON-LD SoftwareApplication), `globals.css` (**all
   design tokens**), `not-found.tsx` (branded 404, same tokens),
-  `robots.ts`, `sitemap.ts`, `icon.svg`.
+  `robots.ts`, `sitemap.ts`, `manifest.ts` (web app manifest with
+  relative icon/start urls), `feed.xml/route.ts` (Atom feed generated
+  from CHANGELOG.md at build time), `icon.svg`, `apple-icon.png`
+  (generated, see `scripts/generate-icons.mjs`).
 - `src/components/site/` — one file per section or diagram; no
   shared UI kit. `use-loop-stage.ts` is the shared animation
   infrastructure.
@@ -65,7 +68,17 @@ to a replacement through a documented pull request instead.
   llms-full.txt, .well-known/security.txt, branded 404, release marker
   format). A second `e2e` job builds the standalone
   bundle and runs `scripts/qa-e2e.sh` with the do-harness CLI (pinned
-  install). Keep it in sync when a gate changes.
+  install). The smoke suite also asserts the web manifest, the platform
+  icon PNGs, both JSON-LD schema types, the social metadata dimensions
+  and twitter image alt, the Atom changelog feed, and that every in-page
+  anchor link has a target id. Keep it in sync when a gate changes.
+- `scripts/generate-icons.mjs` + `public/icon-*.png`,
+  `public/maskable-512.png`, `src/app/apple-icon.png` — the platform
+  icon set, rendered from the `icon.svg` geometry by a dependency-free
+  rasterizer; rerun after changing `icon.svg`.
+- `scripts/seo-audit.mjs` — the `seo` sensor: structured data, social
+  metadata, robots/sitemap/manifest/feed origins, and anchor targets,
+  audited over the static export (local-only, needs `build:pages`).
 - `.agents/skills/impeccable/` — external design skill pack
   (impeccable v4.8.0): 24 design commands plus a 62-rule slop
   detector. Copilot integration lives in `.github/` (agents, hooks,

@@ -53,7 +53,12 @@ export const metadata: Metadata = {
     title: 'do-harness: agents that prove their work',
     description:
       'Feedforward guides plus feedback sensors that agents and CI must pass.',
-    images: ['/og.png'],
+    images: [
+      {
+        url: '/og.png',
+        alt: 'do-harness: agents that prove their work. The four-stage loop from guides to state, with the verdicts exit 0 GREEN and exit 1 RED.',
+      },
+    ],
   },
 }
 
