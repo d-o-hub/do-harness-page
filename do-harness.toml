@@ -25,11 +25,12 @@ verification = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint",
 main = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test"]
 
 # Local deep sweeps, run via `--only` (not in the sets above):
-# perf (Lighthouse CWV), visual (screenshot diff, bless baselines with
-# WEB_VISUAL_UPDATE=1), i18n (single-locale site, nothing to compare),
-# seo (structured data + discovery surface over the static export from
-# `bun run build:pages`; the export smoke tests in tests/export.test.ts
-# carry the CI-side subset).
+# visual (screenshot diff, bless baselines with WEB_VISUAL_UPDATE=1),
+# i18n (single-locale site, nothing to compare), seo (structured data
+# + discovery surface over the static export from `bun run build:pages`;
+# the export smoke tests in tests/export.test.ts carry the CI-side
+# subset). perf (Lighthouse CWV) is also not in the sets, but CI runs it
+# on every sweep through QA_PERF=1 in scripts/qa-e2e.sh.
 
 [[sensors]]
 name = "web-ui-tests"

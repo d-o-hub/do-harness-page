@@ -8,6 +8,13 @@ to main; there are no site release tags.
 
 ### Added
 
+- Performance budgets in CI: the e2e job now sets `QA_PERF=1` so
+  `scripts/qa-e2e.sh` runs the Lighthouse CWV audit
+  (`scripts/perf-audit.mjs`) against the sweep's own server before it
+  is torn down; the sensor stays out of the local verification signal
+  set, and budgets keep the web.dev defaults (score 0.9, LCP 2500ms,
+  CLS 0.1, TBT 600ms) unless `WEB_PERF_BUDGETS` overrides them
+  (2026-12-02).
 - Platform icon set and web app manifest: `manifest.ts` emits a
   manifest with relative `start_url`/icon paths (correct on both the
   standalone origin and the Pages subpath), the app dir gains a 180px

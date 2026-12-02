@@ -42,7 +42,7 @@ to a replacement through a documented pull request instead.
   infrastructure.
 - `scripts/og.html` — source of truth for `public/og.png`.
 - `scripts/qa-prod.sh` — one-shot production QA sweep.
-- `scripts/qa-e2e.sh` — one-shot e2e sweep: boots the standalone server, then runs `do-harness verify --set verification --strict` (or the web sensors directly when the do-harness CLI is not installed). Requires `bun run build` first; `bun run qa:e2e` chains both.
+- `scripts/qa-e2e.sh` — one-shot e2e sweep: boots the standalone server, then runs `do-harness verify --set verification --strict` (or the web sensors directly when the do-harness CLI is not installed). Requires `bun run build` first; `bun run qa:e2e` chains both. `QA_PERF=1` adds the Lighthouse CWV budget audit (`scripts/perf-audit.mjs`) against the same server before it is torn down; CI sets it on the e2e job.
 - `scripts/e2e.mjs` — flow-level e2e suite (navigation, theme switch + reload persistence, mobile menu, clipboard, branded 404, overflow matrix at 1440/1024/768/390/320, visibility-gated animation, reduced-motion pass, `#faq` presence). Prints `SKIP:` and exits 0 with no server at `E2E_BASE_URL`; fails closed on any failed check. `E2E_BROWSERS` (comma list, default `chromium`) runs the suite once per browser; CI sets `chromium,firefox`.
 - `do-harness.toml` + `scripts/web-ui/` + the `scripts/*-audit.mjs` runners — the do-harness web sensor pack (viewport text audit, axe a11y, console noise, plus local-only perf/visual/i18n runners). `do-harness verify --set verification --changed` is the change gate; the repo's own `lint`/`typecheck`/`test`/`e2e` sensors wrap the same commands CI runs.
 - `scripts/archive/` — one-off evidence scripts referenced by
@@ -68,7 +68,8 @@ to a replacement through a documented pull request instead.
   llms-full.txt, .well-known/security.txt, branded 404, release marker
   format). A second `e2e` job builds the standalone
   bundle and runs `scripts/qa-e2e.sh` with the do-harness CLI (pinned
-  install). The smoke suite also asserts the web manifest, the platform
+  install) plus the Lighthouse CWV budget audit (`QA_PERF=1`). The
+  smoke suite also asserts the web manifest, the platform
   icon PNGs, both JSON-LD schema types, the social metadata dimensions
   and twitter image alt, the Atom changelog feed, and that every in-page
   anchor link has a target id. Keep it in sync when a gate changes.
