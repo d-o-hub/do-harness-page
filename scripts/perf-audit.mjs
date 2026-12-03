@@ -28,36 +28,31 @@ try {
 }
 
 const { auditPerformance } = await import("./web-ui/lib/perf-audit.mjs");
-const browser = await chromium.launch();
-try {
-  const chromePath = chromium.executablePath();
-  const findings = [];
-  for (const route of routes) {
-    let result;
-    try {
-      result = await auditPerformance({
-        url: new URL(route, base).toString(),
-        budgets,
-        chromePath,
-      });
-    } catch (err) {
-      // Fail closed with the reason instead of a bare stack: a crashed
-      // Lighthouse run is a gate failure, not a pass.
-      console.error(`FAIL: perf audit crashed on ${route}: ${err.message}`);
-      process.exit(1);
-    }
-    if (result.skipped) {
-      console.log(`SKIP: ${result.skipped}`);
-      process.exit(0);
-    }
-    findings.push(...result.findings);
-  }
-  if (findings.length > 0) {
-    console.error(JSON.stringify(findings, null, 2));
-    console.error(`FAIL: ${findings.length} performance budget breach(es)`);
+const chromePath = chromium.executablePath();
+const findings = [];
+for (const route of routes) {
+  let result;
+  try {
+    result = await auditPerformance({
+      url: new URL(route, base).toString(),
+      budgets,
+      chromePath,
+    });
+  } catch (err) {
+    // Fail closed with the reason instead of a bare stack: a crashed
+    // Lighthouse run is a gate failure, not a pass.
+    console.error(`FAIL: perf audit crashed on ${route}: ${err.message}`);
     process.exit(1);
   }
-  console.log(`OK: performance budgets met on ${routes.length} route(s)`);
-} finally {
-  await browser.close();
+  if (result.skipped) {
+    console.log(`SKIP: ${result.skipped}`);
+    process.exit(0);
+  }
+  findings.push(...result.findings);
 }
+if (findings.length > 0) {
+  console.error(JSON.stringify(findings, null, 2));
+  console.error(`FAIL: ${findings.length} performance budget breach(es)`);
+  process.exit(1);
+}
+console.log(`OK: performance budgets met on ${routes.length} route(s)`);
