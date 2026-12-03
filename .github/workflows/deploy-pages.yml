@@ -49,5 +49,26 @@ jobs:
         with:
           path: out
 
+      # deploy-pages reads the artifact-listing API in the same second the
+      # upload finishes, and GitHub's artifact metadata is eventually
+      # consistent: twice now it has seen 0 artifacts for an artifact the
+      # API listed moments later, failing the deploy. Poll until the
+      # "github-pages" artifact (deploy-pages' default artifact_name below)
+      # is actually listed before deploying.
+      - name: Wait for the pages artifact to be listed
+        run: |
+          for i in $(seq 1 30); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '.artifacts[] | select(.name == "github-pages") | .name' | grep -qx github-pages; then
+              echo "github-pages artifact is listed (after $i attempt(s))"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "github-pages artifact was not listed within 60s" >&2
+          exit 1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
