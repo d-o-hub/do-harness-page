@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 const REPO_API = 'https://api.github.com/repos/d-o-hub/do-harness'
 const REPO_URL = 'https://github.com/d-o-hub/do-harness'
 const RELEASES_API = 'https://api.github.com/repos/d-o-hub/do-harness/releases/latest'
+const MAIN_COMMIT_API = 'https://api.github.com/repos/d-o-hub/do-harness/commits/main'
 const INSTALL_SCRIPT_URL =
   'https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh'
 
@@ -116,6 +117,33 @@ async function getLatestRelease(): Promise<string | null> {
 }
 
 /**
+ * HEAD commit SHA of do-harness main. Same source, token lift, and 1h
+ * revalidate as the star count. null on any failure. The rendered
+ * data-upstream-commit attribute is the second state the upstream-release
+ * workflow compares against, so a push to upstream main that is not yet a
+ * release also reads as a lagging page and gets redeployed.
+ */
+async function getUpstreamMainSha(): Promise<string | null> {
+  try {
+    const token = process.env.GITHUB_TOKEN
+    const res = await fetch(MAIN_COMMIT_API, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      next: { revalidate: 3600 },
+    })
+    if (!res.ok) return null
+    const data = (await res.json()) as { sha?: unknown }
+    return typeof data.sha === 'string' && /^[0-9a-f]{40}$/.test(data.sha)
+      ? data.sha
+      : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * SHA-256 of the exact bytes raw.githubusercontent serves for install.sh,
  * the content `curl | sh` executes. Same source as the pipe, same 1h
  * revalidate as the star count. fetchedAt (HH:MM UTC) records when the
@@ -145,11 +173,13 @@ async function getInstallScriptChecksum(): Promise<{
 }
 
 export default async function Home() {
-  const [stars, scriptChecksum, latestVersion] = await Promise.all([
-    getStars(),
-    getInstallScriptChecksum(),
-    getLatestRelease(),
-  ])
+  const [stars, scriptChecksum, latestVersion, upstreamCommit] =
+    await Promise.all([
+      getStars(),
+      getInstallScriptChecksum(),
+      getLatestRelease(),
+      getUpstreamMainSha(),
+    ])
   const structuredData = {
     ...jsonLd,
     ...(latestVersion ? { softwareVersion: latestVersion.slice(1) } : {}),
@@ -174,7 +204,11 @@ export default async function Home() {
         <Thesis />
         <HowItWorks />
         <Bento />
-        <Install scriptChecksum={scriptChecksum} latestVersion={latestVersion} />
+        <Install
+          scriptChecksum={scriptChecksum}
+          latestVersion={latestVersion}
+          upstreamCommit={upstreamCommit}
+        />
         <Compliance />
         <Faq />
         <Cta />

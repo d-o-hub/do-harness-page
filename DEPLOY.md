@@ -56,8 +56,9 @@ push to main runs `build:pages`, uploads `out/` as a Pages artifact,
 and publishes it atomically through `actions/deploy-pages`. The Pages
 source is "GitHub Actions" (`build_type: workflow` in the Pages API);
 there is no deploy branch. A manual redeploy is a `workflow_dispatch`
-of that workflow, and `upstream-release.yml` dispatches it on a 6h
-schedule to keep the rendered release tag current.
+of that workflow, and `upstream-release.yml` dispatches it on a 15
+minute schedule whenever the rendered release tag or the rendered
+upstream main commit lags what the GitHub API reports.
 The export includes a `.nojekyll` so the `_next/` tree is served
 untouched.
 

@@ -47,11 +47,13 @@ const CI_CMD =
 export function Install({
   scriptChecksum,
   latestVersion,
+  upstreamCommit,
 }: {
   scriptChecksum:
     | { hash: string; fetchedAt: string }
     | null
   latestVersion: string | null
+  upstreamCommit: string | null
 }) {
   return (
     <section
@@ -89,6 +91,22 @@ export function Install({
                 className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
               >
                 {latestVersion}
+              </a>
+            </p>
+          )}
+          {upstreamCommit && (
+            <p
+              className="mt-3 text-sm text-muted-foreground"
+              data-upstream-commit={upstreamCommit}
+            >
+              Latest main:{' '}
+              <a
+                href={`${REPO_URL}/commit/${upstreamCommit}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              >
+                {upstreamCommit.slice(0, 7)}
               </a>
             </p>
           )}

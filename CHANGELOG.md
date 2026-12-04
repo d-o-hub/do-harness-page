@@ -8,6 +8,13 @@ to main; there are no site release tags.
 
 ### Added
 
+- Upstream main tracking on the Install section: the build now also
+  resolves the HEAD commit of `do-harness` main and renders it as a
+  "Latest main" link carrying a `data-upstream-commit` marker, and
+  `upstream-release.yml` polls every 15 minutes and redeploys when the
+  deployed page lags either the latest release tag or the latest main
+  commit, so upstream changes reach the site without a release and
+  without any cross-repo credential (2026-12-04).
 - Performance budgets in CI: the e2e job now sets `QA_PERF=1` so
   `scripts/qa-e2e.sh` runs the Lighthouse CWV audit
   (`scripts/perf-audit.mjs`) against the sweep's own server before it
