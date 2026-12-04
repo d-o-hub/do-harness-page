@@ -838,3 +838,19 @@ Work Log:
 - Verification: git diff --check clean; the diff is the single copyright line; GitHub license detection reports MIT. Text-only change, so lint/typecheck/build gates are unaffected.
 
 Stage Summary: the site and CLI now declare the same license and copyright holder, closing the only mismatch between the two repos; the visible MIT claims on the page remain accurate with no copy or sensor churn.
+
+## Task 50 - Upstream main tracking: page redeploys on every do-harness main push (2026-12-04)
+
+Agent: Vibe Code (Z.ai)
+Task: "set up the repository_dispatch workflow in do-harness so the page site redeploys on every main push", then scoped to do-harness-page only.
+
+Work Log:
+- Constraint: the upstream do-harness repository must stay untouched, so a push-side `repository_dispatch` (which needs a token stored in the upstream repo) is off the table. The page-side equivalent is faster polling against a second artifact state: the build now also resolves the HEAD SHA of do-harness main and renders it, so the deployed page carries both the release tag and the main tip it was built from.
+- src/app/page.tsx: `getUpstreamMainSha()` fetches `repos/d-o-hub/do-harness/commits/main` with the same GITHUB_TOKEN lift and 1h revalidate as the star count and release tag, validates the 40-hex SHA, and degrades to null on any failure (fail-closed: an absent marker reads as a lagging page).
+- src/components/site/install.tsx: a "Latest main" line under "Latest release" renders the short SHA linking to the upstream commit and carries the `data-upstream-commit` server-rendered marker beside the existing `data-release-version` one.
+- .github/workflows/upstream-release.yml: the cron tightens from every 6 hours to every 15 minutes (off the quarter-hour marks), the resolve step fetches both the latest release tag and the main HEAD, the compare step requires BOTH markers to match the deployed HTML before deciding "already current", and the step summary reports both values. No new credentials: everything still runs on GITHUB_TOKEN. Polling latency is the documented trade (a main push reaches the site within one cycle); the workflow comment records that an upstream repository_dispatch would make it instant and slots in without changing the steps.
+- tests/export.test.ts: smoke assertion that the `data-upstream-commit` marker, when rendered, is a 40-hex SHA with a matching commit link, mirroring the release-marker test.
+- Docs: DEPLOY.md deploy paragraph and CHANGELOG Unreleased updated.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16; actionlint 1.7.7 clean over all workflows. The sandbox proxy refuses authenticated api.github.com fetches outside gh, so the marker lines stay absent from the local export (the pre-existing fail-closed behavior for the release marker too); CI runners resolve them with GITHUB_TOKEN, and the export smoke suite gates the marker format there.
+
+Stage Summary: the page now tracks upstream main, not just releases: every do-harness main push reaches the site within at most 15 minutes, with zero cross-repo credentials and the same fail-closed, artifact-as-truth comparison the release train already used.

@@ -37,6 +37,15 @@ function readOut(path: string): string {
     expect(html).toContain(`releases/tag/${match[1]}`);
   });
 
+  test("data-upstream-commit marker, when rendered, is a 40-hex SHA", () => {
+    const html = readOut("index.html");
+    const match = html.match(/data-upstream-commit="([^"]*)"/);
+    if (!match) return;
+    expect(match[1]).toMatch(/^[0-9a-f]{40}$/);
+    expect(html).toContain("Latest main:");
+    expect(html).toContain(`commit/${match[1]}`);
+  });
+
   test("robots.txt carries the Sitemap line", () => {
     const robots = readOut("robots.txt");
     expect(robots).toContain(`Sitemap: ${PAGES_ORIGIN}/sitemap.xml`);
