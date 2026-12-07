@@ -61,6 +61,10 @@ to a replacement through a documented pull request instead.
   init: `"buildPath": "code"` (landing/showcase surfaces build
   code-first; design comps are not generated). `.impeccable/live/` is
   gitignored machine-local state.
+- `.github/workflows/harness-pin-bump.yml` — daily check that the CI-pinned
+do-harness CLI matches the upstream latest release; opens a pin-bump PR (validated
+by the CI e2e job installing the new CLI) when it lags. Skill refresh stays a
+reviewed local `do-harness init --force` step, noted in the PR body.
 - `.github/workflows/ci.yml` — CI on push/PR runs the definition-of-done
   gates (lint, typecheck) plus the static export
   (`bun run build:pages`), an actionlint check on the workflow YAMLs,

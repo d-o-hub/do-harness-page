@@ -1,0 +1,92 @@
+name: Harness CLI pin bump
+
+# Keeps the CI-pinned do-harness CLI on the latest upstream release. The
+# deploy surface already tracks upstream continuously (upstream-release.yml
+# redeploys the page when do-harness main or its latest release moves); this
+# workflow only watches the toolchain pin in ci.yml, so a daily check is
+# enough. The opened PR is validated by the normal CI gates, whose e2e job
+# installs the newly pinned CLI and runs the full verification set.
+#
+# Deliberately out of scope: skill refresh. `.agents/skills/` is scaffolded
+# by `do-harness init` and regeneration requires `init --force`, which
+# rewrites policy files (including the hand-tuned [hooks] lists). Skills
+# updates stay a reviewed local step on the release cadence; the PR body
+# reminds the merger.
+
+on:
+  schedule:
+    # Off the quarter-hour marks on purpose; upstream-release.yml owns those.
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump-pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Resolve latest do-harness release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh api repos/d-o-hub/do-harness/releases/latest --jq .tag_name)"
+          case "$tag" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *)
+              echo "::error::unexpected tag format from releases/latest: $tag"
+              exit 1
+              ;;
+          esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Bump the CI pin when it lags
+        id: bump
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          sed -i \
+            "s|do-harness/v[0-9][0-9.]*/scripts/install.sh|do-harness/${TAG}/scripts/install.sh|" \
+            .github/workflows/ci.yml
+          sed -i \
+            "s|DO_HARNESS_VERSION=v[0-9][0-9.]*|DO_HARNESS_VERSION=${TAG}|" \
+            .github/workflows/ci.yml
+          if git diff --exit-code -- .github/workflows/ci.yml > /dev/null; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Pin already at ${TAG}"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Pin lagged; bumped to ${TAG}"
+          fi
+
+      - name: Open the bump PR
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          branch="harness-pin-${TAG}"
+          git config user.name "do-harness-page bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add .github/workflows/ci.yml
+          git commit -m "chore(deps): pin CI do-harness to ${TAG}"
+          git push origin "$branch"
+          cat > body.md <<BODY
+          ## Summary
+          - Bumps the CI-pinned do-harness CLI from the previous release to \`${TAG}\` (installer URL and \`DO_HARNESS_VERSION\` in ci.yml)
+
+          ## Verification
+          - The e2e job in this PR's CI installs \`${TAG}\` and runs the full \`do-harness verify --set verification --strict\` sweep against the built site, so the bump is green-lighted by the product's own gates
+          - The Lighthouse CWV audit (\`QA_PERF=1\`) runs against the same server
+
+          ## Skill refresh (manual, after merge)
+          - \`.agents/skills/\` is scaffolded by \`do-harness init\`; refresh it locally with \`do-harness init --force\` and review the diff before committing. \`--force\` rewrites policy files, including the hand-tuned \`[hooks]\` lists, so it is deliberately not automated here.
+          BODY
+          gh pr create --head "$branch" \
+            --title "chore(deps): pin CI do-harness to ${TAG}" \
+            --body-file body.md

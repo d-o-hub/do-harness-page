@@ -911,3 +911,15 @@ Work Log:
 - .github/workflows/ci.yml: the pinned CLI install moves v0.6.0 to v0.8.0 (installer URL and DO_HARNESS_VERSION), closing the gap where CI verified with a CLI two minors behind the release the page itself advertises.
 
 Stage Summary: the local gate now matches CI by configuration: commits run the fast sensors, pushes run the full verification set, and the one-time install step is documented where agents and developers already look.
+
+## Task 54 - Always-latest do-harness CLI in CI (2026-12-07)
+
+Agent: Vibe Code (Z.ai)
+Task: "always use the latest do-harness version".
+
+Work Log:
+- New `.github/workflows/harness-pin-bump.yml`: daily (06:23 UTC, off the quarter-hour marks that upstream-release.yml owns) plus workflow_dispatch. Resolves `releases/latest` from d-o-hub/do-harness (tag format guarded), sed-bumps both the installer URL and DO_HARNESS_VERSION in ci.yml, no-ops when already current, and otherwise opens a `harness-pin-vX.Y.Z` PR. The PR is validated by the normal CI gates, whose e2e job installs the newly pinned CLI and runs the full strict verification sweep, so every bump is green-lighted by the product's own sensors before merge.
+- Skill refresh is deliberately not automated: `.agents/skills/` regeneration requires `do-harness init --force`, which rewrites policy files including the hand-tuned `[hooks]` lists from Task 53. The bump PR body reminds the merger to run the reviewed local `init --force`; AGENTS.md repository map and a CHANGELOG Internal entry document the split.
+- Verification in sandbox: PyYAML parse of the workflow (actionlint runs pinned in CI on the PR); bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16. The first real exercise of the automation happens the next time do-harness ships a release after this merges.
+
+Stage Summary: the page repo now tracks do-harness releases on two axes: the deploy surface continuously (upstream-release.yml) and the toolchain pin daily with a CI-validated PR (harness-pin-bump.yml), while skills stay a reviewed manual refresh.

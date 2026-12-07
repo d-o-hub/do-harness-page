@@ -140,6 +140,12 @@ to main; there are no site release tags.
 
 ### Internal
 
+- CI toolchain currency is automated: `harness-pin-bump.yml` checks daily
+  that the do-harness CLI pinned in ci.yml matches the upstream latest
+  release and opens a pin-bump PR (validated by the CI e2e sweep installing
+  the new CLI) when it lags; skill refresh remains a reviewed local
+  `do-harness init --force` step (2026-12-07).
+
 - Removed the deprecated branch-based deploy path: `deploy-gh-pages.sh`,
   its `deploy:pages` npm script, and the origin `gh-pages` branch; the
   Actions artifact pipeline is the sole publisher (2026-11-29, #18).
