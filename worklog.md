@@ -870,3 +870,29 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16; exported HTML spot-checked (main tabindex, summary>h3, color-scheme in shipped CSS). scripts/e2e.mjs blocked in this sandbox: the downloaded Chromium headless shell cannot load libglib-2.0.so.0 and playwright install-deps has no package-manager access; the suite must run in CI or a local machine with system libs.
 
 Stage Summary: the page closes the last gaps from the November 2026 adopt-verdict list (theme-matched UA chrome, focus-moving skip link, accordion heading semantics) without touching tokens, copy, shape, or motion rules.
+
+## Task 52 - Bento verdict cell structural emphasis (2026-12-07)
+
+Agent: Vibe Code (Z.ai)
+Task: next trend-pass ticket: make the verdict-tinted compliance cell the dominant object of the bento grid through structure, not tint alone.
+
+Work Log:
+- Trend basis: the 2026 bento-grid guidance (hierarchy through cell size, one dominant cell per section) and NN/g's finding that one dominant element draws attention away from equal-sized neighbors.
+- src/components/site/bento.tsx: the Compliance mapping cell moves from `md:col-span-1` to `md:col-span-2` and ahead of Evidence and metrics in the CELLS array, so row two reads sensor column, verdict-tinted cell (cols 2-3), evidence cell (col 4). Grid stays full: row one is sensor + language packs (2) + git hooks (1), row two is sensor + compliance (2) + evidence (1). No copy changes, no token changes; the cell keeps `bg-signal-tint border-transparent` and now stretches to the taller evidence cell through `h-full`.
+- CHANGELOG.md: Changed entry dated 2026-12-07.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16; exported HTML spot-check confirms the compliance cell carries `md:col-span-2` and precedes Evidence and metrics in DOM order. The browser e2e suite (overflow matrix, visual sensors) remains blocked in this sandbox (missing libglib-2.0 for Chromium) and runs in CI on the PR.
+
+Stage Summary: the verdict-tinted cell is now the widest object in "What init scaffolds", completing the structural half of the November 2026 emphasis pass after PR 43's interaction-level changes.
+
+## Task 52 - Bento verdict cell structural emphasis (2026-12-07)
+
+Agent: Vibe Code (Z.ai)
+Task: next trend-pass ticket: make the verdict-tinted compliance cell the dominant object of the bento grid through structure, not tint alone.
+
+Work Log:
+- Trend basis: the 2026 bento-grid guidance (hierarchy through cell size, one dominant cell per section) and NN/g's finding that one dominant element draws attention away from equal-sized neighbors.
+- src/components/site/bento.tsx: the Compliance mapping cell moves from `md:col-span-1` to `md:col-span-2` and ahead of Evidence and metrics in the CELLS array, so row two reads sensor column, verdict-tinted cell (cols 2-3), evidence cell (col 4). Grid stays full: row one is sensor + language packs (2) + git hooks (1), row two is sensor + compliance (2) + evidence (1). No copy changes, no token changes; the cell keeps `bg-signal-tint border-transparent` and now stretches to the taller evidence cell through `h-full`.
+- CHANGELOG.md: Changed entry dated 2026-12-07.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16; exported HTML spot-check confirms the compliance cell carries `md:col-span-2` and precedes Evidence and metrics in DOM order. The browser e2e suite (overflow matrix, visual sensors) remains blocked in this sandbox (missing libglib-2.0 for Chromium) and runs in CI on the PR.
+
+Stage Summary: the verdict-tinted cell is now the widest object in "What init scaffolds", completing the structural half of the November 2026 emphasis pass after PR 43's interaction-level changes.

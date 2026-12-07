@@ -34,6 +34,16 @@ const CELLS = [
     className: 'md:col-span-1',
   },
   {
+    title: 'Compliance mapping',
+    body: (
+      <p className="text-[15px] leading-relaxed text-signal-ink">
+        One command prints the mapping to OWASP Agentic Top 10 (2026), NIST AI
+        RMF 1.0, the EU AI Act, and SOC 2.
+      </p>
+    ),
+    className: 'md:col-span-2 bg-signal-tint border-transparent',
+  },
+  {
     title: 'Evidence and metrics',
     body: (
       <p className="text-[15px] leading-relaxed text-muted-foreground">
@@ -56,17 +66,7 @@ const CELLS = [
         reports time-to-green and pushes per green.
       </p>
     ),
-    className: 'md:col-span-2',
-  },
-  {
-    title: 'Compliance mapping',
-    body: (
-      <p className="text-[15px] leading-relaxed text-signal-ink">
-        One command prints the mapping to OWASP Agentic Top 10 (2026), NIST AI
-        RMF 1.0, the EU AI Act, and SOC 2.
-      </p>
-    ),
-    className: 'md:col-span-1 bg-signal-tint border-transparent',
+    className: 'md:col-span-1',
   },
 ]
 
