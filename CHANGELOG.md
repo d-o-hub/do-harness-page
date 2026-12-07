@@ -96,6 +96,11 @@ to main; there are no site release tags.
 
 ### Changed
 
+- The Compliance mapping cell in the bento grid now spans two columns and
+  leads its row, so the verdict-tinted cell is the widest object in the
+  section and hierarchy comes from structure rather than tint alone;
+  Evidence and metrics takes the single column beside it (2026-12-07).
+
 - Mobile menu locks body scroll while open and traps Tab focus inside
   the header; GitHub star count announced
   via visually-hidden text instead of an `aria-label` on a non-interactive
