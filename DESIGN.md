@@ -216,6 +216,7 @@ Defined in `globals.css` under `@layer components`:
 | `.icon-btn` | 44px square, radius 10px, muted hover wash |
 | `.chip` | 28px pill, hairline border, mono 12px. Every chip instance is `h-7`; there is no 24px chip variant |
 | `.chip-tinted` | signal-tint fill, signal-ink text, no border |
+| `.cell` | bento feature card lift: border mixes 30% toward foreground plus the `.cmd-deck` shadow on hover (hover-capable pointers only); color/shadow transition, no transform |
 | `.cmd` | mono 13px command row, muted fill, hairline border, radius 8px |
 | `.flow-line` / `.flow-arrow` | diagram connectors at 34% muted-foreground |
 | `.faq-answer` | FAQ answer body; `display: none` while its `<details>` is closed (closed content must leave no layout boxes) |
@@ -244,6 +245,8 @@ Interaction feedback beyond the classes:
 - `:focus-visible`: 2px `--signal` outline, 2px offset.
 - `::selection`: signal-tint background, foreground text.
 - `html` scrolls smooth; under reduced motion it switches to `auto`.
+- `color-scheme` follows the active theme (`light` on `html`, `dark` on
+  `html.dark`), so UA scrollbars and form widgets match the page scheme.
 - Under `prefers-contrast: more`, `--border`/`--input` pull 50% toward the
   scheme's foreground in both light and dark; no other token changes.
 - Under `forced-colors: active`, the fill-only controls (`.btn`,

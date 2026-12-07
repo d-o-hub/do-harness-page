@@ -103,7 +103,7 @@ export function Bento() {
               delay={Math.min(i * 0.05, 0.25)}
               className={cell.className}
             >
-              <div className="h-full rounded-xl border border-border bg-card p-6">
+              <div className="cell h-full rounded-xl border border-border bg-card p-6">
                 <h3 className="text-sm font-medium">{cell.title}</h3>
                 <div className="mt-4">{cell.body}</div>
               </div>

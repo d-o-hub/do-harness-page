@@ -103,6 +103,12 @@
   }
   html {
     scroll-behavior: smooth;
+    /* Native UA chrome (scrollbars, form widgets) follows the active
+       theme instead of always rendering light controls on dark. */
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
@@ -242,6 +248,23 @@
     box-shadow:
       0 1px 2px oklch(0 0 0 / 0.05),
       0 6px 16px oklch(0 0 0 / 0.07);
+  }
+  /* Bento cell hover lift: the .cmd-deck treatment applied to feature
+     cells. Border pulls toward the foreground, one shadow step raises
+     the cell. Hover-only and gated to fine pointers like every other
+     hover in this file. */
+  .cell {
+    transition:
+      border-color 150ms var(--ease-out-strong),
+      box-shadow 150ms var(--ease-out-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cell:hover {
+      border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+      box-shadow:
+        0 1px 2px oklch(0 0 0 / 0.05),
+        0 6px 16px oklch(0 0 0 / 0.07);
+    }
   }
   /* Ink-filled copy affordance for the deck (was a ghost button). */
   .copy-ink {

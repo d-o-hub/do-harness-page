@@ -854,3 +854,19 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16; actionlint 1.7.7 clean over all workflows. The sandbox proxy refuses authenticated api.github.com fetches outside gh, so the marker lines stay absent from the local export (the pre-existing fail-closed behavior for the release marker too); CI runners resolve them with GITHUB_TOKEN, and the export smoke suite gates the marker format there.
 
 Stage Summary: the page now tracks upstream main, not just releases: every do-harness main push reaches the site within at most 15 minutes, with zero cross-repo credentials and the same fail-closed, artifact-as-truth comparison the release train already used.
+
+## Task 51 - November 2026 UI/UX trend pass (2026-12-08)
+
+Agent: Vibe Code (Z.ai)
+Task: "use a web search to get November decemeber 2026 ui ux and improve the page".
+
+Work Log:
+- Trend research (sources checked November/December 2026: pixelean.com "UI/UX design trends heading into 2027", updated 8 Nov 2026; elements.envato.com 2027 trend review, 7 Dec 2026). Adopt verdicts that fit this repo's rules: accessibility as baseline (WCAG 2.2 AA, EN 301 549 4.1.1 moving to it), design for AI agents as users (NN/g "AI Agents as Users", Apr 2026), expressive single primary action, native motion with reduced-motion fallback. Skip verdicts (glassmorphism, autoplay carousels, 3D heroes) conflict with the shape lock and zero-image rules, so they were not applied.
+- The page already shipped most adopt verdicts (semantic landmarks, text-balance/text-pretty, scroll-mt, prefers-contrast, forced-colors, JSON-LD, reduced-motion gates). This pass closes the remaining gaps.
+- src/app/globals.css: `color-scheme: light` on html and `color-scheme: dark` on html.dark, so UA scrollbars and native widgets match the active theme instead of always rendering light chrome. DESIGN.md section 9 updated in the same commit.
+- src/app/page.tsx: `tabIndex={-1}` on `#main`, so the skip link moves keyboard focus, not just the scroll position (WCAG skip-link pattern).
+- src/components/site/faq.tsx: each question is now an `h3` inside its `summary`, giving the accordion a real heading hierarchy in the accessibility tree that screen readers and AI agents parse (h2 section heading then h3 questions); visual output is unchanged. The chevron rotation transition gains `motion-reduce:transition-none`.
+- src/components/site/bento.tsx + globals.css: bento feature cells gain the `.cell` hover lift, the `.cmd-deck` treatment (border mixes 30% toward the foreground plus the same two-layer shadow) behind the hover-capable-pointer gate; DESIGN.md section 8 class table updated.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16; exported HTML spot-checked (main tabindex, summary>h3, color-scheme in shipped CSS). scripts/e2e.mjs blocked in this sandbox: the downloaded Chromium headless shell cannot load libglib-2.0.so.0 and playwright install-deps has no package-manager access; the suite must run in CI or a local machine with system libs.
+
+Stage Summary: the page closes the last gaps from the November 2026 adopt-verdict list (theme-matched UA chrome, focus-moving skip link, accordion heading semantics) without touching tokens, copy, shape, or motion rules.
