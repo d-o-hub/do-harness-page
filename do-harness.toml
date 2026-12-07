@@ -15,9 +15,15 @@ schema-version = 1
 language = "web"
 contract_version = "0.1.1"
 
+# Managed git hooks: `do-harness hook install` writes .git/hooks scripts
+# that run `do-harness verify --fail-fast --record --only <these sensors>`.
+# An empty list means the full suite, so keep an explicit fast set here:
+# commit-time checks must not need the standalone server or a browser.
+# Pre-push carries the full verification set, matching the CI gate
+# (`bun run qa:e2e` / scripts/qa-e2e.sh, do-harness verify --strict).
 [hooks]
-pre-commit = []
-pre-push = []
+pre-commit = ["lint", "typecheck", "test"]
+pre-push = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test"]
 
 [signal-sets]
 feedback = ["web-ui-tests"]

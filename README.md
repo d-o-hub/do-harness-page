@@ -31,6 +31,7 @@ versionless or unhashed wording when a fetch fails.
 | `bunx tsc --noEmit` | Typecheck, must exit with zero errors |
 | `bun run build:pages` | Static export into `out/` |
 | `bun run qa:e2e` | Build, boot the server, run the full verification set strict |
+| `do-harness hook install` | One-time local setup: write the managed pre-commit/pre-push git hooks (see `do-harness.toml [hooks]`) |
 
 ## Working in this repo
 
