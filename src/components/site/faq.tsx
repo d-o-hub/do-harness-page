@@ -64,10 +64,12 @@ export function Faq() {
                 key={f.q}
                 className="group rounded-lg border border-border bg-card px-5 py-4"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium text-foreground [&::-webkit-details-marker]:hidden">
-                  {f.q}
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-[15px] font-medium text-foreground">
+                    {f.q}
+                  </h3>
                   <ChevronDown
-                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />

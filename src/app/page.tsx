@@ -198,7 +198,7 @@ export default async function Home() {
         Skip to content
       </a>
       <Nav stars={stars} />
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1">
         <Hero />
         <LogoStrip />
         <Thesis />

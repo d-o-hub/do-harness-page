@@ -103,6 +103,12 @@
   }
   html {
     scroll-behavior: smooth;
+    /* Native UA chrome (scrollbars, form widgets) follows the active
+       theme instead of always rendering light controls on dark. */
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;

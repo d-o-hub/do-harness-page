@@ -244,6 +244,8 @@ Interaction feedback beyond the classes:
 - `:focus-visible`: 2px `--signal` outline, 2px offset.
 - `::selection`: signal-tint background, foreground text.
 - `html` scrolls smooth; under reduced motion it switches to `auto`.
+- `color-scheme` follows the active theme (`light` on `html`, `dark` on
+  `html.dark`), so UA scrollbars and form widgets match the page scheme.
 - Under `prefers-contrast: more`, `--border`/`--input` pull 50% toward the
   scheme's foreground in both light and dark; no other token changes.
 - Under `forced-colors: active`, the fill-only controls (`.btn`,
