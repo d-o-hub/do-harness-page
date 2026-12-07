@@ -1,0 +1,85 @@
+name: dependabot-automerge
+
+# Dependabot auto-merge bridge for the `main` ruleset:
+#
+#   1. Dependabot's native "enable auto-merge on its own PRs" behavior only
+#      works with classic branch protection; this repository protects `main`
+#      with a ruleset, so Dependabot PRs are created without auto-merge.
+#   2. The ruleset requires branches to be up to date with `main`, so after
+#      any merge the remaining Dependabot PRs go BEHIND and stall.
+#
+# This workflow closes both gaps. On every Dependabot pull_request it turns
+# on auto-merge (squash, matching the merge history). A 15-minute sweep then
+# covers everything still open: it re-enables auto-merge and requests a
+# `@dependabot rebase` when a PR is behind `main` or carries conflicts, so
+# Dependabot itself refreshes the branch against the latest base and the
+# ruleset's up-to-date requirement can be satisfied. Merge still happens
+# only after every required check (verify, e2e, CodeQL) is green — nothing
+# here bypasses the ruleset.
+#
+# Trigger note: Dependabot branches live in this repository (not forks), so
+# the `pull_request` event carries a writable GITHUB_TOKEN. The sweep never
+# merges directly; `gh pr merge --auto` only arms the gate and GitHub's
+# merge queue does the rest.
+
+on:
+  pull_request:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  enable-auto-merge:
+    name: arm auto-merge on new Dependabot PR
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'd-o-hub/do-harness-page'
+    steps:
+      - name: Enable auto-merge (squash)
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sweep:
+    name: sweep open Dependabot PRs
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.repository == 'd-o-hub/do-harness-page'
+    steps:
+      - name: Arm auto-merge and request rebase when behind
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          gh pr list --state open --author "app/dependabot" --json number,mergeStateStatus,url \
+            | jq -c '.[]' \
+            | while read -r pr; do
+                num=$(echo "$pr" | jq -r '.number')
+                state=$(echo "$pr" | jq -r '.mergeStateStatus')
+                url=$(echo "$pr" | jq -r '.url')
+                echo "pr #$num: state=$state"
+                gh pr merge --auto --squash "$url" || echo "pr #$num: auto-merge not armed"
+                if [ "$state" = "BEHIND" ] || [ "$state" = "DIRTY" ]; then
+                  last=$(gh pr view "$num" --json comments --jq '.comments[-1].body // ""')
+                  case "$last" in
+                    "@dependabot rebase"*)
+                      echo "pr #$num: rebase already requested"
+                      ;;
+                    *)
+                      gh pr comment "$num" --body "@dependabot rebase"
+                      ;;
+                  esac
+                fi
+              done
