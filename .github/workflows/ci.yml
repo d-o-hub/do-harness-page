@@ -68,8 +68,8 @@ jobs:
 
       - name: Install do-harness (pinned)
         run: |
-          curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/v0.6.0/scripts/install.sh \
-            | DO_HARNESS_VERSION=v0.6.0 sh
+          curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/v0.8.0/scripts/install.sh \
+            | DO_HARNESS_VERSION=v0.8.0 sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build standalone bundle

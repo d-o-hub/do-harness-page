@@ -896,3 +896,18 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16; exported HTML spot-check confirms the compliance cell carries `md:col-span-2` and precedes Evidence and metrics in DOM order. The browser e2e suite (overflow matrix, visual sensors) remains blocked in this sandbox (missing libglib-2.0 for Chromium) and runs in CI on the PR.
 
 Stage Summary: the verdict-tinted cell is now the widest object in "What init scaffolds", completing the structural half of the November 2026 emphasis pass after PR 43's interaction-level changes.
+
+## Task 53 - Local hook gate wired to the sensor pack (2026-12-07)
+
+Agent: Vibe Code (Z.ai)
+Task: "add the pre-commit hook to the repo so the local gate matches CI".
+
+Work Log:
+- Contract research against upstream source (crates/do-harness/src/hook_script.rs at main): the managed pre-commit hook runs `do-harness verify --fail-fast --record --only <sensors>` with sensors taken from `[hooks].pre-commit` in do-harness.toml, and an EMPTY list means the full suite. This workspace shipped `pre-commit = []`, so a local `do-harness hook install` would have run the browser-dependent full suite on every commit.
+- do-harness.toml: `[hooks]` now carries the fast set on commit (lint, typecheck, test; none needs the standalone server or a browser) and the full verification set on push (web-ui-tests, viewport-ux, a11y, console, e2e, lint, typecheck, test), matching the page's own copy ("a fast sensor set on commit, the full suite on push") and the CI gate in scripts/qa-e2e.sh. Validated with tomllib: the file parses and every hook entry resolves to a declared [[sensors]] name (no dangling refs, which upstream config validation rejects loudly).
+- The hook files themselves stay machine-local by design: upstream `hook install` owns .git/hooks, refuses foreign hooks without --force, and reports a configured core.hooksPath as delegated rather than replacing it, so committing hook scripts would fight the CLI. Instead README.md and AGENTS.md command tables gained the one-time `do-harness hook install` row.
+- Scope note: the commit-msg hook was intentionally left out. The upstream managed commit-msg runs the native `helpers commitlint`, whose convention (a11y:/chore:/feat: subjects used in this repo's history) may reject valid commits here; enabling it needs its own decision, not a ride-along.
+- Verification in sandbox: tomllib parse + sensor-reference check (above); bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16. The CLI itself is not installable in this sandbox (network restriction on the install pipe), so the hook files were not installed here; the first local `do-harness hook install` on a dev machine picks up this config as-is.
+- .github/workflows/ci.yml: the pinned CLI install moves v0.6.0 to v0.8.0 (installer URL and DO_HARNESS_VERSION), closing the gap where CI verified with a CLI two minors behind the release the page itself advertises.
+
+Stage Summary: the local gate now matches CI by configuration: commits run the fast sensors, pushes run the full verification set, and the one-time install step is documented where agents and developers already look.

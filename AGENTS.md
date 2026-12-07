@@ -26,6 +26,7 @@ to a replacement through a documented pull request instead.
 | `bun run lint` | ESLint — must exit with **zero warnings** |
 | `bunx tsc --noEmit` | Typecheck — must exit with **zero errors** (no filters; `skills/` is excluded in tsconfig) |
 | `bun run qa:e2e` | Build, boot the standalone server, and run the full do-harness verification set (lint, typecheck, tests, e2e flows, web sensors) under `--strict` |
+| `do-harness hook install` | One-time local setup: write the managed pre-commit/pre-push git hooks from `do-harness.toml [hooks]` (fast set on commit, full verification set on push) |
 
 ## Repository map
 
