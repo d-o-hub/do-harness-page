@@ -8,6 +8,19 @@ to main; there are no site release tags.
 
 ### Added
 
+- Checkable chip links: the language-pack chips (rust, node, web,
+  generic) in the bento grid now link to the matching upstream adoption
+  guide sections (cross-stack command recipes, web pack configuration,
+  hand-declared sensor contract), and the compliance framework chips
+  link to the matching sections of the upstream compliance mapping;
+  chips rendered as anchors gain a fine-pointer hover border, and the
+  pack chips carry descriptive accessible names (2026-12-08).
+- Hero command deck: the hero CTA row gains a copyable
+  `$ npx do-harness init` deck matching the closing CTA's, so the
+  install command is one copy away without scrolling (2026-12-08).
+- Footer: a "Page text for AI agents" link to the relative llms.txt
+  beside the changelog feed, surfacing the agent-discovery file to
+  human visitors (2026-12-08).
 - Windows install row in the Install section: Windows moves from a
   footnote paragraph into its own method row (npx, Windows, Shell, Cargo,
   Source) linking the release zip, with the reason stated in the row

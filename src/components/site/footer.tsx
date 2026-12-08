@@ -87,6 +87,14 @@ export function Footer() {
                 Changelog feed
               </a>
             </li>
+            <li>
+              <a
+                href="llms.txt"
+                className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              >
+                Page text for AI agents
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

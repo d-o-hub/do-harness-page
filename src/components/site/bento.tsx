@@ -1,16 +1,54 @@
 import { Reveal } from './reveal'
 import { SensorCell } from './sensor-cell'
 
+const ADOPTION_URL =
+  'https://github.com/d-o-hub/do-harness/blob/main/docs/adoption.md'
+
+/* Anchors resolve against the upstream adoption guide headings at main:
+   Cross-stack command recipes (Rust, Node/TypeScript), Web pack
+   configuration, and the hand-declared sensor contract generic packs
+   start from. */
+const PACK_LINKS = [
+  {
+    label: 'rust',
+    href: `${ADOPTION_URL}#rust`,
+    title: 'Rust pack recipes',
+  },
+  {
+    label: 'node',
+    href: `${ADOPTION_URL}#nodetypescript`,
+    title: 'Node and TypeScript pack recipes',
+  },
+  {
+    label: 'web',
+    href: `${ADOPTION_URL}#web-pack-configuration`,
+    title: 'Web pack configuration',
+  },
+  {
+    label: 'generic',
+    href: `${ADOPTION_URL}#configure-sensors-for-your-stack`,
+    title: 'Hand-declared sensor configuration',
+  },
+]
+
 const CELLS = [
   {
     title: 'Language packs',
     body: (
       <>
         <div className="flex flex-wrap gap-2">
-          <span className="chip">rust</span>
-          <span className="chip">node</span>
-          <span className="chip">web</span>
-          <span className="chip">generic</span>
+          {PACK_LINKS.map((p) => (
+            <a
+              key={p.label}
+              href={p.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${p.title} in the adoption guide`}
+              className="chip"
+            >
+              {p.label}
+            </a>
+          ))}
         </div>
         <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
           Each pack selects the sensors that fit the stack. The web pack adds

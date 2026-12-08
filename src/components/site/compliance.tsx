@@ -1,10 +1,27 @@
 import { Reveal } from './reveal'
 
+const COMPLIANCE_URL =
+  'https://github.com/d-o-hub/do-harness/blob/main/docs/compliance.md'
+
+/* Anchors resolve against the upstream compliance mapping headings at
+   main, one section per framework. */
 const FRAMEWORKS = [
-  'OWASP Agentic Top 10 (2026)',
-  'NIST AI RMF 1.0',
-  'EU AI Act',
-  'SOC 2',
+  {
+    label: 'OWASP Agentic Top 10 (2026)',
+    href: `${COMPLIANCE_URL}#owasp-agentic-top-10-asi-2026-taxonomy`,
+  },
+  {
+    label: 'NIST AI RMF 1.0',
+    href: `${COMPLIANCE_URL}#nist-ai-risk-management-framework-ai-rmf-10`,
+  },
+  {
+    label: 'EU AI Act',
+    href: `${COMPLIANCE_URL}#eu-ai-act-alignment-dev-loop-scope-only`,
+  },
+  {
+    label: 'SOC 2',
+    href: `${COMPLIANCE_URL}#soc-2-trust-services-criteria-dev-loop-scope`,
+  },
 ]
 
 export function Compliance() {
@@ -40,8 +57,15 @@ export function Compliance() {
 
           <ul className="mt-8 flex flex-wrap gap-2" aria-label="Compliance frameworks">
             {FRAMEWORKS.map((f) => (
-              <li key={f} className="chip">
-                {f}
+              <li key={f.label}>
+                <a
+                  href={f.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="chip"
+                >
+                  {f.label}
+                </a>
               </li>
             ))}
           </ul>

@@ -229,6 +229,17 @@
     border-color: transparent;
     color: var(--signal-ink);
   }
+  /* Chip as a link (pack and framework chips): border pulls toward the
+     foreground on hover, gated to fine pointers like every other hover
+     in this file. */
+  a.chip {
+    transition: border-color 150ms var(--ease-out-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.chip:hover {
+      border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+    }
+  }
 
   /* Command row: real, copyable shell input, not a fake screenshot. */
   .cmd {
