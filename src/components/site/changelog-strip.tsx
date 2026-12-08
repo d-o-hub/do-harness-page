@@ -52,7 +52,7 @@ export function ChangelogStrip() {
             href={CHANGELOG_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+            className="inline-flex min-h-6 items-center text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
           >
             Full changelog
           </a>

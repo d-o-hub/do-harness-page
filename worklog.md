@@ -981,5 +981,7 @@ Work Log:
 - page.tsx renders the strip between the CTA and the footer.
 - tests/export.test.ts: static-export assertions for the strip heading and a time element.
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 17/17. React SSR emits the time attribute as dateTime (capital I); browsers treat HTML attributes case insensitively, so the export test matches it with the i flag.
+- Rebase onto main after the verdict explainer merge (Task 57): CHANGELOG, worklog, and the export tests carried both sides; the branch now sits on 9b615f9 and the combined suite runs 18/18 locally.
+- CI followup (run 48146518387, do-harness verify on the PR): two failures, both real. viewport-ux target-size flagged the strip's Full changelog link at 96x20px (WCAG 2.5.8 minimum 24px); the link now carries inline-flex min-h-6 items-center, matching the nav link pattern. The e2e theme test expected one click to land on dark; with the three state cycle one click lands on light, so the test now walks system, light, dark, asserts persistence across reload, and returns to system.
 
 Stage Summary: the nav now tracks where a reader is and offers system theme again, and the page itself advertises its own recent changes at build time from the same CHANGELOG that feeds feed.xml.

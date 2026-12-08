@@ -93,16 +93,19 @@ async function runSuite(browserName) {
       assert.equal(hash, "#how", `hash was ${hash}`);
     });
 
-    await check(`${browserName}: theme toggle switches to dark and survives reload`, async () => {
-      await page.locator("header").getByRole("button", { name: /theme/i }).click();
-      assert.ok(await page.evaluate(() => document.documentElement.classList.contains("dark")), "html.dark missing after toggle");
+    await check(`${browserName}: theme toggle cycles to dark and survives reload`, async () => {
+      const toggle = page.locator("header").getByRole("button", { name: /theme/i });
+      await toggle.click();
+      assert.ok(await page.evaluate(() => !document.documentElement.classList.contains("dark")), "html.dark set after first toggle (expected light)");
+      await toggle.click();
+      assert.ok(await page.evaluate(() => document.documentElement.classList.contains("dark")), "html.dark missing after second toggle");
       await page.reload({ waitUntil: "networkidle" });
       assert.ok(
         await page.evaluate(() => document.documentElement.classList.contains("dark")),
         "html.dark lost after reload (theme not persisted)",
       );
-      await page.locator("header").getByRole("button", { name: /theme/i }).click();
-      assert.ok(await page.evaluate(() => !document.documentElement.classList.contains("dark")), "html.dark still set after second toggle");
+      await toggle.click();
+      assert.ok(await page.evaluate(() => !document.documentElement.classList.contains("dark")), "html.dark still set after third toggle (expected system)");
     });
 
     if (browserName === "chromium") {
