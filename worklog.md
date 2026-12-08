@@ -970,3 +970,16 @@ Work Log:
 - CI followup (run 48126305924): the do-harness verify sweep caught a real a11y violation (scrollable-region-focusable, serious) on the new JSON pre. Fix: the pre is now a focusable labelled region (tabIndex 0, role region, aria-label), so keyboard users can scroll it; the pre is the first horizontally scrollable block on the page, which is why no precedent existed.
 
 Stage Summary: the exit code contract is now something a visitor can operate, not just read: toggle sensors, watch the verdict and its JSON follow the rules the README states.
+## Task 58 - Nav UX polish bundle: scrollspy, three state theme toggle, changelog strip (2026-12-08)
+
+Agent: Vibe Code (Z.ai)
+Task: the nav/UX polish bundle from the site analysis: scrollspy section indicator, a theme toggle that can return to the system preference, and an on-page changelog strip.
+
+Work Log:
+- src/components/site/nav.tsx: an IntersectionObserver watches the four linked sections (how, install, compliance, faq) inside a reading band (rootMargin -35%/-60%); the section in the band drives aria-current plus a foreground color on the desktop link and font weight in the mobile menu, and the highlight clears over the hero. ThemeToggle now cycles system, light, dark (Monitor/Sun/Moon) with a live aria-label naming the current theme and the next one; a mounted flag keeps SSR and the first client render identical (system icon) so there is no hydration mismatch.
+- src/components/site/changelog-strip.tsx (new): server component reading CHANGELOG.md at build time, parsing the Unreleased bullets (continuation lines folded, trailing date extracted), sorting newest first, and rendering the three newest above the footer with a Full changelog link; returns null when the file is missing or unparsable. line-clamp-2 keeps long bullets compact without dropping content from the HTML.
+- page.tsx renders the strip between the CTA and the footer.
+- tests/export.test.ts: static-export assertions for the strip heading and a time element.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 17/17. React SSR emits the time attribute as dateTime (capital I); browsers treat HTML attributes case insensitively, so the export test matches it with the i flag.
+
+Stage Summary: the nav now tracks where a reader is and offers system theme again, and the page itself advertises its own recent changes at build time from the same CHANGELOG that feeds feed.xml.

@@ -53,6 +53,12 @@ function readOut(path: string): string {
     expect(html).toContain("a vacuous pass, not evidence");
   });
 
+  test("changelog strip ships recent dated entries", () => {
+    const html = readOut("index.html");
+    expect(html).toContain("Recently changed");
+    expect(html).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}"/i);
+  });
+
   test("robots.txt carries the Sitemap line", () => {
     const robots = readOut("robots.txt");
     expect(robots).toContain(`Sitemap: ${PAGES_ORIGIN}/sitemap.xml`);

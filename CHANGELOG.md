@@ -15,6 +15,18 @@ to main; there are no site release tags.
   failed in a mixed run; exit 2 when every selected sensor is
   unrunnable; a vacuous exit 0 when none is selected), rendering a
   README-shaped JSON report beside a plain language verdict (2026-12-08).
+- On-page changelog strip above the footer: the three newest dated
+  entries from CHANGELOG.md render at build time with a "Full
+  changelog" link, so returning visitors can see the site evolving
+  without leaving the page (2026-12-08).
+- Scrollspy in the main nav: desktop and mobile section links carry
+  aria-current and a foreground color while their section intersects
+  the reading band, so the nav always answers "where am I"
+  (2026-12-08).
+- Three state theme toggle: the nav button now cycles system, light,
+  and dark (monitor, sun, moon icons with a label that names the
+  current theme and the next one), so the system preference is
+  reachable again after any manual override (2026-12-08).
 - Checkable chip links: the language-pack chips (rust, node, web,
   generic) in the bento grid now link to the matching upstream adoption
   guide sections (cross-stack command recipes, web pack configuration,

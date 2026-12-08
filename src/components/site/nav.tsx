@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
-import { Github, Menu, Moon, Sun, X } from 'lucide-react'
+import { Github, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
 
 const LINKS = [
   { href: '#how', label: 'How it works' },
@@ -45,34 +45,57 @@ export function BrandMark({ className }: { className?: string }) {
   )
 }
 
+type ThemeChoice = 'system' | 'light' | 'dark'
+
+const THEME_ORDER: ThemeChoice[] = ['system', 'light', 'dark']
+
 function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const current: ThemeChoice =
+    mounted && (theme === 'light' || theme === 'dark') ? theme : 'system'
+  const next = THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length]
+  const Icon = current === 'system' ? Monitor : current === 'light' ? Sun : Moon
 
   return (
     <button
       type="button"
       className="icon-btn"
-      aria-label="Switch between light and dark theme"
-      onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+      aria-label={`Theme: ${current}. Switch to ${next}`}
+      onClick={() => setTheme(next)}
     >
-      <Moon
-        className="size-[18px] dark:hidden"
-        strokeWidth={1.75}
-        aria-hidden="true"
-      />
-      <Sun
-        className="hidden size-[18px] dark:block"
-        strokeWidth={1.75}
-        aria-hidden="true"
-      />
+      <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
     </button>
   )
 }
 
 export function Nav({ stars }: { stars: number | null }) {
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState<string | null>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const sectionIds = LINKS.map((l) => l.href.slice(1))
+    const inBand = new Map<string, boolean>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) inBand.set(entry.target.id, true)
+          else inBand.delete(entry.target.id)
+        }
+        setActive(sectionIds.find((id) => inBand.has(id)) ?? null)
+      },
+      { rootMargin: '-35% 0px -60% 0px' },
+    )
+    for (const id of sectionIds) {
+      const el = document.getElementById(id)
+      if (el) io.observe(el)
+    }
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -133,15 +156,21 @@ export function Nav({ stars }: { stars: number | null }) {
         </a>
 
         <div className="hidden items-center gap-7 md:flex">
-          {LINKS.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="inline-flex min-h-6 items-center text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
-            >
-              {l.label}
-            </a>
-          ))}
+          {LINKS.map((l) => {
+            const id = l.href.slice(1)
+            return (
+              <a
+                key={l.href}
+                href={l.href}
+                aria-current={active === id ? 'true' : undefined}
+                className={`inline-flex min-h-6 items-center text-sm transition-colors duration-150 hover:text-foreground ${
+                  active === id ? 'text-foreground' : 'text-muted-foreground'
+                }`}
+              >
+                {l.label}
+              </a>
+            )
+          })}
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -188,16 +217,22 @@ export function Nav({ stars }: { stars: number | null }) {
       {open && (
         <div id="mobile-nav" className="border-t border-border md:hidden">
           <div className="mx-auto flex max-w-[1200px] flex-col px-5 py-3">
-            {LINKS.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className="py-3 text-[15px] text-foreground"
-                onClick={() => setOpen(false)}
-              >
-                {l.label}
-              </a>
-            ))}
+            {LINKS.map((l) => {
+              const id = l.href.slice(1)
+              return (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active === id ? 'true' : undefined}
+                  className={`py-3 text-[15px] ${
+                    active === id ? 'font-medium' : 'text-foreground'
+                  }`}
+                  onClick={() => setOpen(false)}
+                >
+                  {l.label}
+                </a>
+              )
+            })}
           </div>
         </div>
       )}
