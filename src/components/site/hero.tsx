@@ -1,4 +1,5 @@
 import { ArrowRight, Github } from 'lucide-react'
+import { CopyButton } from './copy-button'
 import { LoopPanel } from './loop-panel'
 
 const REPO_URL = 'https://github.com/d-o-hub/do-harness'
@@ -50,6 +51,24 @@ export function Hero() {
               <Github className="size-4" strokeWidth={2} aria-hidden="true" />
               View on GitHub
             </a>
+            <div
+              className="cmd cmd-deck flex w-full items-center gap-3 py-2.5 pl-4 pr-2.5 sm:w-auto"
+              data-copy-row
+            >
+              <span
+                aria-hidden="true"
+                className="select-none font-mono text-[13px] text-muted-foreground"
+              >
+                $
+              </span>
+              <code
+                data-copy-text
+                className="min-w-0 flex-1 truncate font-mono text-sm font-medium text-foreground"
+              >
+                npx do-harness init
+              </code>
+              <CopyButton command="npx do-harness init" variant="ink" />
+            </div>
           </div>
         </div>
 

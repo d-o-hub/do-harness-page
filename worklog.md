@@ -925,3 +925,19 @@ Work Log:
 - CHANGELOG.md: Added entry for the Windows row, Changed entry for the wording unification, both dated 2026-12-08.
 
 Stage Summary: the page now states the exit-code contract exactly as the upstream README defines it in every surface including the agent-discovery files, and a Windows visitor sees the supported zip path as a first-class install method instead of a footnote.
+
+## Task 55 - Checkable chip links, hero command deck, llms.txt footer link (2026-12-08)
+
+Agent: Vibe Code (Z.ai)
+Task: quick-links bundle from the analysis pass: per-pack adoption links, compliance chip links, llms.txt footer link, and a hero copyable command.
+
+Work Log:
+- Anchor fact check against upstream docs at main: adoption.md headings (Cross-stack command recipes: ### Rust, ### Node/TypeScript; ## Web pack configuration; ## Configure sensors for your stack) and compliance.md headings (one section per framework) resolve to stable GitHub anchors; both files already linked from this page.
+- src/components/site/bento.tsx: PACK_LINKS table maps each language-pack chip to its adoption guide anchor; chips render as target=_blank anchors with descriptive aria-labels (the visible words "rust"/"node" are too thin alone).
+- src/components/site/compliance.tsx: FRAMEWORKS entries gain hrefs to the matching compliance.md section anchors; chips stay inside the labeled list.
+- src/app/globals.css: a.chip gets the house hover treatment (border pulls toward foreground via color-mix, transition on --ease-out-strong, gated behind @media (hover: hover) and (pointer: fine) like every other hover in the file).
+- src/components/site/hero.tsx: the CTA row gains a `$ npx do-harness init` cmd-deck (data-copy-row/data-copy-text, ink CopyButton), mirroring cta.tsx's deck; w-full on mobile, inline on sm+.
+- src/components/site/footer.tsx: "Page text for AI agents" entry pointing at the relative llms.txt (same relative-on-purpose pattern as FEED_HREF).
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16. Browser e2e runs in CI on the PR.
+
+Stage Summary: every enumeration chip on the page now leads somewhere checkable, the hero carries the install command one copy away, and the agent-discovery file is linked for human visitors.
