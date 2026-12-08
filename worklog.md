@@ -911,3 +911,17 @@ Work Log:
 - .github/workflows/ci.yml: the pinned CLI install moves v0.6.0 to v0.8.0 (installer URL and DO_HARNESS_VERSION), closing the gap where CI verified with a CLI two minors behind the release the page itself advertises.
 
 Stage Summary: the local gate now matches CI by configuration: commits run the fast sensors, pushes run the full verification set, and the one-time install step is documented where agents and developers already look.
+
+## Task 54 - Windows install row and exit-code 2 wording unification (2026-12-08)
+
+Agent: Vibe Code (Z.ai)
+Task: analysis follow-up ticket pair: make the Windows install path visible in the Install section, and unify exit-code 2 wording with the upstream README exit-code table.
+
+Work Log:
+- Upstream fact check (github.com/d-o-hub/do-harness README at main): the exit-code table defines 2 as usage/config/discovery error, or every selected sensor unrunnable; with zero sensors verify exits 0 without running any command, a vacuous pass flagged in the JSON, not evidence; init reports GREEN | INCOMPLETE | RED | VACUOUS, exiting non-zero on RED. Nothing upstream maps exit 2 to VACUOUS, so the page's "2 VACUOUS" phrasing was the drift and the Install CI note was already correct.
+- src/components/site/install.tsx: METHODS gains an InstallMethod type (optional cmd/href/linkLabel) and a Windows row placed second (npx, Windows, Shell, Cargo, Source). The row renders a release-zip link inside the same .cmd box shape instead of a copy row (there is no single Windows command to copy); the trailing Windows footnote paragraph is removed as redundant. The npx desc now states the README fact that Windows x64 resolves the release binary through the wrapper on first use, checksum-verified. REPO_URL moved above METHODS for the row's href.
+- Exit-code 2 unification: src/components/site/thesis.tsx (card row label now "usage or config error / or every selected sensor was unrunnable"; card footer adds INCOMPLETE and the zero-sensor exits-0-flagged-vacuous fact), src/components/site/how-it-works.tsx (feedback chip "2 VACUOUS" to the compact "2 usage/config", matching the README's own "Usage/config/discovery error" abbreviation; .chip has a fixed 1.75rem height so the full sentence cannot fit), src/components/site/faq.tsx (exit-code answer rewritten to the README table plus the vacuous-pass fact), src/app/page.tsx (JSON-LD featureList item corrected, plus a separate featureList item carrying the vacuous-pass fact), public/llms.txt and public/llms-full.txt (key-facts bullets rewritten to the same facts), PRODUCT.md (capability line updated to match product truth). thesis.tsx prose and cta.tsx keep their VACUOUS-verdict claims: those describe the init verdict label, which is README-checkable.
+- tests/export.test.ts: the llms-full.txt assertion flips from expecting "2 VACUOUS" to expecting "every selected sensor was unrunnable" and asserting "2 VACUOUS" is gone, so the drift cannot return through the agent surfaces.
+- CHANGELOG.md: Added entry for the Windows row, Changed entry for the wording unification, both dated 2026-12-08.
+
+Stage Summary: the page now states the exit-code contract exactly as the upstream README defines it in every surface including the agent-discovery files, and a Windows visitor sees the supported zip path as a first-class install method instead of a footnote.

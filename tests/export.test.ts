@@ -63,7 +63,8 @@ function readOut(path: string): string {
     const full = readOut("llms-full.txt");
     expect(full).toContain("# do-harness");
     expect(full).toContain("npx do-harness init");
-    expect(full).toContain("2 VACUOUS");
+    expect(full).toContain("every selected sensor was unrunnable");
+    expect(full).not.toContain("2 VACUOUS");
     expect(full).toContain("agent_state.db");
     expect(full).toContain("NIST AI RMF 1.0");
   });

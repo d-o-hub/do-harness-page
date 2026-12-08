@@ -8,6 +8,13 @@ to main; there are no site release tags.
 
 ### Added
 
+- Windows install row in the Install section: Windows moves from a
+  footnote paragraph into its own method row (npx, Windows, Shell, Cargo,
+  Source) linking the release zip, with the reason stated in the row
+  (npm cannot carry the win32 package name, so the zip is the canonical
+  Windows artifact); the npx row now states that on Windows x64 the
+  wrapper fetches the release binary on first use, checksum-verified
+  (2026-12-08).
 - Upstream main tracking on the Install section: the build now also
   resolves the HEAD commit of `do-harness` main and renders it as a
   "Latest main" link carrying a `data-upstream-commit` marker, and
@@ -96,6 +103,15 @@ to main; there are no site release tags.
 
 ### Changed
 
+- Exit code 2 copy unified with the upstream README exit-code table
+  across the thesis exit-codes card, the how-it-works feedback chip, the
+  FAQ, the SoftwareApplication JSON-LD feature list, llms.txt, and
+  llms-full.txt: 2 is a usage, config, or discovery error, or every
+  selected sensor was unrunnable; a run with zero sensors exits 0
+  flagged vacuous in the JSON report, it is not verification evidence;
+  init reports GREEN, INCOMPLETE, RED, or VACUOUS. PRODUCT.md's
+  capability line updated to match; the export smoke test now asserts
+  the corrected llms-full.txt wording (2026-12-08).
 - The Compliance mapping cell in the bento grid now spans two columns and
   leads its row, so the verdict-tinted cell is the widest object in the
   section and hierarchy comes from structure rather than tint alone;

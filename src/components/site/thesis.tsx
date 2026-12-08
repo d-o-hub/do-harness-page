@@ -4,7 +4,7 @@ import { Reveal } from './reveal'
 const EXIT_CODES = [
   { code: '0', label: 'GREEN · all sensors passed', tone: 'text-signal-ink' },
   { code: '1', label: 'RED · a sensor failed', tone: 'text-destructive' },
-  { code: '2', label: 'VACUOUS · zero sensors, nothing proven', tone: 'text-muted-foreground' },
+  { code: '2', label: 'usage or config error · or every selected sensor was unrunnable', tone: 'text-muted-foreground' },
 ]
 
 /**
@@ -58,7 +58,9 @@ export function Thesis() {
             </dl>
             <p className="mt-5 border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">
               <code className="font-mono text-[13px] text-foreground">init</code>{' '}
-              reports GREEN, RED, or VACUOUS, and exits non-zero on RED.
+              reports GREEN, INCOMPLETE, RED, or VACUOUS, and exits non-zero
+              on RED. A verify run with zero sensors exits 0 without running
+              any command: a vacuous pass, not evidence.
             </p>
           </div>
         </Reveal>

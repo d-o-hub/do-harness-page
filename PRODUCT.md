@@ -44,7 +44,10 @@ green.
 ## Capabilities and Constraints
 
 - Compiled CLI; prebuilt binaries for Linux, macOS, and Windows.
-- Exit-code contract: 0 = pass, 1 = fail, 2 = vacuous workspace.
+- Exit-code contract: 0 = pass, 1 = fail, 2 = usage/config/discovery
+  error, or every selected sensor unrunnable. A zero-sensor verify run
+  exits 0 flagged vacuous in the JSON report, not evidence; init reports
+  GREEN, INCOMPLETE, RED, or VACUOUS.
 - `init` scaffolds contract, skills, sensors, and workspace in one command.
 - Web-pack sensors: axe accessibility, console noise, performance.
 - One command prints the mapping to OWASP Agentic Top 10 (2026), NIST AI RMF
