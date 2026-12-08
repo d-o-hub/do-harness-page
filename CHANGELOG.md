@@ -116,6 +116,16 @@ to main; there are no site release tags.
 
 ### Changed
 
+- Dedicated do-harness verification workflow: the e2e sweep job moves
+  from ci.yml into its own `.github/workflows/verify.yml`, making the
+  harness verdict a first-class check with its own workflow file;
+  job name, gates, and browsers are unchanged so branch-protection
+  required checks keep matching (2026-12-08).
+- The do-harness CLI installs from the latest upstream release on every
+  verification run instead of the pinned v0.8.0, so the gate always
+  exercises the version the page advertises; the resolved version
+  prints in the job log, and a `DO_HARNESS_VERSION` repo variable pins
+  an override while a release misbehaves (2026-12-08).
 - Exit code 2 copy unified with the upstream README exit-code table
   across the thesis exit-codes card, the how-it-works feedback chip, the
   FAQ, the SoftwareApplication JSON-LD feature list, llms.txt, and

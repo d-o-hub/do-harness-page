@@ -67,13 +67,18 @@ to a replacement through a documented pull request instead.
   and `bun test tests/` over `tests/export.test.ts`, which smoke-checks the
   exported artifact in `out/` (basePath URLs, robots/sitemap, llms.txt +
   llms-full.txt, .well-known/security.txt, branded 404, release marker
-  format). A second `e2e` job builds the standalone
-  bundle and runs `scripts/qa-e2e.sh` with the do-harness CLI (pinned
-  install) plus the Lighthouse CWV budget audit (`QA_PERF=1`). The
-  smoke suite also asserts the web manifest, the platform
+  format). The smoke suite also asserts the web manifest, the platform
   icon PNGs, both JSON-LD schema types, the social metadata dimensions
   and twitter image alt, the Atom changelog feed, and that every in-page
   anchor link has a target id. Keep it in sync when a gate changes.
+- `.github/workflows/verify.yml` — the do-harness gate as a first-class
+  workflow: installs the CLI from the latest upstream release (the
+  `DO_HARNESS_VERSION` repo variable pins an override while a release
+  misbehaves; the resolved version prints in the job log) and runs
+  `scripts/qa-e2e.sh` — the strict verification set plus the Lighthouse
+  CWV budget audit (`QA_PERF=1`) — against the standalone build. The
+  job name is unchanged from its ci.yml days so branch-protection
+  required checks keep matching.
 - `scripts/generate-icons.mjs` + `public/icon-*.png`,
   `public/maskable-512.png`, `src/app/apple-icon.png` — the platform
   icon set, rendered from the `icon.svg` geometry by a dependency-free
@@ -141,8 +146,9 @@ to a replacement through a documented pull request instead.
   `scrollWidth === innerWidth` at 1440 / 768 / 390, animations
   verified cycling in light **and** dark.
 - `worklog.md` has the new Task ID entry.
-- CI (`.github/workflows/ci.yml`) runs the same gates on push; a
-  change that breaks it locally breaks it there too.
+- CI (`.github/workflows/ci.yml` and `.github/workflows/verify.yml`)
+  runs the same gates on push; a change that breaks it locally breaks it
+  there too.
 
 ## Skills
 
