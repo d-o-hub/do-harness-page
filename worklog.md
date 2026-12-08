@@ -941,3 +941,17 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16. Browser e2e runs in CI on the PR.
 
 Stage Summary: every enumeration chip on the page now leads somewhere checkable, the hero carries the install command one copy away, and the agent-discovery file is linked for human visitors.
+
+## Task 56 - Dedicated do-harness verify workflow, latest-release install (2026-12-08)
+
+Agent: Vibe Code (Z.ai)
+Task: "use do-harness as github workflow" + "always use the latest do-harness version": promote the do-harness verification sweep from a job inside ci.yml to its own workflow, installing the latest upstream release instead of the pinned v0.8.0.
+
+Work Log:
+- .github/workflows/verify.yml: the e2e job moves verbatim from ci.yml (same job name "e2e sweep (do-harness verification set)" so branch-protection required checks keep matching; same checkout/setup-bun pins, chromium+firefox, QA_PERF=1, WEB_PERF_BUDGETS). Workflow name "do-harness verify", concurrency group verify-<ref> mirroring ci.yml's ci-<ref>.
+- Install steps: latest release by default (installer at upstream main resolves the newest tag), gated on vars.DO_HARNESS_VERSION == ''; a second conditional step applies the DO_HARNESS_VERSION repo variable as a pin override while a release misbehaves. Both steps print the resolved `do-harness --version` into the job log, so "latest" is always evidenced, not assumed. The empty-string variable case is handled by the conditionals, not by install.sh's handling of an empty env var (unverified upstream).
+- .github/workflows/ci.yml: the e2e job is removed; ci.yml keeps lint, typecheck, build:pages, actionlint, and the export smoke tests. Total CI work per push is unchanged (one sweep, now in verify.yml).
+- AGENTS.md: the ci.yml bullet now points at verify.yml for the sweep; a new verify.yml bullet documents the latest-release default, the pin override, and the unchanged job name; the definition-of-done CI reference names both workflows.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16. Workflow YAML linting (actionlint) runs in CI on the PR.
+
+Stage Summary: do-harness verification is now a first-class GitHub workflow that always exercises the latest released CLI, with the pin override as the documented escape hatch.
