@@ -12,7 +12,7 @@ const FAQS = [
   },
   {
     q: 'What do the exit codes mean?',
-    a: '0 is GREEN (pass), 1 is RED (fail), 2 is VACUOUS (a check that cannot fail in this workspace). VACUOUS is part of the contract: a sensor that reports nothing verifiable never reads as green.',
+    a: '0 is GREEN (all sensors passed), 1 is RED (a sensor failed), 2 is a usage, config, or discovery error, or every selected sensor was unrunnable. A run with zero sensors exits 0 without running any command: a vacuous pass, not evidence.',
   },
   {
     q: 'Which platforms run it?',

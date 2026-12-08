@@ -52,7 +52,8 @@ const jsonLd = {
   featureList: [
     'Feedforward guides that shape what the agent writes',
     'Feedback sensors that verify what shipped',
-    'Exit codes: 0 GREEN (pass), 1 RED (fail), 2 VACUOUS (vacuous workspace)',
+    'Exit codes: 0 GREEN (all sensors passed), 1 RED (a sensor failed), 2 usage or config error, or every selected sensor was unrunnable',
+    'A zero-sensor verify run exits 0 flagged vacuous in the JSON report, it is not verification evidence',
     'A sensor that fails three consecutive times is halted until the fix lands',
     'verify --record writes beats to agent_state.db',
     'Prebuilt binaries for Linux, macOS, and Windows with SHA-256 checksum verification',

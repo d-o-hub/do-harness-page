@@ -232,7 +232,7 @@ const EXIT_CODES = (
   <span className="inline-flex flex-wrap items-center gap-1.5">
     <span className="chip chip-tinted h-7">0 GREEN</span>
     <span className="chip h-7">1 RED</span>
-    <span className="chip h-7">2 VACUOUS</span>
+    <span className="chip h-7">2 usage/config</span>
   </span>
 )
 

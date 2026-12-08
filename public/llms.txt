@@ -27,9 +27,9 @@ cargo install do-harness --locked
 
 ## Key facts
 
-- Exit-code contract: `0` pass (GREEN), `1` fail (RED), `2` vacuous
-  workspace. VACUOUS is part of the contract: a check that cannot fail
-  never reads as green.
+- Exit-code contract: `0` pass (GREEN), `1` fail (RED), `2` usage or
+  config error, or every selected sensor was unrunnable. A run with zero
+  sensors exits 0 flagged vacuous: a vacuous pass is not evidence.
 - Prebuilt binaries for Linux, macOS, and Windows; the installer verifies
   the SHA-256 checksum before anything lands on PATH.
 - CI gate: `do-harness verify --format json --evidence .do-harness/evidence.json --strict`

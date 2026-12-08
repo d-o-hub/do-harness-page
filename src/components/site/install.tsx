@@ -1,11 +1,28 @@
+import { ArrowUpRight } from 'lucide-react'
 import { Reveal } from './reveal'
 import { CopyButton } from './copy-button'
 
-const METHODS = [
+const REPO_URL = 'https://github.com/d-o-hub/do-harness'
+
+type InstallMethod = {
+  label: string
+  desc: string
+  cmd?: string
+  href?: string
+  linkLabel?: string
+}
+
+const METHODS: InstallMethod[] = [
   {
     label: 'npx',
-    desc: 'Zero install on Linux and macOS, Node 18 and up.',
+    desc: 'Zero install, Node 18 and up. On Windows x64 the wrapper fetches the release binary on first use, checksum-verified.',
     cmd: 'npx do-harness init',
+  },
+  {
+    label: 'Windows',
+    desc: 'Release zip, SHA-256 checksummed. npm cannot carry the win32 package name, so the zip is the canonical Windows artifact.',
+    href: `${REPO_URL}/releases`,
+    linkLabel: 'Download the release zip',
   },
   {
     label: 'Shell',
@@ -23,8 +40,6 @@ const METHODS = [
     cmd: 'cargo install do-harness --locked',
   },
 ]
-
-const REPO_URL = 'https://github.com/d-o-hub/do-harness'
 
 const WIRE_STEPS = [
   {
@@ -140,18 +155,39 @@ export function Install({
                         )}
                       </p>
                     </div>
-                    <div
-                      className="cmd mt-3 flex items-center gap-1 py-2 pl-3.5 pr-1.5"
-                      data-copy-row
-                    >
-                      <code
-                        data-copy-text
-                        className="min-w-0 flex-1 break-words text-foreground"
+                    {m.href ? (
+                      <div className="cmd mt-3 flex items-center gap-1.5 py-2 pl-3.5 pr-3.5">
+                        <a
+                          href={m.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-6 items-center gap-1 font-mono text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                        >
+                          {m.linkLabel}
+                          <ArrowUpRight
+                            className="size-4"
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </div>
+                    ) : (
+                      <div
+                        className="cmd mt-3 flex items-center gap-1 py-2 pl-3.5 pr-1.5"
+                        data-copy-row
                       >
-                        {m.cmd}
-                      </code>
-                      <CopyButton command={m.cmd} label={`Copy ${m.label} command`} />
-                    </div>
+                        <code
+                          data-copy-text
+                          className="min-w-0 flex-1 break-words text-foreground"
+                        >
+                          {m.cmd}
+                        </code>
+                        <CopyButton
+                          command={m.cmd ?? ''}
+                          label={`Copy ${m.label} command`}
+                        />
+                      </div>
+                    )}
                     {m.label === 'Shell' && scriptChecksum !== null && (
                       <div className="mt-2" data-copy-row>
                         <div className="flex items-center justify-between gap-3">
@@ -188,21 +224,6 @@ export function Install({
                 </Reveal>
               ))}
             </div>
-            <Reveal>
-              <p className="mt-6 max-w-[65ch] text-pretty text-sm leading-relaxed text-muted-foreground">
-                Windows installs from the{' '}
-                <a
-                  href="https://github.com/d-o-hub/do-harness/releases"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-                >
-                  release zip
-                </a>
-                . npm cannot carry the win32 package name, so the zip is the
-                supported path.
-              </p>
-            </Reveal>
           </div>
 
           <Reveal delay={0.1} className="lg:col-span-5">
