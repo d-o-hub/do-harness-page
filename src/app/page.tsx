@@ -10,6 +10,7 @@ import { Install } from '@/components/site/install'
 import { Compliance } from '@/components/site/compliance'
 import { Faq } from '@/components/site/faq'
 import { Cta } from '@/components/site/cta'
+import { ChangelogStrip } from '@/components/site/changelog-strip'
 import { Footer } from '@/components/site/footer'
 
 export const metadata: Metadata = {
@@ -214,6 +215,7 @@ export default async function Home() {
         <Faq />
         <Cta />
       </main>
+      <ChangelogStrip />
       <Footer />
     </div>
   )
