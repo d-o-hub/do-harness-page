@@ -1,5 +1,6 @@
 import { RedTerminal } from './red-terminal'
 import { Reveal } from './reveal'
+import { VerdictExplainer } from './verdict-explainer'
 
 const EXIT_CODES = [
   { code: '0', label: 'GREEN · all sensors passed', tone: 'text-signal-ink' },
@@ -92,6 +93,10 @@ export function Thesis() {
               <RedTerminal />
             </div>
           </div>
+        </Reveal>
+
+        <Reveal delay={0.08} className="lg:col-span-12">
+          <VerdictExplainer />
         </Reveal>
       </div>
     </section>

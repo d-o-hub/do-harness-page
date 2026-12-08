@@ -46,6 +46,13 @@ function readOut(path: string): string {
     expect(html).toContain(`commit/${match[1]}`);
   });
 
+  test("verdict explainer ships with the interactive fixture", () => {
+    const html = readOut("index.html");
+    expect(html).toContain("Toggle sensors, read the verdict");
+    expect(html).toContain("Reset the fixture");
+    expect(html).toContain("a vacuous pass, not evidence");
+  });
+
   test("robots.txt carries the Sitemap line", () => {
     const robots = readOut("robots.txt");
     expect(robots).toContain(`Sitemap: ${PAGES_ORIGIN}/sitemap.xml`);

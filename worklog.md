@@ -955,3 +955,17 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 16/16. Workflow YAML linting (actionlint) runs in CI on the PR.
 
 Stage Summary: do-harness verification is now a first-class GitHub workflow that always exercises the latest released CLI, with the pin override as the documented escape hatch.
+
+## Task 57 - Interactive verdict explainer in the thesis section (2026-12-08)
+
+Agent: Vibe Code (Z.ai)
+Task: the interactive verdict explainer from the site analysis: visitors flip sensor states and watch the verify verdict and its JSON report recompute under the upstream exit code contract.
+
+Work Log:
+- src/components/site/verdict-explainer.tsx (new): client component with four sensor cycle buttons (pass, fail, unrunnable, off; min-h-11 touch targets, motion-reduce disables the color transition) and a verdict panel (aria-live) beside a README-shaped JSON fixture in a reserved-height .cmd pre, so toggling never shifts layout at 320px. No timers, no effects: SSR renders the all-green state, so the static page carries the story and no-JS visitors read the initial verdict.
+- Verdict rules verified against upstream sources, not invented: crates/do-harness/src/sensors/mod.rs sets ok = failed.is_empty() and an unrunnable result carries ok=false with exit_code null, so an unrunnable sensor lands in failed too; crates/do-harness/src/verify.rs exits 2 only when every selected sensor is unrunnable (all_unrunnable) and otherwise reports "N sensor(s) failed"; an empty selection returns ok=true with vacuous=true and exits 0. Mixed runs therefore stay at exit 1, and a pass plus unrunnable mix is never green.
+- thesis.tsx renders the explainer after the RED terminal block as a full-width Reveal.
+- tests/export.test.ts: static-export assertions for the explainer heading, the reset control, and the vacuous-pass sentence.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 17/17.
+
+Stage Summary: the exit code contract is now something a visitor can operate, not just read: toggle sensors, watch the verdict and its JSON follow the rules the README states.
