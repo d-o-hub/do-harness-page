@@ -967,5 +967,6 @@ Work Log:
 - thesis.tsx renders the explainer after the RED terminal block as a full-width Reveal.
 - tests/export.test.ts: static-export assertions for the explainer heading, the reset control, and the vacuous-pass sentence.
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages green; bun test tests/ 17/17.
+- CI followup (run 48126305924): the do-harness verify sweep caught a real a11y violation (scrollable-region-focusable, serious) on the new JSON pre. Fix: the pre is now a focusable labelled region (tabIndex 0, role region, aria-label), so keyboard users can scroll it; the pre is the first horizontally scrollable block on the page, which is why no precedent existed.
 
 Stage Summary: the exit code contract is now something a visitor can operate, not just read: toggle sensors, watch the verdict and its JSON follow the rules the README states.

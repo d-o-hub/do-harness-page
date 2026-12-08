@@ -214,7 +214,12 @@ export function VerdictExplainer() {
               {verdict.sentence}
             </p>
           </div>
-          <pre className="cmd mt-3 h-[252px] overflow-x-auto p-4 text-[12px] leading-[20px]">
+          <pre
+            role="region"
+            aria-label="Simulated verify JSON report"
+            tabIndex={0}
+            className="cmd mt-3 h-[252px] overflow-x-auto p-4 text-[12px] leading-[20px]"
+          >
             <code>{report}</code>
           </pre>
         </div>
