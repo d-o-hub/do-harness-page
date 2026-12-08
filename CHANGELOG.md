@@ -8,6 +8,13 @@ to main; there are no site release tags.
 
 ### Added
 
+- Interactive verdict explainer in the thesis section: four sensor rows
+  (fmt, clippy, test, typecheck) cycle pass, fail, unrunnable, and off,
+  and the panel recomputes the verify verdict under the upstream
+  contract (exit 0 green; exit 1 with unrunnable sensors counted as
+  failed in a mixed run; exit 2 when every selected sensor is
+  unrunnable; a vacuous exit 0 when none is selected), rendering a
+  README-shaped JSON report beside a plain language verdict (2026-12-08).
 - Checkable chip links: the language-pack chips (rust, node, web,
   generic) in the bento grid now link to the matching upstream adoption
   guide sections (cross-stack command recipes, web pack configuration,
