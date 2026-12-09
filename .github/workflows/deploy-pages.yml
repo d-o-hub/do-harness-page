@@ -62,7 +62,7 @@ jobs:
       - name: Measure the PR loop (do-harness metrics pr)
         continue-on-error: true
         run: |
-          do-harness metrics pr --repo d-o-hub/do-harness-page --format json > pr-loop.json
+          do-harness metrics pr --repo d-o-hub/do-harness --format json > pr-loop.json
           do-harness --version | awk '{print "DO_HARNESS_METRICS_VERSION=" $2}' >> "$GITHUB_ENV"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

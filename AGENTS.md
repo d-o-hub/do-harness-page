@@ -137,13 +137,16 @@ to a replacement through a documented pull request instead.
    GitHub Pages deploy stop and the published site freezes at its
    last build. Cleanup of stray branches, issues, or PRs is fine;
    archiving the repo is not.
-10. **Product news comes from upstream releases.** Anything the
-   page presents as "what's new in do-harness" (feature lists,
-   release strips, highlights) is sourced from the do-harness
+10. **Product news and dashboards measure the do-harness repository.**
+   Anything the page presents as "what's new in do-harness" (feature
+   lists, release strips, highlights) is sourced from the do-harness
    releases API or release pages, never from this repo's
-   CHANGELOG.md. The site's own changelog documents site work only;
-   it ships via `feed.xml` and the footer changelog feed link and
-   must not render on the page as product news.
+   CHANGELOG.md, and any metrics or stats surface (throughput, gate
+   health, PR-loop measures) reports the do-harness repository, not
+   this site. The site's own changelog documents site work only; it
+   ships via `feed.xml` and the footer changelog feed link and must
+   not render on the page as product news. Site-meta data ships only
+   where it documents the site itself (the verify page).
 
 ## Definition of done
 

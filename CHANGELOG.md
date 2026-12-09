@@ -20,6 +20,15 @@ to main; there are no site release tags.
 
 ### Changed
 
+- The metrics page measures the do-harness repository, not this site:
+  pull request throughput reads the do-harness pull requests, the
+  do-harness metrics pr step in the Deploy Pages workflow targets
+  d-o-hub/do-harness, and the gate health cards report the upstream
+  gates (verify on every push and pull request, release on tags,
+  semver API-compatibility on every push and pull request) instead of
+  this site's CI, verify, and Deploy Pages workflows; recent runs for
+  this site's own gates link from the verify page to the Actions tab
+  (2026-12-09).
 - Homepage news strip now surfaces the do-harness product, not the
   site: the "Recently changed" strip reading this repo's CHANGELOG.md
   is replaced by a "What's new in do-harness" strip built from the

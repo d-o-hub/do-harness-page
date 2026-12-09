@@ -7,13 +7,14 @@ import { Footer } from '@/components/site/footer'
 export const metadata: Metadata = {
   title: 'Metrics',
   description:
-    'Pull request throughput and deployment stats for this repository, computed from the GitHub API at build time.',
+    'Pull request throughput and gate health for the do-harness repository, computed from the GitHub API at build time.',
   alternates: { canonical: './' },
 }
 
 /* ----------------------------------------------------------------
    Metrics dashboard. Every number is a build time snapshot from the
-   GitHub REST API for this repository, following the same contract
+   GitHub REST API for the do-harness repository, following the same
+   contract
    as the homepage fetches: GITHUB_TOKEN lifts the anonymous quota,
    revalidate 3600, and any failure degrades to an explicit
    "unavailable" state instead of a stale or invented value.
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
    because the runs API exposes started and updated timestamps only.
 ----------------------------------------------------------------- */
 
-const REPO = 'd-o-hub/do-harness-page'
+const REPO = 'd-o-hub/do-harness'
 const CLOSED_PRS_API = `https://api.github.com/repos/${REPO}/pulls?state=closed&per_page=100`
 const RUNS_API = (workflow: string) =>
   `https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/runs?per_page=30`
@@ -262,9 +263,9 @@ function StatCard({ label, value, note }: { label: string; value: string; note?:
 }
 
 const GATES = [
-  { workflow: 'deploy-pages.yml', label: 'Deploy Pages' },
-  { workflow: 'verify.yml', label: 'do-harness verify' },
-  { workflow: 'ci.yml', label: 'CI' },
+  { workflow: 'verify.yml', label: 'verify' },
+  { workflow: 'release.yml', label: 'release' },
+  { workflow: 'semver.yml', label: 'semver' },
 ]
 
 export default async function MetricsPage() {
@@ -293,7 +294,8 @@ export default async function MetricsPage() {
             Metrics
           </h1>
           <p className="mt-5 max-w-[70ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
-            Pull request throughput and gate health for this repository,
+            Pull request throughput and gate health for the do-harness
+            repository,
             computed from the GitHub API at build time. Every deploy
             recomputes the numbers, and a failed API call shows as
             unavailable instead of a stale value.

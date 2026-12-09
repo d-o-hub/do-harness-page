@@ -138,6 +138,10 @@ function readOut(path: string): string {
     expect(html).toContain("Deployments and gates");
     expect(html).toContain("Snapshot taken");
     expect(html).not.toContain("http://localhost:3000");
+    expect(html).toContain("d-o-hub/do-harness<!-- -->");
+    for (const gate of [">verify<", ">release<", ">semver<"]) {
+      expect(html).toContain(gate);
+    }
     expect(readOut("index.html")).toContain('href="metrics"');
   });
 
