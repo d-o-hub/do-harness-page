@@ -98,6 +98,24 @@ function readOut(path: string): string {
     expect(readOut("index.html")).toContain('href="metrics"');
   });
 
+  test("pr loop measures ship the harness snapshot or degrade explicitly", () => {
+    const html = readOut("metrics.html");
+    expect(html).toContain("PR loop measures");
+    for (const label of [
+      "Green heads",
+      "Pushes per green",
+      "Time to green, p50",
+      "Cancelled runs",
+    ]) {
+      expect(html).toContain(label);
+    }
+    if (html.includes("metrics pr did not run before this build")) {
+      expect(html).toContain("unavailable");
+      return;
+    }
+    expect(html).toContain("PR loop measures from");
+  });
+
   test("llms.txt ships with the repo and install links", () => {
     const llms = readOut("llms.txt");
     expect(llms).toContain("# do-harness");

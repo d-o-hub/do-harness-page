@@ -1026,3 +1026,18 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ green.
 
 Stage Summary: the site now shows its own receipts: the gates, the sensor set, and the hook split, each traceable to a committed file a visitor can read.
+
+## Task 62 - PR loop measures from do-harness metrics pr on the metrics page (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: "Let's add the metrics pr data to the dashboard.": surface the harness's own PR-loop measures (time-to-green, pushes per green, cancelled runs, reruns) on /metrics, computed by the CLI itself.
+
+Work Log:
+- Source-first: read the upstream implementation (crates/do-harness/src/metrics/pr_loop.rs and loop_fetch.rs) to pin the contract before writing any page code. Confirmed: metrics pr shells out to gh api (pull requests, commits, head check runs, head workflow runs, comments), defaults --since 30d --limit 30, prints a snapshot whose totals carry green_prs, pushes_per_green, time_to_green_p50/p95_secs, cancelled_rate, reruns, and comment classes; time-to-green runs from first commit timestamp (push-time proxy) to the last head check completion, and PRs with no observable check run are counted separately instead of being read as failures.
+- deploy-pages.yml: new steps install the latest do-harness release (same pattern as verify.yml) and run metrics pr --repo d-o-hub/do-harness-page --format json > pr-loop.json with GH_TOKEN for the preinstalled gh; continue-on-error so a harness hiccup degrades the page instead of blocking the deploy. The resolved version lands in DO_HARNESS_METRICS_VERSION for provenance. First draft parsed --version with awk $NF, which would have captured the commit-date token; the real output ("do-harness 0.9.0 (f818ce1 2026-12-08)") exposed that and it became $2.
+- metrics/page.tsx: readPrLoop reads pr-loop.json (gitignored) at build time; a "PR loop measures" section renders four StatCards (green heads of the measured window, pushes per green, time-to-green p50 with p95 note, cancelled runs with run and rerun counts) and the footnote names the do-harness version that computed the numbers. Missing file renders the explicit unavailable state, the expected path for local and ci.yml builds.
+- Verified the full data path in the sandbox by running the real binary (bunx do-harness, 0.9.0) against this repo: 30 PRs measured, 30 green heads, 1.7 pushes per green, p50 9m 34s, p95 36h 27m, 0 cancelled, 0 reruns.
+- tests/export.test.ts: the new assertion covers both states through their discriminators: the "metrics pr did not run before this build" note must coexist with unavailable cards; otherwise the "PR loop measures from" provenance footnote must be present. A first draft asserted not.toContain("unavailable") on the whole page, which the gate-health section's legitimate wording broke.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green in all three states (snapshot present, absent, restored); bun test tests/ 21/21 in each.
+
+Stage Summary: the metrics page now reports the loop cost the way the harness defines it: computed by the upstream CLI at deploy time, provenance named, and honest about a build that skipped the measurement.

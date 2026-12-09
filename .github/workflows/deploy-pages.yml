@@ -48,6 +48,25 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The PR-loop measures on /metrics are computed by the harness itself,
+      # not reimplemented in the page: this install is the same latest-release
+      # pattern the verify workflow uses, and metrics pr reads GitHub through
+      # the preinstalled gh CLI with GH_TOKEN. The page reads pr-loop.json at
+      # build time; a missing file renders the explicit unavailable state.
+      - name: Install do-harness (latest release)
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh | sh
+          "$HOME/.local/bin/do-harness" --version
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Measure the PR loop (do-harness metrics pr)
+        continue-on-error: true
+        run: |
+          do-harness metrics pr --repo d-o-hub/do-harness-page --format json > pr-loop.json
+          do-harness --version | awk '{print "DO_HARNESS_METRICS_VERSION=" $2}' >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Static export
         run: bun run build:pages
         env:

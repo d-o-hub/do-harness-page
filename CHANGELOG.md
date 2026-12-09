@@ -18,6 +18,15 @@ to main; there are no site release tags.
 
 ### Added
 
+- PR loop measures on the metrics page: the Deploy Pages workflow now
+  runs `do-harness metrics pr --format json` before the export and the
+  page renders the snapshot at build time, showing green heads (of the
+  30 newest pull requests in the last 30 days), pushes per green,
+  time-to-green p50 with p95 in the note, and the cancelled run and
+  rerun share; the numbers come from the harness itself rather than a
+  reimplementation in the page, the do-harness version that computed
+  them is printed in the footnote, and a build without the snapshot
+  renders the explicit unavailable state (2026-12-09).
 - "How this site is verified" page at /verify: documents the three
   gates this repository runs on every change (CI, the do-harness
   verification sweep, Deploy Pages) with the exact steps from the
