@@ -1013,3 +1013,16 @@ Work Log:
 - Verification in sandbox (env -u GITHUB_TOKEN -u GH_TOKEN for the data path): bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green with real release data; bun test tests/ green.
 
 Stage Summary: the homepage news surface now answers "what can do-harness do for me" instead of "what did the site team change", and the sourcing rule is written into AGENTS.md and the site-design skill so future agents inherit the distinction.
+
+## Task 61 - "How this site is verified" docs page (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: dogfood transparency: a page that documents the gates this repository runs on every change, sourced entirely from committed files.
+
+Work Log:
+- src/app/verify/page.tsx (new): three gate cards (CI, do-harness verify, Deploy Pages) each linking to its workflow file on main and listing the exact steps from the workflow, the eight sensor verification set from do-harness.toml as pills, and the pre-commit (fast set) and pre-push (full set) hook cards. Plain server component with zero fetches: every claim maps to a committed file, so pipeline changes and page changes land in the same commit. Cross-links to the metrics page for gate health.
+- footer.tsx gains a "How this site is verified" link beside the metrics link; sitemap lists /verify (weekly, 0.6). Export emits out/verify.html, so the links use the extensionless form.
+- tests/export.test.ts: new test asserts the page carries the three workflow file names, all eight sensor names, a workflow source link, and the footer link.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ green.
+
+Stage Summary: the site now shows its own receipts: the gates, the sensor set, and the hook split, each traceable to a committed file a visitor can read.

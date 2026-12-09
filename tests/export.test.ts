@@ -62,6 +62,28 @@ function readOut(path: string): string {
     expect(html).toMatch(/<time [dD]ate[Tt]ime="\d{4}-\d{2}-\d{2}T/);
   });
 
+  test("verify page documents the gates this repo runs", () => {
+    const html = readOut("verify.html");
+    expect(html).toContain("How this site is verified");
+    for (const gate of ["ci.yml", "verify.yml", "deploy-pages.yml"]) {
+      expect(html).toContain(gate);
+    }
+    for (const sensor of [
+      "web-ui-tests",
+      "viewport-ux",
+      "a11y",
+      "console",
+      "e2e",
+      "lint",
+      "typecheck",
+      "test",
+    ]) {
+      expect(html).toContain(sensor);
+    }
+    expect(html).toContain('href="https://github.com/d-o-hub/do-harness-page/blob/main/.github/workflows/ci.yml"');
+    expect(readOut("index.html")).toContain('href="verify"');
+  });
+
   test("robots.txt carries the Sitemap line", () => {
     const robots = readOut("robots.txt");
     expect(robots).toContain(`Sitemap: ${PAGES_ORIGIN}/sitemap.xml`);

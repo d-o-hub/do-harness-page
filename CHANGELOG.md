@@ -18,6 +18,13 @@ to main; there are no site release tags.
 
 ### Added
 
+- "How this site is verified" page at /verify: documents the three
+  gates this repository runs on every change (CI, the do-harness
+  verification sweep, Deploy Pages) with the exact steps from the
+  committed workflow files, the eight sensor verification set from
+  do-harness.toml, and the pre-commit and pre-push hook sets; every
+  claim maps to a committed file, so the page ships with zero fetches
+  and changes in the same commit as the pipeline (2026-12-09).
 - Metrics dashboard page: a new /metrics route surfaces pull request
   throughput (merged in the last 30 days, median time from opened to
   merged over the last 90 days, an eight week merged per week bar
