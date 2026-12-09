@@ -185,14 +185,16 @@ export default function VerifyPage() {
             <code className="font-mono text-[13px] text-foreground">
               do-harness verify --set verification --changed --strict
             </code>
-            . See the{' '}
+            . Recent runs for each gate live in the{' '}
             <a
-              href="metrics"
+              href="https://github.com/d-o-hub/do-harness-page/actions"
+              target="_blank"
+              rel="noopener noreferrer"
               className="underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
             >
-              metrics page
-            </a>{' '}
-            for each gate's recent health.
+              Actions tab
+            </a>
+            .
           </p>
         </section>
       </main>

@@ -57,8 +57,9 @@ fast-moving subset.
   most two per page region.
 - Product news (feature lists, release strips, "what's new"
   sections) sources from upstream do-harness releases, never from
-  this repo's CHANGELOG.md. The site changelog documents site work
-  and ships only via `feed.xml` and the footer feed link.
+  this repo's CHANGELOG.md. Metrics and stats surfaces report the
+  do-harness repository, not this site. The site changelog documents
+  site work and ships only via `feed.xml` and the footer feed link.
 
 ## Regenerating the OG image
 

@@ -1055,3 +1055,19 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 22/22 with the fix (and the deliberate revert-fail-restore cycle proving both directions of the new audit).
 
 Stage Summary: the subpage chrome now links home correctly on the live Pages layout, and both the artifact audit and the browser sweep fail closed on any future link that escapes the site or misses its target.
+
+## Task 64 - Metrics page measures the do-harness repository (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: "metrics - why showing metrics from do-harness-page and not from do-harness repo ? do-harness-page repo is only the website": the dashboard had the same site-meta drift as the changelog strip once did.
+
+Work Log:
+- src/app/metrics/page.tsx: REPO, the metadata description, the intro copy, and the footnote now target d-o-hub/do-harness; the gate health cards report the upstream gates chosen from the committed workflows (verify.yml on every push and pull request, release.yml on tags, semver.yml running cargo-semver-checks against the crates.io baselines on every push and pull request), verified live through the actions API that all three carry runs.
+- deploy-pages.yml: the metrics pr step targets d-o-hub/do-harness.
+- The verify page's cross-link sentence ("each gate's recent health" on the metrics page) no longer holds for the site's own gates, so it now links the site repository's Actions tab.
+- Prevention: AGENTS.md hard rule 10 retitled to "Product news and dashboards measure the do-harness repository", with metrics and stats surfaces added alongside the existing product-news sourcing rule; the site-design skill bullet gains the matching clause.
+- Real-data verification: bunx do-harness 0.9.0 metrics pr --repo d-o-hub/do-harness measured 5 pull requests updated in the window (4 green heads, 2.3 pushes per green, p50 53m 40s, p95 11h 50m, 0 cancelled, 0 reruns) and the export rendered every value with the new gate labels; the footnote names the do-harness repository and the version that computed the measures.
+- tests/export.test.ts: the metrics structure test asserts the do-harness repository in the footnote text node and the three upstream gate labels.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 22/22.
+
+Stage Summary: the dashboard now answers questions about the product, not the brochure, and the sourcing rule that caught the changelog drift now covers metrics too.
