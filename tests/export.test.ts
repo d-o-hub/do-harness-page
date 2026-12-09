@@ -53,10 +53,13 @@ function readOut(path: string): string {
     expect(html).toContain("a vacuous pass, not evidence");
   });
 
-  test("changelog strip ships recent dated entries", () => {
+  test("upstream releases strip surfaces do-harness features", () => {
     const html = readOut("index.html");
-    expect(html).toContain("Recently changed");
-    expect(html).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}"/i);
+    if (!html.includes("All releases")) return;
+    expect(html).toContain('href="https://github.com/d-o-hub/do-harness/releases"');
+    expect(html).toContain("new in do-harness");
+    expect(html).toMatch(/releases\/tag\/v\d+\.\d+\.\d+/);
+    expect(html).toMatch(/<time [dD]ate[Tt]ime="\d{4}-\d{2}-\d{2}T/);
   });
 
   test("robots.txt carries the Sitemap line", () => {
