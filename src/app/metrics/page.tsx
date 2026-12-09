@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { Nav } from '@/components/site/nav'
 import { Footer } from '@/components/site/footer'
 
@@ -35,6 +37,66 @@ function apiHeaders(): HeadersInit {
     Accept: 'application/vnd.github+json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   }
+}
+
+/* ----------------------------------------------------------------
+   PR-loop measures, computed by the do-harness CLI itself. The
+   Deploy Pages workflow runs `do-harness metrics pr --format json`
+   before the export and writes pr-loop.json (gitignored); this page
+   reads it at build time. A missing file is the expected state for
+   local and CI builds, so every consumer renders the explicit
+   unavailable state instead of inventing numbers.
+----------------------------------------------------------------- */
+
+type PrLoopTotals = {
+  prs?: unknown
+  green_prs?: unknown
+  prs_ci_unobserved?: unknown
+  pushes?: unknown
+  pushes_per_green?: unknown
+  time_to_green_p50_secs?: unknown
+  time_to_green_p95_secs?: unknown
+  actionable_comments?: unknown
+  informational_comments?: unknown
+  runs?: unknown
+  cancelled_runs?: unknown
+  cancelled_rate?: unknown
+  reruns?: unknown
+}
+
+type PrLoopSnapshot = {
+  since?: unknown
+  limit?: unknown
+  fetched_at?: unknown
+  totals?: PrLoopTotals
+}
+
+function readPrLoop(): PrLoopSnapshot | null {
+  try {
+    const raw = readFileSync(path.join(process.cwd(), 'pr-loop.json'), 'utf8')
+    const data = JSON.parse(raw) as PrLoopSnapshot
+    return data && typeof data === 'object' && data.totals ? data : null
+  } catch {
+    return null
+  }
+}
+
+function intOf(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
+function formatSecs(secs: number): string {
+  if (secs >= 3600) {
+    const h = Math.floor(secs / 3600)
+    const m = Math.floor((secs % 3600) / 60)
+    return `${h}h ${m}m`
+  }
+  if (secs >= 60) {
+    const m = Math.floor(secs / 60)
+    const s = secs % 60
+    return s > 0 ? `${m}m ${s}s` : `${m}m`
+  }
+  return `${secs}s`
 }
 
 type MergedPr = { createdAt: Date; mergedAt: Date }
@@ -207,6 +269,9 @@ const GATES = [
 
 export default async function MetricsPage() {
   const now = new Date()
+  const prLoop = readPrLoop()
+  const totals = prLoop?.totals
+  const prLoopVersion = process.env.DO_HARNESS_METRICS_VERSION ?? null
   const [prs, ...gateStats] = await Promise.all([
     getMergedPrs(),
     ...GATES.map((g) => getRunStats(g.workflow)),
@@ -291,6 +356,72 @@ export default async function MetricsPage() {
           )}
 
           <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
+            PR loop measures
+          </h2>
+          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+            Computed by the harness itself:{' '}
+            <code className="font-mono text-[13px] text-foreground">
+              do-harness metrics pr
+            </code>{' '}
+            runs before the export and measures the {intOf(prLoop?.limit) ?? 30}{' '}
+            newest pull requests updated in the last 30 days. Time-to-green
+            runs from the first push to the moment every check on the head
+            commit is complete and non-failing.
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label="Green heads"
+              value={
+                totals ? `${intOf(totals.green_prs) ?? 0} of ${intOf(totals.prs) ?? 0}` : 'unavailable'
+              }
+              note={
+                totals
+                  ? `${intOf(totals.prs_ci_unobserved) ?? 0} with no observable check run`
+                  : 'metrics pr did not run before this build'
+              }
+            />
+            <StatCard
+              label="Pushes per green"
+              value={
+                totals && typeof totals.pushes_per_green === 'number'
+                  ? totals.pushes_per_green.toFixed(1)
+                  : 'unavailable'
+              }
+              note={
+                totals
+                  ? `${intOf(totals.pushes) ?? 0} commits summed over the window`
+                  : undefined
+              }
+            />
+            <StatCard
+              label="Time to green, p50"
+              value={
+                totals && typeof totals.time_to_green_p50_secs === 'number'
+                  ? formatSecs(totals.time_to_green_p50_secs)
+                  : 'unavailable'
+              }
+              note={
+                totals && typeof totals.time_to_green_p95_secs === 'number'
+                  ? `p95 ${formatSecs(totals.time_to_green_p95_secs)}`
+                  : undefined
+              }
+            />
+            <StatCard
+              label="Cancelled runs"
+              value={
+                totals && typeof totals.cancelled_rate === 'number'
+                  ? `${Math.round(totals.cancelled_rate * 100)}%`
+                  : 'unavailable'
+              }
+              note={
+                totals
+                  ? `${intOf(totals.cancelled_runs) ?? 0} of ${intOf(totals.runs) ?? 0} runs, ${intOf(totals.reruns) ?? 0} reruns`
+                  : undefined
+              }
+            />
+          </div>
+
+          <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
             Deployments and gates
           </h2>
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -331,7 +462,16 @@ export default async function MetricsPage() {
           <p className="mt-10 border-t border-border pt-5 text-[13px] text-muted-foreground">
             Snapshot taken {snapshot}. Wall clock durations include queue time;
             the runs API exposes started and updated timestamps only. Source:
-            the GitHub REST API for {REPO}.
+            the GitHub REST API for {REPO}
+            {prLoop && (
+              <>
+                ; PR loop measures from{' '}
+                <code className="font-mono text-[12px]">
+                  {prLoopVersion ? `${prLoopVersion} metrics pr` : 'do-harness metrics pr'}
+                </code>
+              </>
+            )}
+            .
           </p>
         </section>
       </main>

@@ -66,3 +66,5 @@ scripts/*.png
 .impeccable/live/
 .do-harness/
 .agents/events/
+# build-time snapshot the Deploy Pages workflow feeds the metrics page
+/pr-loop.json
