@@ -78,7 +78,8 @@ export function Nav({
   stars: number | null
   /** Subpages set false: the section anchors only exist on the homepage. */
   showSections?: boolean
-  /** Subpages link the brand back to the homepage root ("../"). */
+  /** Subpages link the brand back to the site root (".", which resolves
+      against the extensionless subpage URL the Pages layout serves). */
   homeHref?: string
 }) {
   const [open, setOpen] = useState(false)
@@ -168,9 +169,9 @@ export function Nav({
         <div className="hidden items-center gap-7 md:flex">
           {!showSections && (
             <a
-              href="../"
+              href="metrics"
               className="inline-flex min-h-6 items-center text-sm text-foreground transition-colors duration-150 hover:text-foreground"
-              aria-current="page"
+              aria-current={homeHref === './' ? 'page' : undefined}
             >
               Metrics
             </a>

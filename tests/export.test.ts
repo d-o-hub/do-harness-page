@@ -1,5 +1,5 @@
 /// <reference types="bun-types" />
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 
 /* Smoke gate over the static export in out/ (produced by
@@ -82,6 +82,49 @@ function readOut(path: string): string {
     }
     expect(html).toContain('href="https://github.com/d-o-hub/do-harness-page/blob/main/.github/workflows/ci.yml"');
     expect(readOut("index.html")).toContain('href="verify"');
+  });
+
+  test("every anchor resolves under the github pages layout", () => {
+    /* A browser serves these pages extensionless under the basePath, so
+       relative hrefs resolve against /do-harness-page/ (the directory of
+       /do-harness-page/metrics), never against the file path. A ../ from
+       a subpage escapes to the bare github.io root and 404s. This audit
+       resolves every anchor the way that browser does and requires the
+       target to exist in the exported artifact. */
+    const prefix = "/do-harness-page";
+    const artifacts = new Set(
+      readdirSync("out", { recursive: true }).map((p) => `${p}`),
+    );
+    const exists = (pathname: string) => {
+      if (pathname === prefix || pathname === `${prefix}/`) return true;
+      const rel = pathname.slice(prefix.length + 1).replace(/\/$/, "");
+      return artifacts.has(rel) || artifacts.has(`${rel}.html`);
+    };
+    const broken: string[] = [];
+    for (const page of ["index.html", "metrics.html", "verify.html"]) {
+      for (const match of readOut(page).matchAll(/<a\s[^>]*href="([^"]+)"/g)) {
+        const href = match[1];
+        if (href.startsWith("#") || href.startsWith("mailto:")) continue;
+        const resolved = new URL(href, `${PAGES_ORIGIN}/`);
+        if (resolved.origin !== "https://d-o-hub.github.io") {
+          expect(resolved.protocol).toBe("https:");
+          continue;
+        }
+        if (
+          resolved.pathname !== prefix &&
+          !resolved.pathname.startsWith(`${prefix}/`)
+        ) {
+          broken.push(
+            `${page}: ${href} escapes the basePath (${resolved.pathname})`,
+          );
+        } else if (!exists(resolved.pathname)) {
+          broken.push(
+            `${page}: ${href} -> ${resolved.pathname} missing from out/`,
+          );
+        }
+      }
+    }
+    expect(broken).toEqual([]);
   });
 
   test("robots.txt carries the Sitemap line", () => {

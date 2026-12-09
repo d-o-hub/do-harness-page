@@ -72,7 +72,7 @@ const FAST_SET = ['lint', 'typecheck', 'test']
 export default function VerifyPage() {
   return (
     <div className="flex min-h-svh flex-col">
-      <Nav stars={null} showSections={false} homeHref="../" />
+      <Nav stars={null} showSections={false} homeHref="./" />
       <main id="main" className="flex-1">
         <section className="mx-auto max-w-[1200px] px-5 py-16 md:px-8 md:py-20">
           <h1 className="text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]">

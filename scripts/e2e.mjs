@@ -169,6 +169,30 @@ async function runSuite(browserName) {
       assert.notEqual(first, second, `hero loop stage never advanced (${first} twice)`);
     });
 
+    await check(`${browserName}: every same-origin link on every route resolves`, async () => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      for (const route of ["/", "/metrics", "/verify"]) {
+        await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
+        const broken = await page.evaluate(async () => {
+          const bad = [];
+          for (const a of document.querySelectorAll("a[href]")) {
+            const href = a.getAttribute("href");
+            if (!href || href.startsWith("#")) continue;
+            const target = new URL(a.href, location.href);
+            if (target.origin !== location.origin) continue;
+            try {
+              const res = await fetch(target.href);
+              if (!res.ok) bad.push(`${href} -> ${res.status}`);
+            } catch {
+              bad.push(`${href} -> network error`);
+            }
+          }
+          return bad;
+        });
+        assert.deepEqual(broken, [], `broken links on ${route}: ${broken.join(", ")}`);
+      }
+    });
+
     await check(`${browserName}: 404 is branded and links home`, async () => {
       const res = await page.goto(`${base}/nope`, { waitUntil: "networkidle" });
       assert.equal(res.status(), 404, `status was ${res.status()}`);
