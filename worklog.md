@@ -985,3 +985,17 @@ Work Log:
 - CI followup (run 48146518387, do-harness verify on the PR): two failures, both real. viewport-ux target-size flagged the strip's Full changelog link at 96x20px (WCAG 2.5.8 minimum 24px); the link now carries inline-flex min-h-6 items-center, matching the nav link pattern. The e2e theme test expected one click to land on dark; with the three state cycle one click lands on light, so the test now walks system, light, dark, asserts persistence across reload, and returns to system.
 
 Stage Summary: the nav now tracks where a reader is and offers system theme again, and the page itself advertises its own recent changes at build time from the same CHANGELOG that feeds feed.xml.
+
+## Task 59 - Metrics dashboard page (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: "Can we add a metrics dashboard page to surface PR throughput and deployment stats?": a /metrics route built on the same build time GitHub API contract the homepage already uses.
+
+Work Log:
+- src/app/metrics/page.tsx (new): pull request throughput (merged in the last 30 days, median opened to merged over the last 90 days, an eight week Monday start UTC merged per week bar chart in tokens with an aria-label carrying the data) and gate health cards for deploy-pages.yml, verify.yml, and ci.yml (share of green over the last 30 completed runs, median wall clock from run_started_at to updated_at, last success date). Fetchers mirror the homepage helpers: GITHUB_TOKEN lift, revalidate 3600, null on failure, and every consumer degrades to an explicit unavailable state. Snapshot timestamp and data window are stated in a footnote.
+- nav.tsx: optional showSections and homeHref props; the metrics page hides the homepage section anchors (they would dead end on a subpage), renders a Metrics link with aria-current page, and points the brand at "../". Footer gains a relative "Metrics" link beside the changelog feed; sitemap lists /metrics.
+- Sandbox debugging: builds here run with an invalid GITHUB_TOKEN in the env, so API calls returned 401 and the page rendered its degradation paths (homepage release markers were already absent for the same reason in every local build; CI builds without the token and renders real numbers). With the var unset the full data path rendered: weekly chart with real counts, Deploy Pages 90 percent green, verify 70, CI 97. The first real-data build also exposed a real bug: the actions runs API returns a workflow_runs object, not a bare array, which the first draft iterated directly.
+- Export shape: the route emits out/metrics.html (no directory index), so the footer link and sitemap entry use the extensionless form that GitHub Pages resolves.
+- Verification in sandbox (env -u GITHUB_TOKEN bun run build:pages for the data path): bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 19/19 with new assertions for the metrics page structure and the footer link.
+
+Stage Summary: the site now reports its own delivery stats the way it reports the upstream release: recomputed from source at every build, with honest degradation when a source is unreachable.

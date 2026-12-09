@@ -95,6 +95,14 @@ export function Footer() {
                 Page text for AI agents
               </a>
             </li>
+            <li>
+              <a
+                href="metrics"
+                className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              >
+                Metrics dashboard
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

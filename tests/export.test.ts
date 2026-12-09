@@ -64,6 +64,15 @@ function readOut(path: string): string {
     expect(robots).toContain(`Sitemap: ${PAGES_ORIGIN}/sitemap.xml`);
   });
 
+  test("metrics page ships with the build snapshot structure", () => {
+    const html = readOut("metrics.html");
+    expect(html).toContain("Pull request throughput");
+    expect(html).toContain("Deployments and gates");
+    expect(html).toContain("Snapshot taken");
+    expect(html).not.toContain("http://localhost:3000");
+    expect(readOut("index.html")).toContain('href="metrics"');
+  });
+
   test("llms.txt ships with the repo and install links", () => {
     const llms = readOut("llms.txt");
     expect(llms).toContain("# do-harness");
