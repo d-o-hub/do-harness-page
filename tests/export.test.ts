@@ -243,6 +243,8 @@ function readOut(path: string): string {
     expect(feed).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
     expect(feed).toContain("<entry>");
     expect(feed).toContain(`href="${PAGES_ORIGIN}/feed.xml"`);
+    expect(feed).toContain("<title>do-harness website changelog</title>");
+    expect(feed).not.toContain("<title>do-harness changelog</title>");
     expect(feed).not.toContain("localhost");
   });
 

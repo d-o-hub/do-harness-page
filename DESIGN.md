@@ -6,6 +6,15 @@ both in the same commit. The theme is called **"instrument report"**:
 off-white paper, ink text, mono data, and one semantic signal green
 tied to the product's own verdict colors.
 
+Scope: this website serves humans and agents evaluating
+**do-harness** (the CLI at `d-o-hub/do-harness`). The
+`d-o-hub/do-harness-page` repository is only the vehicle. Content
+that reports product facts (release strips, install commands,
+verdict explainers, metrics) names do-harness and sources from its
+repository. Surfaces that document the site itself (the atom feed,
+the footer "Website changelog" link, the `/verify` page) label
+themselves as website meta.
+
 ## 1. How tokens flow
 
 ```

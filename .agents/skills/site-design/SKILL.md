@@ -4,6 +4,15 @@ Design system, copy rules, and brand-asset regeneration for the
 do-harness landing page. Use when adding or editing any section,
 writing copy, touching tokens, or regenerating the social card.
 
+## Website vs product
+
+This repository is only the website for do-harness (the CLI at
+`d-o-hub/do-harness`). Everything that reports product facts (news,
+releases, metrics, install data) names do-harness and sources from
+its repository. Surfaces that document the site itself (the atom
+feed, the footer "Website changelog" link, the `/verify` page) say
+so explicitly.
+
 ## Theme: "instrument report"
 
 Light-first engineering-instrument language: off-white paper, ink

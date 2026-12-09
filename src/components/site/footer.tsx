@@ -84,7 +84,7 @@ export function Footer() {
                 type="application/atom+xml"
                 className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
               >
-                Changelog feed
+                Website changelog
               </a>
             </li>
             <li>
