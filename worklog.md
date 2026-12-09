@@ -1041,3 +1041,17 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green in all three states (snapshot present, absent, restored); bun test tests/ 21/21 in each.
 
 Stage Summary: the metrics page now reports the loop cost the way the harness defines it: computed by the upstream CLI at deploy time, provenance named, and honest about a build that skipped the measurement.
+
+## Task 63 - Link audit: fix the subpage home links and add regression coverage (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: "verify all links on the live page with e2e tests - the link to home is wrong on metrics page e.g."
+
+Work Log:
+- Root cause: GitHub Pages serves the subpages extensionless (/do-harness-page/metrics), so a browser resolves relative hrefs against /do-harness-page/ (the URL's directory), not the file path. The nav brand and the nav Metrics item used "../", which climbs out of the basePath and lands on the bare github.io root: a 404 on the live site. Local CI never caught it because the standalone e2e server serves without a basePath, where "../" happens to resolve correctly.
+- Fix: nav.tsx renders the Metrics item with href="metrics" (correct from both subpages: self-reference on /metrics with aria-current, cross-link on /verify) and both subpages pass homeHref="./", which resolves to the site root from the extensionless URL.
+- Export audit (tests/export.test.ts): resolves every anchor on index.html, metrics.html, and verify.html exactly as the Pages layout does, requires same-origin targets to stay inside the basePath and exist in the artifact (extensionless or exact file), and requires external links to be https. Proven to catch the bug: with the old "../" hrefs rebuilt in, the audit fails with "metrics.html: ../ escapes the basePath (/)" for all four instances.
+- e2e sweep (scripts/e2e.mjs): a new flow visits /, /metrics, and /verify in each configured browser and fetches every same-origin link target from the page context, failing the suite on any non-2xx response; external links are skipped, hash links are covered by the existing anchor-target export test.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 22/22 with the fix (and the deliberate revert-fail-restore cycle proving both directions of the new audit).
+
+Stage Summary: the subpage chrome now links home correctly on the live Pages layout, and both the artifact audit and the browser sweep fail closed on any future link that escapes the site or misses its target.

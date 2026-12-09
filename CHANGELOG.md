@@ -6,6 +6,18 @@ to main; there are no site release tags.
 
 ## Unreleased
 
+### Fixed
+
+- Broken home links on the subpages: the metrics and verify pages linked
+  the brand and the nav Metrics item with "../", which a browser resolves
+  against the extensionless subpage URL and lands on the bare github.io
+  root (a 404); both now resolve to the site root (".") and the Metrics
+  item to "metrics", which are correct on both subpages. A new export
+  audit resolves every anchor on every page the way the Pages layout
+  does and fails when a link escapes the basePath or misses the
+  artifact, and the e2e sweep fetches every same-origin link on every
+  audited route and fails on a non-2xx response (2026-12-09).
+
 ### Changed
 
 - Homepage news strip now surfaces the do-harness product, not the
