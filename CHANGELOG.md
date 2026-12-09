@@ -6,6 +6,20 @@ to main; there are no site release tags.
 
 ## Unreleased
 
+### Added
+
+- A "Release feed (Atom)" footer link to the do-harness releases.atom
+  feed, so the product's change feed is one click away beside the
+  product-facing links (2026-12-09).
+- A repo-target gate for the website-vs-product rule: the new
+  repo-target audit (scripts/repo-target-audit.mjs) fails the build
+  when site copy names this repository outside code comments and the
+  two sanctioned site-meta surfaces (the verify page and
+  security.txt). It runs as the repo-target sensor in the pre-commit,
+  pre-push, and verification sets in do-harness.toml, as a CI step,
+  and is enforced in AGENTS.md hard rule 10 and the site-design and
+  site-verify skills (2026-12-09).
+
 ### Changed
 
 - The atom feed is labeled as website meta, not product news: the feed

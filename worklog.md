@@ -1086,3 +1086,20 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 22/22.
 
 Stage Summary: every surface now follows one rule without exception: product news and product data name do-harness; website meta names the website.
+
+## Task 66 - The product feed gets a footer link and the naming rule gets a gate (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: "Let's open a draft PR for option 1 and 2 together": surface the do-harness release feed in the footer, and turn the website-vs-product naming rule from documentation into an enforced gate.
+
+Work Log:
+- footer.tsx: a "Release feed (Atom)" link to github.com/d-o-hub/do-harness/releases.atom joins the Project column beside "Releases", so the product's change feed is one click away next to the correctly-labeled "Website changelog" site-meta link.
+- scripts/repo-target-audit.mjs (new): scans src/ and public/ for the literal "do-harness-page" after stripping code comments with a string-aware state machine, so a mention in JSX text, a string, or a template literal fails while comments pass. The verify page and public/.well-known/security.txt are the two sanctioned site-meta surfaces and are skipped. Proven by negative probes: a string mention in src and a raw mention in public both exit 1; the committed tree scans 44 files clean.
+- do-harness.toml: the audit joins as the repo-target sensor in the pre-commit, pre-push, verification, and main sets (a plain node script, so it satisfies the no-server no-browser commit-time constraint).
+- ci.yml: a new "Audit product and website labeling" step runs the audit on every pull request and push to main.
+- verify/page.tsx: the CI gate card gains the audit step, the verification set pill list gains repo-target (nine sensors), and the fast set card gains repo-target.
+- AGENTS.md hard rule 10 gains the enforcement sentence; site-design's "Website vs product" section and site-verify's "Website meta labels" section name the sensor so agents loading the skills inherit the gate.
+- tests/repo-target.test.ts (new): six tests covering the committed-tree pass, string and raw-text failures, comment and sanctioned-surface passes, and the comment stripper's string handling.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 28/28.
+
+Stage Summary: the naming rule is no longer prose. A mention of the site repo in rendered copy now fails the local commit, the push, CI, and the verification sweep, and the product's own release feed sits in the footer where the audience it serves expects it.

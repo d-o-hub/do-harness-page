@@ -4,6 +4,10 @@ const PROJECT_LINKS = [
   { href: 'https://github.com/d-o-hub/do-harness', label: 'Source on GitHub' },
   { href: 'https://github.com/d-o-hub/do-harness/releases', label: 'Releases' },
   {
+    href: 'https://github.com/d-o-hub/do-harness/releases.atom',
+    label: 'Release feed (Atom)',
+  },
+  {
     href: 'https://github.com/d-o-hub/do-harness/blob/main/LICENSE',
     label: 'MIT license',
   },

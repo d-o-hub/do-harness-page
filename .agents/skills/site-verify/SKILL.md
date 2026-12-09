@@ -17,7 +17,10 @@ When touching the feed, footer, or site-meta copy: `feed.xml` is
 titled "do-harness website changelog" (product releases live in the
 do-harness repository), and the footer link reads "Website
 changelog". `tests/export.test.ts` pins both; a rename must update
-the test in the same commit.
+the test in the same commit. The repo-target sensor
+(`node scripts/repo-target-audit.mjs`, in the pre-commit set and CI)
+fails when site copy names this repository outside the verify page,
+so keep `do-harness-page` out of rendered copy.
 
 ## Production QA sweep: `scripts/qa-prod.sh`
 

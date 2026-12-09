@@ -27,6 +27,7 @@ const GATES = [
     steps: [
       'actionlint lints the workflow files (pinned v1.7.7)',
       'eslint with zero warnings allowed',
+      'the repo-target audit fails when site copy names this repository outside the verify page (AGENTS.md hard rule 10)',
       'tsc --noEmit over the whole repo',
       'bun run build:pages produces the static export',
       'bun test smoke-tests the exported artifact',
@@ -65,9 +66,10 @@ const VERIFICATION_SET = [
   'lint',
   'typecheck',
   'test',
+  'repo-target',
 ]
 
-const FAST_SET = ['lint', 'typecheck', 'test']
+const FAST_SET = ['lint', 'typecheck', 'test', 'repo-target']
 
 export default function VerifyPage() {
   return (
@@ -134,7 +136,7 @@ export default function VerifyPage() {
             <code className="font-mono text-[13px] text-foreground">
               scripts/qa-e2e.sh
             </code>
-            . The verification set in do-harness.toml selects eight sensors:
+            . The verification set in do-harness.toml selects nine sensors:
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {VERIFICATION_SET.map((sensor) => (

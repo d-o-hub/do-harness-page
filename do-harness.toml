@@ -22,13 +22,13 @@ contract_version = "0.1.1"
 # Pre-push carries the full verification set, matching the CI gate
 # (`bun run qa:e2e` / scripts/qa-e2e.sh, do-harness verify --strict).
 [hooks]
-pre-commit = ["lint", "typecheck", "test"]
-pre-push = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test"]
+pre-commit = ["lint", "typecheck", "test", "repo-target"]
+pre-push = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target"]
 
 [signal-sets]
 feedback = ["web-ui-tests"]
-verification = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test"]
-main = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test"]
+verification = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target"]
+main = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target"]
 
 # Local deep sweeps, run via `--only` (not in the sets above):
 # visual (screenshot diff, bless baselines with WEB_VISUAL_UPDATE=1),
@@ -82,6 +82,15 @@ when-changed = ["src/**", "public/**", "next.config.*"]
 
 # Add your repo's own sensors below (typecheck/lint/test wrap the same
 # commands CI runs — see docs/adoption.md "Configure sensors for your stack").
+
+# AGENTS.md hard rule 10: site copy never presents this repository as
+# the product. Fails when src/ or public/ names do-harness-page outside
+# code comments and the two sanctioned site-meta surfaces (the verify
+# page and security.txt).
+[[sensors]]
+name = "repo-target"
+argv = ["node", "scripts/repo-target-audit.mjs"]
+when-changed = ["src/**", "public/**"]
 
 [[sensors]]
 name = "lint"
