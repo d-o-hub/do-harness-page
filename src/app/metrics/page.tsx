@@ -82,6 +82,49 @@ function readPrLoop(): PrLoopSnapshot | null {
   }
 }
 
+/* ----------------------------------------------------------------
+   The trend behind the cards above: deploy-pages.yml appends every
+   metrics pr snapshot to the committed metrics-history.jsonl, so the
+   history survives builds (CI, local) that cannot run the CLI.
+----------------------------------------------------------------- */
+
+type HistoryRow = {
+  version?: unknown
+  fetched_at?: unknown
+  totals?: PrLoopTotals
+}
+
+function readHistory(): HistoryRow[] {
+  try {
+    const raw = readFileSync(
+      path.join(process.cwd(), 'metrics-history.jsonl'),
+      'utf8',
+    )
+    const rows: HistoryRow[] = []
+    for (const line of raw.split('\n')) {
+      const trimmed = line.trim()
+      if (!trimmed) continue
+      try {
+        const row = JSON.parse(trimmed) as HistoryRow
+        if (
+          row &&
+          typeof row === 'object' &&
+          typeof row.fetched_at === 'string' &&
+          row.totals &&
+          typeof row.totals === 'object'
+        ) {
+          rows.push(row)
+        }
+      } catch {
+        // Skip malformed lines instead of failing the whole history.
+      }
+    }
+    return rows
+  } catch {
+    return []
+  }
+}
+
 function intOf(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
@@ -273,6 +316,7 @@ export default async function MetricsPage() {
   const prLoop = readPrLoop()
   const totals = prLoop?.totals
   const prLoopVersion = process.env.DO_HARNESS_METRICS_VERSION ?? null
+  const history = readHistory()
   const [prs, ...gateStats] = await Promise.all([
     getMergedPrs(),
     ...GATES.map((g) => getRunStats(g.workflow)),
@@ -422,6 +466,68 @@ export default async function MetricsPage() {
               }
             />
           </div>
+
+          {history.length > 0 && (
+            <>
+              <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
+                PR loop trend
+              </h2>
+              <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+                One row per Deploy Pages run: the{' '}
+                <code className="font-mono text-[13px] text-foreground">
+                  metrics pr
+                </code>{' '}
+                snapshot over the same 30-day window, recorded in the
+                committed{' '}
+                <code className="font-mono text-[13px] text-foreground">
+                  metrics-history.jsonl
+                </code>
+                . Newest first, at most ten shown.
+              </p>
+              <ul className="mt-4 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                {[...history]
+                  .reverse()
+                  .slice(0, 10)
+                  .map((row) => {
+                    const rowTotals = row.totals
+                    const fetchedAt =
+                      typeof row.fetched_at === 'string'
+                        ? row.fetched_at
+                        : null
+                    const label = fetchedAt
+                      ? `${fetchedAt.slice(0, 10)} ${fetchedAt.slice(11, 16)} UTC`
+                      : 'unknown time'
+                    const measures = [
+                      rowTotals &&
+                      intOf(rowTotals.green_prs) !== null &&
+                      intOf(rowTotals.prs) !== null
+                        ? `${intOf(rowTotals.green_prs)}/${intOf(rowTotals.prs)} green heads`
+                        : null,
+                      rowTotals &&
+                      typeof rowTotals.time_to_green_p50_secs === 'number'
+                        ? `p50 ${formatSecs(rowTotals.time_to_green_p50_secs)}`
+                        : null,
+                      rowTotals &&
+                      typeof rowTotals.pushes_per_green === 'number'
+                        ? `${rowTotals.pushes_per_green.toFixed(1)} pushes per green`
+                        : null,
+                      typeof row.version === 'string' ? row.version : null,
+                    ].filter(Boolean)
+                    return (
+                      <li
+                        key={fetchedAt ?? label}
+                        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3 font-mono text-[13px]"
+                      >
+                        <span className="text-foreground">{label}</span>
+                        <span className="text-muted-foreground">
+                          {measures.join(' · ')}
+                        </span>
+                      </li>
+                    )
+                  })}
+              </ul>
+            </>
+          )}
 
           <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
             Deployments and gates

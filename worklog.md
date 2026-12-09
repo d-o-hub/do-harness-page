@@ -1103,3 +1103,19 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 28/28.
 
 Stage Summary: the naming rule is no longer prose. A mention of the site repo in rendered copy now fails the local commit, the push, CI, and the verification sweep, and the product's own release feed sits in the footer where the audience it serves expects it.
+
+## Task 67 - The PR loop gains a trend recorded across deploys (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: "Let's do 1 now and then start 2": option 2 was the metrics trend history, so the dashboard shows direction of travel instead of a point-in-time snapshot.
+
+Work Log:
+- scripts/metrics-history.mjs (new): `append` reads pr-loop.json, normalizes fetched_at (the CLI writes epoch seconds) to an ISO string, skips an invalid or already-recorded snapshot (same fetched_at as the newest line), carries the do-harness version, and caps the file at 200 lines newest last.
+- metrics-history.jsonl (new, committed): seeded with one real sandbox measurement (`bunx do-harness metrics pr --repo d-o-hub/do-harness`, 27/30 green heads, p50 4920s, 2.96 pushes per green, 105 runs) from the 0.9.0 binary the sandbox resolves; dedupe proven by a second append being a no-op.
+- deploy-pages.yml: permissions contents: write; a new "Record the PR-loop snapshot in the history" step (continue-on-error) appends and, when the file changed, commits as github-actions[bot] with [skip ci] and pushes. A failed push only costs the newest data point.
+- metrics/page.tsx: readHistory() parses the committed JSONL with per-line validation; a "PR loop trend" section renders the last ten rows newest first (UTC time, green heads, p50, pushes per green, version) and only when history exists, matching the explicit-degradation pattern of the cards above.
+- verify/page.tsx: the Deploy Pages gate card gains the measure-and-record step, keeping the page's every-claim-maps-to-a-committed-file contract.
+- tests: metrics-history.test.ts (six tests: normalization, dedupe, ISO input, invalid rejection, 200-row cap, malformed-line skipping) and an export test pinning the trend section.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35.
+
+Stage Summary: the dashboard now keeps its memory. Every deploy leaves one measured row behind, and the trend renders from the repository itself rather than from anything that has to survive in CI.
