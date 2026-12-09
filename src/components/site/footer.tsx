@@ -103,6 +103,14 @@ export function Footer() {
                 Metrics dashboard
               </a>
             </li>
+            <li>
+              <a
+                href="verify"
+                className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              >
+                How this site is verified
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
