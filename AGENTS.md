@@ -146,7 +146,9 @@ to a replacement through a documented pull request instead.
    this site. The site's own changelog documents site work only; it
    ships via `feed.xml` and the footer changelog feed link and must
    not render on the page as product news. Site-meta data ships only
-   where it documents the site itself (the verify page).
+   where it documents the site itself (the verify page). Enforced: the
+   repo-target sensor (do-harness.toml) and a CI step fail the build
+   when site copy names this repository outside the verify page.
 
 ## Definition of done
 

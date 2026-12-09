@@ -11,7 +11,9 @@ This repository is only the website for do-harness (the CLI at
 releases, metrics, install data) names do-harness and sources from
 its repository. Surfaces that document the site itself (the atom
 feed, the footer "Website changelog" link, the `/verify` page) say
-so explicitly.
+so explicitly. Enforcement: the repo-target sensor and a CI step
+fail the build when site copy names this repository outside the
+verify page, so never add `do-harness-page` to rendered copy.
 
 ## Theme: "instrument report"
 

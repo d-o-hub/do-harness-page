@@ -41,6 +41,9 @@ jobs:
       - name: Lint (zero warnings)
         run: bun run lint
 
+      - name: Audit product and website labeling (AGENTS.md hard rule 10)
+        run: node scripts/repo-target-audit.mjs
+
       - name: Typecheck (zero errors, whole repo)
         run: bunx tsc --noEmit
 
