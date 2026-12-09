@@ -999,3 +999,17 @@ Work Log:
 - Verification in sandbox (env -u GITHUB_TOKEN bun run build:pages for the data path): bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 19/19 with new assertions for the metrics page structure and the footer link.
 
 Stage Summary: the site now reports its own delivery stats the way it reports the upstream release: recomputed from source at every build, with honest degradation when a source is unreachable.
+
+## Task 60 - Upstream releases strip replaces the site changelog strip (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: "why showing the changelog from do-harness-page instead of do-harness - focus on showing all features from do-harness github repo" + "update skills, agents.md instructions to prevent the issue for the future": the homepage news strip had been surfacing site meta-work; it now surfaces the upstream do-harness product.
+
+Work Log:
+- src/components/site/releases-strip.tsx (new): fetches the three newest do-harness releases at build time (GITHUB_TOKEN lift, revalidate 3600, empty array on failure), parses each release body's "## Changes" -> "### Features" bullets, strips the " by @author in <url>" suffix and the "feat(scope): " prefix, and renders tag (linked to its release page), UTC date, and up to three feature bullets per release. The strip returns null when the fetch or parse fails: an auxiliary news strip that cannot load real upstream data renders nothing.
+- src/components/site/changelog-strip.tsx deleted; page.tsx swaps ChangelogStrip for ReleasesStrip. The site's own changelog still ships via feed.xml and the footer changelog feed link, which is where site meta-news belongs.
+- Prevention: AGENTS.md gains hard rule 10 (product news sources from upstream do-harness releases; the site CHANGELOG.md documents site work only and must never render on the page as product news) and the site-design skill Copy rules gains the matching bullet, so the drift cannot recur by default.
+- tests/export.test.ts: the "Recently changed" assertion is replaced by a conditional upstream releases check (when "What's new in do-harness" renders, the page must carry the All releases link, a linked release tag, and a time element).
+- Verification in sandbox (env -u GITHUB_TOKEN -u GH_TOKEN for the data path): bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green with real release data; bun test tests/ green.
+
+Stage Summary: the homepage news surface now answers "what can do-harness do for me" instead of "what did the site team change", and the sourcing rule is written into AGENTS.md and the site-design skill so future agents inherit the distinction.

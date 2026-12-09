@@ -6,6 +6,16 @@ to main; there are no site release tags.
 
 ## Unreleased
 
+### Changed
+
+- Homepage news strip now surfaces the do-harness product, not the
+  site: the "Recently changed" strip reading this repo's CHANGELOG.md
+  is replaced by a "What's new in do-harness" strip built from the
+  three newest do-harness releases, listing each release tag (linked
+  to its release page), its date, and up to three feature bullets
+  parsed from the release notes; a failed or unparseable fetch renders
+  nothing instead of stale site meta-news (2026-12-09).
+
 ### Added
 
 - Metrics dashboard page: a new /metrics route surfaces pull request
