@@ -163,6 +163,12 @@ function readOut(path: string): string {
     expect(html).toContain("PR loop measures from");
   });
 
+  test("pr loop trend ships the recorded history", () => {
+    const html = readOut("metrics.html");
+    expect(html).toContain("PR loop trend");
+    expect(html).toContain("metrics-history.jsonl");
+  });
+
   test("llms.txt ships with the repo and install links", () => {
     const llms = readOut("llms.txt");
     expect(llms).toContain("# do-harness");

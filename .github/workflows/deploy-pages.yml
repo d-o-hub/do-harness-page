@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -66,6 +66,25 @@ jobs:
           do-harness --version | awk '{print "DO_HARNESS_METRICS_VERSION=" $2}' >> "$GITHUB_ENV"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The committed metrics-history.jsonl is what /metrics renders as the
+      # PR loop trend. Appending here and pushing to main grows the trend
+      # without external storage; [skip ci] keeps the history commit from
+      # retriggering the gates on an unchanged site. A failed push (for
+      # example from branch protection) only costs the newest data point.
+      - name: Record the PR-loop snapshot in the history
+        continue-on-error: true
+        run: |
+          node scripts/metrics-history.mjs append pr-loop.json
+          if git diff --quiet -- metrics-history.jsonl; then
+            echo "no new snapshot to record"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metrics-history.jsonl
+          git commit -m "chore: record the pr-loop snapshot [skip ci]"
+          git push
 
       - name: Static export
         run: bun run build:pages

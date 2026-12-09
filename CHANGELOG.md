@@ -12,6 +12,12 @@ to main; there are no site release tags.
   and a repo-target gate (sensor, CI step, and tests) that fails the
   build when site copy names this repository outside the verify page
   (2026-12-09).
+- A "PR loop trend" section on the metrics page: each Deploy Pages run
+  appends its `do-harness metrics pr` snapshot to the committed
+  metrics-history.jsonl (a bot commit with [skip ci]), and the page
+  lists the last ten rows (green heads, time-to-green p50, pushes per
+  green, do-harness version), so the trend keeps building even on CI
+  builds that cannot run the CLI themselves (2026-12-09).
 
 ### Changed
 

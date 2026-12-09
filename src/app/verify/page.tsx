@@ -50,6 +50,7 @@ const GATES = [
     name: 'Deploy Pages',
     trigger: 'push to main only; PRs are covered by the other gates',
     steps: [
+      'runs do-harness metrics pr against the do-harness repository and records the snapshot in the committed metrics-history.jsonl',
       'runs the static export with a GITHUB_TOKEN lift for the API fetches',
       'uploads the export as the github-pages artifact',
       'deploys the artifact atomically, with listing-lag retries',
