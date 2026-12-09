@@ -11,6 +11,14 @@ bunx tsc --noEmit     # zero errors, whole repo (skills/ excluded in tsconfig)
 bun run build         # production build; / and /robots.txt and /sitemap.xml prerender
 ```
 
+## Website meta labels
+
+When touching the feed, footer, or site-meta copy: `feed.xml` is
+titled "do-harness website changelog" (product releases live in the
+do-harness repository), and the footer link reads "Website
+changelog". `tests/export.test.ts` pins both; a rename must update
+the test in the same commit.
+
 ## Production QA sweep: `scripts/qa-prod.sh`
 
 Boots the standalone server on `:3100`, checks everything, shuts

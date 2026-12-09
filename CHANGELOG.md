@@ -6,6 +6,17 @@ to main; there are no site release tags.
 
 ## Unreleased
 
+### Changed
+
+- The atom feed is labeled as website meta, not product news: the feed
+  title becomes "do-harness website changelog" (it read "do-harness
+  changelog", which misread as the product's changelog), the subtitle
+  points readers at the product releases it does not carry
+  (github.com/d-o-hub/do-harness/releases), and the footer link reads
+  "Website changelog" beside the product-facing navigation. The
+  website-vs-product rule is now stated in DESIGN.md's scope note and
+  in the site-design and site-verify skills (2026-12-09).
+
 ### Fixed
 
 - Broken home links on the subpages: the metrics and verify pages linked

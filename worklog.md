@@ -1071,3 +1071,18 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 22/22.
 
 Stage Summary: the dashboard now answers questions about the product, not the brochure, and the sourcing rule that caught the changelog drift now covers metrics too.
+
+## Task 65 - The atom feed is labeled as website meta (2026-12-09)
+
+Agent: Vibe Code (Z.ai)
+Task: "clear logic - the website is for human and agents for do-harness - do-harness-page is only the website. focus on do-harness": the feed's own title still read "do-harness changelog", the last surface that misread as product news.
+
+Work Log:
+- feed.xml/route.ts: the feed title becomes "do-harness website changelog" and the subtitle points readers at the product releases it does not carry (github.com/d-o-hub/do-harness/releases), so a feed reader sees the website/product split without visiting the page. The footer link reads "Website changelog", matching the "Metrics dashboard" and "How this site is verified" site-meta items around it.
+- Sweep: llms.txt and llms-full.txt are product-first already and carry no changelog-feed framing; the homepage metadata declares the feed as the site's alternates only.
+- tests/export.test.ts: the feed test asserts the new title and rejects the old one.
+- DESIGN.md: a scope note after the intro states the audience (humans and agents evaluating do-harness), names do-harness-page as only the vehicle, and states the labeling rule for product-facing content vs website-meta surfaces.
+- Skills: site-design gains a "Website vs product" section above the theme; site-verify gains a "Website meta labels" section pinning the feed title, the footer label, and the guarding test.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 22/22.
+
+Stage Summary: every surface now follows one rule without exception: product news and product data name do-harness; website meta names the website.

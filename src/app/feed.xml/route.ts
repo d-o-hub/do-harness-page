@@ -82,8 +82,8 @@ function buildFeed(): string {
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
     '<feed xmlns="http://www.w3.org/2005/Atom">',
-    '  <title>do-harness changelog</title>',
-    '  <subtitle>User-visible changes to the do-harness website</subtitle>',
+    '  <title>do-harness website changelog</title>',
+    '  <subtitle>Changes to the do-harness website; the product releases it documents live at github.com/d-o-hub/do-harness/releases</subtitle>',
     `  <id>${escapeXml(originUrl('./'))}</id>`,
     `  <link rel="self" href="${escapeXml(originUrl('feed.xml'))}"/>`,
     `  <link rel="alternate" href="${escapeXml(originUrl('./'))}"/>`,
