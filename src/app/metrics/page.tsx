@@ -1,0 +1,341 @@
+import type { Metadata } from 'next'
+import { Nav } from '@/components/site/nav'
+import { Footer } from '@/components/site/footer'
+
+export const metadata: Metadata = {
+  title: 'Metrics',
+  description:
+    'Pull request throughput and deployment stats for this repository, computed from the GitHub API at build time.',
+  alternates: { canonical: './' },
+}
+
+/* ----------------------------------------------------------------
+   Metrics dashboard. Every number is a build time snapshot from the
+   GitHub REST API for this repository, following the same contract
+   as the homepage fetches: GITHUB_TOKEN lifts the anonymous quota,
+   revalidate 3600, and any failure degrades to an explicit
+   "unavailable" state instead of a stale or invented value.
+
+   Sources: the 100 most recently created pull requests (merged ones
+   feed the throughput numbers) and the last 30 completed runs of
+   each gate workflow. Wall clock durations include queue time,
+   because the runs API exposes started and updated timestamps only.
+----------------------------------------------------------------- */
+
+const REPO = 'd-o-hub/do-harness-page'
+const CLOSED_PRS_API = `https://api.github.com/repos/${REPO}/pulls?state=closed&per_page=100`
+const RUNS_API = (workflow: string) =>
+  `https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/runs?per_page=30`
+
+const DAY_MS = 86_400_000
+
+function apiHeaders(): HeadersInit {
+  const token = process.env.GITHUB_TOKEN
+  return {
+    Accept: 'application/vnd.github+json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  }
+}
+
+type MergedPr = { createdAt: Date; mergedAt: Date }
+
+async function getMergedPrs(): Promise<MergedPr[] | null> {
+  try {
+    const res = await fetch(CLOSED_PRS_API, {
+      headers: apiHeaders(),
+      next: { revalidate: 3600 },
+    })
+    if (!res.ok) return null
+    const data = (await res.json()) as Array<{
+      created_at?: unknown
+      merged_at?: unknown
+    }>
+    const prs: MergedPr[] = []
+    for (const item of data) {
+      if (
+        typeof item.created_at !== 'string' ||
+        typeof item.merged_at !== 'string'
+      )
+        continue
+      const createdAt = new Date(item.created_at)
+      const mergedAt = new Date(item.merged_at)
+      if (Number.isNaN(createdAt.getTime()) || Number.isNaN(mergedAt.getTime()))
+        continue
+      prs.push({ createdAt, mergedAt })
+    }
+    return prs
+  } catch {
+    return null
+  }
+}
+
+type RunStats = {
+  completed: number
+  success: number
+  medianMinutes: number
+  lastSuccess: Date | null
+}
+
+async function getRunStats(workflow: string): Promise<RunStats | null> {
+  try {
+    const res = await fetch(RUNS_API(workflow), {
+      headers: apiHeaders(),
+      next: { revalidate: 3600 },
+    })
+    if (!res.ok) return null
+    const data = (await res.json()) as {
+      workflow_runs?: Array<{
+        conclusion?: unknown
+        run_started_at?: unknown
+        updated_at?: unknown
+      }>
+    }
+    const minutes: number[] = []
+    let success = 0
+    let lastSuccess: Date | null = null
+    for (const run of data.workflow_runs ?? []) {
+      if (
+        typeof run.conclusion !== 'string' ||
+        typeof run.run_started_at !== 'string' ||
+        typeof run.updated_at !== 'string'
+      )
+        continue
+      const started = new Date(run.run_started_at).getTime()
+      const updated = new Date(run.updated_at).getTime()
+      if (Number.isNaN(started) || Number.isNaN(updated) || updated < started)
+        continue
+      minutes.push((updated - started) / 60_000)
+      if (run.conclusion === 'success') {
+        success += 1
+        if (lastSuccess === null) lastSuccess = new Date(updated)
+      }
+    }
+    if (minutes.length === 0) return null
+    return {
+      completed: minutes.length,
+      success,
+      medianMinutes: median(minutes),
+      lastSuccess,
+    }
+  } catch {
+    return null
+  }
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+}
+
+type Throughput = {
+  merged30: number
+  medianHours90: number | null
+  weeks: { label: string; count: number }[]
+}
+
+function computeThroughput(prs: MergedPr[], now: Date): Throughput {
+  const merged30 = prs.filter(
+    (p) => now.getTime() - p.mergedAt.getTime() <= 30 * DAY_MS,
+  ).length
+  const hours = prs
+    .filter((p) => now.getTime() - p.mergedAt.getTime() <= 90 * DAY_MS)
+    .map((p) => (p.mergedAt.getTime() - p.createdAt.getTime()) / 3_600_000)
+  const monday = (d: Date) => {
+    const date = new Date(
+      Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
+    )
+    return new Date(date.getTime() - ((date.getUTCDay() + 6) % 7) * DAY_MS)
+  }
+  const thisWeek = monday(now)
+  const weeks = Array.from({ length: 8 }, (_, i) => {
+    const start = new Date(thisWeek.getTime() - (7 - i) * 7 * DAY_MS)
+    const end = new Date(start.getTime() + 7 * DAY_MS)
+    const count = prs.filter((p) => p.mergedAt >= start && p.mergedAt < end)
+      .length
+    const label = start.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    })
+    return { label, count }
+  })
+  return {
+    merged30,
+    medianHours90: hours.length > 0 ? median(hours) : null,
+    weeks,
+  }
+}
+
+function formatHours(hours: number): string {
+  return hours < 48 ? `${Math.round(hours)}h` : `${(hours / 24).toFixed(1)}d`
+}
+
+function formatMinutes(minutes: number): string {
+  return minutes < 90
+    ? `${Math.round(minutes)} min`
+    : `${(minutes / 60).toFixed(1)} h`
+}
+
+function formatDate(date: Date | null): string {
+  return date
+    ? date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+      })
+    : 'none yet'
+}
+
+function StatCard({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className="mt-2 font-mono text-2xl font-medium tracking-[-0.01em] text-foreground">
+        {value}
+      </p>
+      {note && <p className="mt-1 text-[12px] text-muted-foreground">{note}</p>}
+    </div>
+  )
+}
+
+const GATES = [
+  { workflow: 'deploy-pages.yml', label: 'Deploy Pages' },
+  { workflow: 'verify.yml', label: 'do-harness verify' },
+  { workflow: 'ci.yml', label: 'CI' },
+]
+
+export default async function MetricsPage() {
+  const now = new Date()
+  const [prs, ...gateStats] = await Promise.all([
+    getMergedPrs(),
+    ...GATES.map((g) => getRunStats(g.workflow)),
+  ])
+  const throughput = prs ? computeThroughput(prs, now) : null
+  const snapshot = `${now.toISOString().slice(0, 10)} ${now
+    .toISOString()
+    .slice(11, 16)} UTC`
+  const maxCount = throughput
+    ? Math.max(...throughput.weeks.map((w) => w.count), 1)
+    : 1
+
+  return (
+    <div className="flex min-h-svh flex-col">
+      <Nav stars={null} showSections={false} homeHref="../" />
+      <main id="main" className="flex-1">
+        <section className="mx-auto max-w-[1200px] px-5 py-16 md:px-8 md:py-20">
+          <h1 className="text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]">
+            Metrics
+          </h1>
+          <p className="mt-5 max-w-[70ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
+            Pull request throughput and gate health for this repository,
+            computed from the GitHub API at build time. Every deploy
+            recomputes the numbers, and a failed API call shows as
+            unavailable instead of a stale value.
+          </p>
+
+          <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
+            Pull request throughput
+          </h2>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <StatCard
+              label="Merged in the last 30 days"
+              value={throughput ? `${throughput.merged30}` : 'unavailable'}
+              note={throughput ? undefined : 'GitHub API call failed at build'}
+            />
+            <StatCard
+              label="Median time from opened to merged"
+              value={
+                throughput?.medianHours90 != null
+                  ? formatHours(throughput.medianHours90)
+                  : 'unavailable'
+              }
+              note="over pull requests merged in the last 90 days"
+            />
+            <StatCard
+              label="Window"
+              value="100 PRs"
+              note="the 100 most recently created pull requests"
+            />
+          </div>
+          {throughput && (
+            <div
+              role="img"
+              aria-label={`Merged pull requests per week, oldest to newest: ${throughput.weeks
+                .map((w) => `${w.label}: ${w.count}`)
+                .join(', ')}`}
+              className="mt-8 flex items-end gap-3 rounded-xl border border-border bg-card p-5"
+            >
+              {throughput.weeks.map((w) => (
+                <div
+                  key={w.label}
+                  className="flex min-w-0 flex-1 flex-col items-center gap-2"
+                >
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {w.count}
+                  </span>
+                  <div className="flex h-24 w-full items-end">
+                    <div
+                      className="w-full rounded-t-sm bg-signal-tint"
+                      style={{
+                        height: `${Math.max((w.count / maxCount) * 100, 4)}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="truncate text-[11px] text-muted-foreground">
+                    {w.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
+            Deployments and gates
+          </h2>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {GATES.map((gate, i) => {
+              const stats = gateStats[i]
+              return (
+                <div
+                  key={gate.workflow}
+                  className="rounded-xl border border-border bg-card p-5"
+                >
+                  <h3 className="font-mono text-[13px] text-foreground">
+                    {gate.label}
+                  </h3>
+                  {stats ? (
+                    <>
+                      <p className="mt-3 font-mono text-2xl font-medium tracking-[-0.01em] text-foreground">
+                        {Math.round((stats.success / stats.completed) * 100)}
+                        <span className="text-base text-muted-foreground">
+                          % green
+                        </span>
+                      </p>
+                      <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+                        {stats.success} of {stats.completed} completed runs,
+                        median wall clock {formatMinutes(stats.medianMinutes)},
+                        last success {formatDate(stats.lastSuccess)}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      Run data unavailable at build time.
+                    </p>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+
+          <p className="mt-10 border-t border-border pt-5 text-[13px] text-muted-foreground">
+            Snapshot taken {snapshot}. Wall clock durations include queue time;
+            the runs API exposes started and updated timestamps only. Source:
+            the GitHub REST API for {REPO}.
+          </p>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  )
+}

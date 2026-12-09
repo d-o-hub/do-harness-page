@@ -70,7 +70,17 @@ function ThemeToggle() {
   )
 }
 
-export function Nav({ stars }: { stars: number | null }) {
+export function Nav({
+  stars,
+  showSections = true,
+  homeHref = '#top',
+}: {
+  stars: number | null
+  /** Subpages set false: the section anchors only exist on the homepage. */
+  showSections?: boolean
+  /** Subpages link the brand back to the homepage root ("../"). */
+  homeHref?: string
+}) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<string | null>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -147,7 +157,7 @@ export function Nav({ stars }: { stars: number | null }) {
         className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 md:px-8"
       >
         <a
-          href="#top"
+          href={homeHref}
           className="flex items-center gap-2.5 font-semibold tracking-tight"
           aria-label="do-harness, back to top"
         >
@@ -156,7 +166,17 @@ export function Nav({ stars }: { stars: number | null }) {
         </a>
 
         <div className="hidden items-center gap-7 md:flex">
-          {LINKS.map((l) => {
+          {!showSections && (
+            <a
+              href="../"
+              className="inline-flex min-h-6 items-center text-sm text-foreground transition-colors duration-150 hover:text-foreground"
+              aria-current="page"
+            >
+              Metrics
+            </a>
+          )}
+          {showSections &&
+            LINKS.map((l) => {
             const id = l.href.slice(1)
             return (
               <a
@@ -170,16 +190,18 @@ export function Nav({ stars }: { stars: number | null }) {
                 {l.label}
               </a>
             )
-          })}
+            })}
         </div>
 
         <div className="flex items-center gap-1.5">
-          <a
-            href="#install"
-            className="hidden h-11 items-center px-1 font-mono text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground sm:inline-flex md:hidden"
-          >
-            Install
-          </a>
+          {showSections && (
+            <a
+              href="#install"
+              className="hidden h-11 items-center px-1 font-mono text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground sm:inline-flex md:hidden"
+            >
+              Install
+            </a>
+          )}
           <a
             href={REPO_URL}
             target="_blank"
@@ -196,25 +218,27 @@ export function Nav({ stars }: { stars: number | null }) {
             </span>
           )}
           <ThemeToggle />
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className="icon-btn md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? (
-              <X className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Menu className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-            )}
-          </button>
+          {showSections && (
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="icon-btn md:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? (
+                <X className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
       </nav>
 
-      {open && (
+      {open && showSections && (
         <div id="mobile-nav" className="border-t border-border md:hidden">
           <div className="mx-auto flex max-w-[1200px] flex-col px-5 py-3">
             {LINKS.map((l) => {

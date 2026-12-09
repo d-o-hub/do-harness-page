@@ -8,6 +8,15 @@ to main; there are no site release tags.
 
 ### Added
 
+- Metrics dashboard page: a new /metrics route surfaces pull request
+  throughput (merged in the last 30 days, median time from opened to
+  merged over the last 90 days, an eight week merged per week bar
+  chart) and gate health for Deploy Pages, do-harness verify, and CI
+  (success rate over the last 30 completed runs, median wall clock,
+  last success date); every number is a build time snapshot from the
+  GitHub API that recomputes on each deploy, and a failed call
+  degrades to an explicit unavailable state instead of a stale value
+  (2026-12-09).
 - Interactive verdict explainer in the thesis section: four sensor rows
   (fmt, clippy, test, typecheck) cycle pass, fail, unrunnable, and off,
   and the panel recomputes the verify verdict under the upstream
