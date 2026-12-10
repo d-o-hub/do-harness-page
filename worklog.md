@@ -1119,3 +1119,17 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35.
 
 Stage Summary: the dashboard now keeps its memory. Every deploy leaves one measured row behind, and the trend renders from the repository itself rather than from anything that has to survive in CI.
+
+## Task 68 - The trend history lands on a branch and upstream-release learns to scope gh (2026-12-10)
+
+Agent: Vibe Code (Z.ai)
+Task: follow-up on Task 67's first real deploy and the scheduled upstream-release failures.
+
+Work Log:
+- Read the deploy run 48364204394 logs: the record step appended and committed, but `git push` was rejected by main's branch protection ("Changes must be made through a pull request", required checks pending). The deployed page still showed the fresh row because the export built the runner's modified workspace file, so nothing was lost, but the history could not accumulate.
+- deploy-pages.yml: the history now lives on an unprotected metrics-history branch. A "Restore the recorded history" step before the export fetches the branch and overwrites the committed file (falling back to it when the branch does not exist yet); the record step moved after the artifact upload (the workspace is then free to switch refs), appends, commits, and pushes with --force to HEAD:refs/heads/metrics-history, carrying every prior row in the new tip.
+- upstream-release.yml: the redeploy step's gh calls (workflow run, run list, run watch) resolved the repository from a git remote, but the job has no checkout, so every scheduled run that actually needed to redeploy died in 8s with "failed to run git: fatal: not a git repository" (visible in the 48505732464 and 48385757607 logs). The step env now pins GH_REPO to github.repository. The successful runs were exactly the no-op comparisons, which is why this hid since the workflow shipped.
+- metrics/page.tsx and verify/page.tsx: the trend paragraph and the Deploy Pages gate card now describe the branch storage truthfully; the export test pins the new wording.
+- Verification in sandbox: both workflows YAML-parse; bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35. The upstream-release fix cannot be exercised without a lagging page, so its proof is the log-cause match and the CI actionlint run.
+
+Stage Summary: two silent pipeline failures became two explicit mechanisms: the trend stores itself where the bot is allowed to write, and the poller that keeps the page in lockstep with upstream can now actually redeploy.

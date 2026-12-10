@@ -21,6 +21,14 @@ to main; there are no site release tags.
 
 ### Changed
 
+- The PR-loop trend history is recorded on the repository's
+  metrics-history branch instead of a bot commit to main: branch
+  protection rejects direct pushes to main, so the original recording
+  never landed and the trend showed only the committed seed plus the
+  current deploy's row. Every build now restores the branch's file
+  before the export and appends the fresh snapshot to the branch after
+  the artifact upload (2026-12-10).
+
 - The atom feed is labeled as website meta, not product news: the feed
   title becomes "do-harness website changelog" (it read "do-harness
   changelog", which misread as the product's changelog), the subtitle
