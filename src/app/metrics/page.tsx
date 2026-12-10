@@ -84,8 +84,10 @@ function readPrLoop(): PrLoopSnapshot | null {
 
 /* ----------------------------------------------------------------
    The trend behind the cards above: deploy-pages.yml appends every
-   metrics pr snapshot to the committed metrics-history.jsonl, so the
-   history survives builds (CI, local) that cannot run the CLI.
+   metrics pr snapshot to metrics-history.jsonl on the repository's
+   metrics-history branch (main is protected) and restores that file
+   before the export, so the history survives builds (CI, local) that
+   cannot run the CLI.
 ----------------------------------------------------------------- */
 
 type HistoryRow = {
@@ -477,12 +479,13 @@ export default async function MetricsPage() {
                 <code className="font-mono text-[13px] text-foreground">
                   metrics pr
                 </code>{' '}
-                snapshot over the same 30-day window, recorded in the
-                committed{' '}
+                snapshot over the same 30-day window, recorded on the
+                repository's{' '}
                 <code className="font-mono text-[13px] text-foreground">
-                  metrics-history.jsonl
-                </code>
-                . Newest first, at most ten shown.
+                  metrics-history
+                </code>{' '}
+                branch and restored before every build. Newest first, at
+                most ten shown.
               </p>
               <ul className="mt-4 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
                 {[...history]

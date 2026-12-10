@@ -67,24 +67,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # The committed metrics-history.jsonl is what /metrics renders as the
-      # PR loop trend. Appending here and pushing to main grows the trend
-      # without external storage; [skip ci] keeps the history commit from
-      # retriggering the gates on an unchanged site. A failed push (for
-      # example from branch protection) only costs the newest data point.
-      - name: Record the PR-loop snapshot in the history
+      # The PR-loop trend lives on a metrics-history branch: main is
+      # protected, so a bot commit cannot land there directly. Before the
+      # export, restore the branch's file over the committed one; when the
+      # branch does not exist yet, the committed file is the history.
+      - name: Restore the recorded history
         continue-on-error: true
         run: |
-          node scripts/metrics-history.mjs append pr-loop.json
-          if git diff --quiet -- metrics-history.jsonl; then
-            echo "no new snapshot to record"
-            exit 0
+          if git fetch --depth=1 origin metrics-history; then
+            git show FETCH_HEAD:metrics-history.jsonl > metrics-history.jsonl
+            echo "restored the history from the metrics-history branch"
+          else
+            echo "no metrics-history branch yet; starting from the committed file"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add metrics-history.jsonl
-          git commit -m "chore: record the pr-loop snapshot [skip ci]"
-          git push
 
       - name: Static export
         run: bun run build:pages
@@ -97,6 +92,24 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: out
+
+      # The artifact no longer depends on the workspace, so the branch
+      # switch here is safe. The restored-or-committed file already carries
+      # every prior row; appending and pushing to the unprotected branch
+      # costs the newest data point at worst.
+      - name: Record the PR-loop snapshot in the history
+        continue-on-error: true
+        run: |
+          node scripts/metrics-history.mjs append pr-loop.json
+          if git diff --quiet -- metrics-history.jsonl; then
+            echo "no new snapshot to record"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metrics-history.jsonl
+          git commit -m "chore: record the pr-loop snapshot"
+          git push --force origin "HEAD:refs/heads/metrics-history"
 
   deploy:
     if: github.ref == 'refs/heads/main'
