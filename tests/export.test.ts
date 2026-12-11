@@ -70,10 +70,13 @@ function readOut(path: string): string {
     }
     expect(html).toContain("Latest runs");
     expect(html).toContain("fetched at build time");
+    // The build's own push has its gate runs in progress, so a build can
+    // legitimately render in_progress or queued instead of a conclusion.
+    expect(html).toMatch(
+      /(>green<|>failed<|>in_progress<|>queued<|unavailable at build time)/,
+    );
     if (!html.includes("unavailable at build time")) {
-      for (const verdict of [">green<", "UTC"]) {
-        expect(html).toContain(verdict);
-      }
+      expect(html).toContain("UTC");
     }
     for (const sensor of [
       "web-ui-tests",
