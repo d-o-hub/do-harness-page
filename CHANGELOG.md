@@ -8,6 +8,12 @@ to main; there are no site release tags.
 
 ### Added
 
+- A "Latest runs" section on the verify page: the newest run of each
+  gate (CI, do-harness verify, Deploy Pages), fetched at build time
+  from the Actions API and refreshed on each deploy, showing the
+  verdict, UTC start time, and duration, linked to the run; a failed
+  call renders the explicit unavailable state (2026-12-11).
+
 - A "Release feed (Atom)" footer link to the do-harness releases feed
   and a repo-target gate (sensor, CI step, and tests) that fails the
   build when site copy names this repository outside the verify page

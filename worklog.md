@@ -1133,3 +1133,18 @@ Work Log:
 - Verification in sandbox: both workflows YAML-parse; bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35. The upstream-release fix cannot be exercised without a lagging page, so its proof is the log-cause match and the CI actionlint run.
 
 Stage Summary: two silent pipeline failures became two explicit mechanisms: the trend stores itself where the bot is allowed to write, and the poller that keeps the page in lockstep with upstream can now actually redeploy.
+
+## Task 69 - The verify page shows the latest run per gate (2026-12-11)
+
+Agent: Vibe Code (Z.ai)
+Task: option 4 from the dashboard menu: turn the dogfood page's static gate documentation into a live instrument with a build-time snapshot of each gate's newest run.
+
+Work Log:
+- verify/page.tsx: the component is async and fetches the newest run of ci.yml, verify.yml, and deploy-pages.yml from the Actions API under the standard contract (GITHUB_TOKEN lift, revalidate 3600, null on failure). A "Latest runs" section renders one row per gate: verdict (green in signal-ink, failed in destructive, otherwise the raw status or conclusion), UTC start time, wall-clock duration from run_started_at to updated_at, each linked to the run page; a failed call degrades to the explicit "unavailable at build time" state.
+- The header comment no longer claims zero fetches; the metadata description mentions the latest run per gate. The "every claim maps to a committed file" contract is untouched: the fetched values are labeled as a build-time snapshot.
+- tests/export.test.ts: the verify test pins the section heading, the "fetched at build time" wording, and the dual state (explicit unavailable, or green verdicts with UTC times).
+- Sandbox build proof: all three gates rendered green with live data (do-harness verify row: 2026-12-10 10:53 UTC, 2m, linking run 48529667277).
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35.
+- Interlude: the sandbox workspace was reset mid-task, so the repo was re-cloned from origin; all work continued from the merged state of #61.
+
+Stage Summary: the transparency page now answers "is it actually green right now" from the same API the gates write to, with the same honest-unavailable contract as the metrics dashboard.

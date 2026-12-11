@@ -68,6 +68,13 @@ function readOut(path: string): string {
     for (const gate of ["ci.yml", "verify.yml", "deploy-pages.yml"]) {
       expect(html).toContain(gate);
     }
+    expect(html).toContain("Latest runs");
+    expect(html).toContain("fetched at build time");
+    if (!html.includes("unavailable at build time")) {
+      for (const verdict of [">green<", "UTC"]) {
+        expect(html).toContain(verdict);
+      }
+    }
     for (const sensor of [
       "web-ui-tests",
       "viewport-ux",

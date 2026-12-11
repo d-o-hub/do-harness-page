@@ -5,16 +5,73 @@ import { Footer } from '@/components/site/footer'
 export const metadata: Metadata = {
   title: 'How this site is verified',
   description:
-    'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, with the exact commands and sensor sets.',
+    'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, with the exact commands, the sensor sets, and the latest run per gate.',
   alternates: { canonical: './' },
 }
 
 /* ----------------------------------------------------------------
    Dogfood transparency page. Every claim maps to a committed file
-   (.github/workflows/*.yml, do-harness.toml, scripts/qa-e2e.sh), so
-   the page is a plain server component with zero fetches: if the
-   pipeline changes, this page changes in the same commit.
+   (.github/workflows/*.yml, do-harness.toml, scripts/qa-e2e.sh): if
+   the pipeline changes, this page changes in the same commit. The
+   one dynamic element is the latest run per gate, fetched at build
+   time from the Actions API for this repository under the standard
+   fetch contract (token lift, revalidate 3600, explicit unavailable
+   state on failure).
 ----------------------------------------------------------------- */
+
+type LatestRun = {
+  status?: unknown
+  conclusion?: unknown
+  created_at?: unknown
+  run_started_at?: unknown
+  updated_at?: unknown
+  html_url?: unknown
+}
+
+function apiHeaders(): HeadersInit {
+  const token = process.env.GITHUB_TOKEN
+  return {
+    Accept: 'application/vnd.github+json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  }
+}
+
+async function getLatestRun(workflow: string): Promise<LatestRun | null> {
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/d-o-hub/do-harness-page/actions/workflows/${workflow}/runs?per_page=1`,
+      { headers: apiHeaders(), next: { revalidate: 3600 } },
+    )
+    if (!res.ok) return null
+    const data = (await res.json()) as { workflow_runs?: LatestRun[] }
+    const run = data.workflow_runs?.[0]
+    return run && typeof run === 'object' ? run : null
+  } catch {
+    return null
+  }
+}
+
+function formatRunWhen(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  const iso = date.toISOString()
+  return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`
+}
+
+function formatRunDuration(run: LatestRun): string | null {
+  const start =
+    typeof run.run_started_at === 'string'
+      ? Date.parse(run.run_started_at)
+      : typeof run.created_at === 'string'
+        ? Date.parse(run.created_at)
+        : null
+  const end = typeof run.updated_at === 'string' ? Date.parse(run.updated_at) : null
+  if (start === null || Number.isNaN(start) || end === null || Number.isNaN(end)) {
+    return null
+  }
+  return `${Math.max(1, Math.round((end - start) / 60000))}m`
+}
 
 const WORKFLOW_BASE =
   'https://github.com/d-o-hub/do-harness-page/blob/main/.github/workflows'
@@ -72,7 +129,8 @@ const VERIFICATION_SET = [
 
 const FAST_SET = ['lint', 'typecheck', 'test', 'repo-target']
 
-export default function VerifyPage() {
+export default async function VerifyPage() {
+  const latestRuns = await Promise.all(GATES.map((g) => getLatestRun(g.file)))
   return (
     <div className="flex min-h-svh flex-col">
       <Nav stars={null} showSections={false} homeHref="./" />
@@ -124,6 +182,71 @@ export default function VerifyPage() {
               </div>
             ))}
           </div>
+
+          <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
+            Latest runs
+          </h2>
+          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+            The newest run of each gate, fetched at build time from the{' '}
+            <a
+              href="https://github.com/d-o-hub/do-harness-page/actions"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
+            >
+              Actions API
+            </a>{' '}
+            and refreshed on each deploy. A failed call renders the explicit
+            unavailable state instead of a stale value.
+          </p>
+          <ul className="mt-4 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {GATES.map((gate, i) => {
+              const run = latestRuns[i]
+              const when = run ? formatRunWhen(run.created_at) : null
+              const duration = run ? formatRunDuration(run) : null
+              let verdict = 'unavailable at build time'
+              let verdictClass = 'text-muted-foreground'
+              if (run) {
+                if (run.status === 'completed') {
+                  if (run.conclusion === 'success') {
+                    verdict = 'green'
+                    verdictClass = 'text-signal-ink'
+                  } else if (run.conclusion === 'failure') {
+                    verdict = 'failed'
+                    verdictClass = 'text-destructive'
+                  } else if (typeof run.conclusion === 'string') {
+                    verdict = run.conclusion
+                  }
+                } else if (typeof run.status === 'string') {
+                  verdict = run.status
+                }
+              }
+              return (
+                <li
+                  key={gate.file}
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3 font-mono text-[13px]"
+                >
+                  <span className="text-foreground">{gate.name}</span>
+                  <span className="text-muted-foreground">
+                    {run && typeof run.html_url === 'string' ? (
+                      <a
+                        href={run.html_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground ${verdictClass}`}
+                      >
+                        {verdict}
+                      </a>
+                    ) : (
+                      <span className={verdictClass}>{verdict}</span>
+                    )}
+                    {when ? ` · ${when}` : ''}
+                    {duration ? ` · ${duration}` : ''}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
 
           <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
             The verification set
