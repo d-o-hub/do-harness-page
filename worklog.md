@@ -1148,3 +1148,17 @@ Work Log:
 - Interlude: the sandbox workspace was reset mid-task, so the repo was re-cloned from origin; all work continued from the merged state of #61.
 
 Stage Summary: the transparency page now answers "is it actually green right now" from the same API the gates write to, with the same honest-unavailable contract as the metrics dashboard.
+
+## Task 70 - The v0.10.0 content pass (2026-12-11)
+
+Agent: Vibe Code (Z.ai)
+Task: read the do-harness v0.10.0 release notes against the site's claims; merging it also triggers the deploy that refreshes /verify's latest-runs verdicts.
+
+Work Log:
+- Release notes read end to end: highlights are the pre-commit protected-branch guard, inputs_changed_during_run naming, the stale-binary warning, and DO_HARNESS_BIN root anchoring; breaking changes: none, so the verdict-explainer exit-code copy (0/1/2, vacuous, 3-strike) stays correct.
+- Cross-checked the npx/Windows install rows against the upstream README (the source of truth under hard rule 1): Windows x64 npx downloads the release zip on first use, SHA-256 verified, and the zip stays canonical because npm rejects the win32 package name. The site's install copy already matches; no change.
+- Added the one missing fact: /verify's pre-commit card now states that the managed pre-commit hook also runs the upstream hook guard, refusing a commit on a protected branch (main here) before any sensors run. AGENTS.md hard rule 1's README-facts list gains the same fact with the [hooks] protected-branches config name.
+- inputs_changed_during_run is a report detail of status/verify output, not a change to the verdict contract, so the verdict explainer is untouched.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35.
+
+Stage Summary: the site's claims survive v0.10.0 except one absence, now filled: the guard that makes "the commit nobody meant to make on main" catchable locally, which this very repository relies on through branch protection and the managed hook.

@@ -104,7 +104,9 @@ to a replacement through a documented pull request instead.
 1. **Facts come from the README only.** Never invent commands,
    numbers, or behavior. README facts in play: exit codes 0 / 1 / 2,
    3-strike sensor halt, `verify --record` writes beats to
-   `agent_state.db`, VACUOUS beats an empty pass.
+   `agent_state.db`, VACUOUS beats an empty pass, and the pre-commit
+   hook carries the hook guard that refuses commits on protected
+   branches (`[hooks] protected-branches`, default main and master).
 2. **Copy rules.** No em/en dashes anywhere. No buzzwords
    (seamless, robust, leverage, elevate, unlock, streamline…).
    Buttons are verb + object. Every sentence makes a checkable

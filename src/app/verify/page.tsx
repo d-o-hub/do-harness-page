@@ -292,7 +292,9 @@ export default async function VerifyPage() {
               </h3>
               <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
                 {FAST_SET.join(' · ')}. Commit-time checks must not need the
-                standalone server or a browser.
+                standalone server or a browser. The managed pre-commit hook
+                also runs the upstream hook guard: it refuses a commit on a
+                protected branch (main here) before any sensor runs.
               </p>
             </div>
             <div className="rounded-xl border border-border bg-card p-5">
