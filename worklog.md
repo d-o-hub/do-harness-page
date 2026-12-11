@@ -1162,3 +1162,16 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35.
 
 Stage Summary: the site's claims survive v0.10.0 except one absence, now filled: the guard that makes "the commit nobody meant to make on main" catchable locally, which this very repository relies on through branch protection and the managed hook.
+
+## Task 71 - Latest runs shows the most recent completed run per gate (2026-12-11)
+
+Agent: Vibe Code (Z.ai)
+Task: after the #64 deploy, /verify still read in_progress for the verify and Deploy Pages gates: a build can never see its own deploy run as green, so the latest-run snapshot could not settle.
+
+Work Log:
+- getLatestRun now requests `status=completed&per_page=1`: the section documents each gate's last verdict, and the most recent completed run is exactly that, stable across self-triggered deploys. The section intro and the metadata description say "most recent completed run".
+- tests/export.test.ts: the accepted verdict set tightens to green, failed, or the explicit unavailable state (in_progress and queued can no longer render); the test also pins the "most recent completed run" wording.
+- CHANGELOG: a Changed bullet records the semantics fix against #62's Added bullet.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green (all three gates rendered green from completed runs); bun test tests/ 35/35.
+
+Stage Summary: the live snapshot now answers the question a reader actually asks ("what was each gate's last verdict") and every future deploy renders three settled conclusions instead of chasing its own tail.

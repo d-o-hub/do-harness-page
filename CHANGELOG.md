@@ -8,6 +8,11 @@ to main; there are no site release tags.
 
 ### Added
 
+- The verify page's pre-commit card documents the upstream hook guard:
+  the managed pre-commit hook refuses a commit on a protected branch
+  (main here) before any sensor runs, from the do-harness v0.10.0
+  release and its README (2026-12-11).
+
 - A "Latest runs" section on the verify page: the newest run of each
   gate (CI, do-harness verify, Deploy Pages), fetched at build time
   from the Actions API and refreshed on each deploy, showing the
@@ -26,6 +31,12 @@ to main; there are no site release tags.
   builds that cannot run the CLI themselves (2026-12-09).
 
 ### Changed
+
+- The verify page's "Latest runs" section shows the most recent
+  completed run of each gate instead of the latest run of any status:
+  a deploy-triggered build can never see its own Deploy Pages run as
+  green, so the latest-run snapshot rendered in_progress on every
+  refresh and never settled (2026-12-11).
 
 - The PR-loop trend history is recorded on the repository's
   metrics-history branch instead of a bot commit to main: branch

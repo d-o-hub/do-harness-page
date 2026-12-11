@@ -5,7 +5,7 @@ import { Footer } from '@/components/site/footer'
 export const metadata: Metadata = {
   title: 'How this site is verified',
   description:
-    'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, with the exact commands, the sensor sets, and the latest run per gate.',
+    'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, with the exact commands, the sensor sets, and the most recent completed run per gate.',
   alternates: { canonical: './' },
 }
 
@@ -38,8 +38,12 @@ function apiHeaders(): HeadersInit {
 
 async function getLatestRun(workflow: string): Promise<LatestRun | null> {
   try {
+    // status=completed: a build can never see its own deploy run as
+    // green, so "latest run" would render in_progress on every refresh
+    // and never settle. The most recent completed run is the gate's
+    // last verdict, which is what the section documents.
     const res = await fetch(
-      `https://api.github.com/repos/d-o-hub/do-harness-page/actions/workflows/${workflow}/runs?per_page=1`,
+      `https://api.github.com/repos/d-o-hub/do-harness-page/actions/workflows/${workflow}/runs?status=completed&per_page=1`,
       { headers: apiHeaders(), next: { revalidate: 3600 } },
     )
     if (!res.ok) return null
@@ -187,7 +191,8 @@ export default async function VerifyPage() {
             Latest runs
           </h2>
           <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            The newest run of each gate, fetched at build time from the{' '}
+            The most recent completed run of each gate, fetched at build
+            time from the{' '}
             <a
               href="https://github.com/d-o-hub/do-harness-page/actions"
               target="_blank"
