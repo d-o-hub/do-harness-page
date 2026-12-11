@@ -36,7 +36,7 @@ const METHODS: InstallMethod[] = [
   },
   {
     label: 'Source',
-    desc: 'Compile the current release on a Rust 1.85+ toolchain.',
+    desc: 'Compile the current release from crates.io on a Rust 1.85+ toolchain. Since v0.11.0 the harness crates and the maintained libSQL fork are published there.',
     cmd: 'cargo install do-harness --locked',
   },
 ]
@@ -148,7 +148,7 @@ export function Install({
                             >
                               {latestVersion}
                             </a>{' '}
-                            on a Rust 1.85+ toolchain.
+                            from crates.io on a Rust 1.85+ toolchain.
                           </>
                         ) : (
                           m.desc

@@ -1175,3 +1175,16 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green (all three gates rendered green from completed runs); bun test tests/ 35/35.
 
 Stage Summary: the live snapshot now answers the question a reader actually asks ("what was each gate's last verdict") and every future deploy renders three settled conclusions instead of chasing its own tail.
+
+## Task 72 - Source install names crates.io after the v0.11.0 release (2026-12-11)
+
+Agent: Vibe Code (Z.ai)
+Task: fold the one site-relevant fact from do-harness v0.11.0 into the install section.
+
+Work Log:
+- v0.11.0 release notes read end to end: no breaking changes, the verdict contract is untouched, and the delta that matters to the site is crates.io publishing (the harness crates and the maintained libSQL fork, released through Trusted Publishing). The npx and Windows rows were re-checked against the upstream README and already match.
+- src/components/site/install.tsx: the Source row now says the release compiles from crates.io, and the version-aware rendering ("Compile {version} from crates.io on a Rust 1.85+ toolchain") carries the same fact when the latest release resolves. The command stays `cargo install do-harness --locked`, exactly as the upstream README documents.
+- CHANGELOG: an Added bullet records the Source-row fact against the v0.11.0 release.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35.
+
+Stage Summary: the site's install story now covers every channel the product actually publishes through: binaries, npm, the zip on Windows, cargo-binstall, and a crates.io source build.
