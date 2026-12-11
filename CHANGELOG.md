@@ -8,6 +8,11 @@ to main; there are no site release tags.
 
 ### Added
 
+- The install section's Source row names crates.io: since the do-harness
+  v0.11.0 release the harness crates and the maintained libSQL fork are
+  published there, so `cargo install do-harness --locked` compiles a
+  registry release on a Rust 1.85+ toolchain (2026-12-11).
+
 - The verify page's pre-commit card documents the upstream hook guard:
   the managed pre-commit hook refuses a commit on a protected branch
   (main here) before any sensor runs, from the do-harness v0.10.0
