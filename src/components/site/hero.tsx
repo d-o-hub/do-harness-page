@@ -1,4 +1,5 @@
-import { ArrowRight, Github } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { siGithub } from 'simple-icons'
 import { CopyButton } from './copy-button'
 import { LoopPanel } from './loop-panel'
 
@@ -48,7 +49,13 @@ export function Hero() {
               rel="noopener noreferrer"
               className="btn btn-secondary"
             >
-              <Github className="size-4" strokeWidth={2} aria-hidden="true" />
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4 fill-current"
+                aria-hidden="true"
+              >
+                <path d={siGithub.path} />
+              </svg>
               View on GitHub
             </a>
             <div
