@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
-import { Github, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
+import { siGithub } from 'simple-icons'
+import { Menu, Monitor, Moon, Sun, X } from 'lucide-react'
 
 const LINKS = [
   { href: '#how', label: 'How it works' },
@@ -210,7 +211,13 @@ export function Nav({
             className="icon-btn"
             aria-label="do-harness on GitHub"
           >
-            <Github className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            <svg
+              viewBox="0 0 24 24"
+              className="size-[18px] shrink-0 fill-current"
+              aria-hidden="true"
+            >
+              <path d={siGithub.path} />
+            </svg>
           </a>
           {starLabel && (
             <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
