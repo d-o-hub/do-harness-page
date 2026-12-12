@@ -29,7 +29,7 @@
     "bun-types": "^1.4.5",
     "eslint": "^10",
     "eslint-config-next": "^16.5.0",
-    "lighthouse": "^13.6.0",
+    "lighthouse": "^13.7.0",
     "playwright": "^1.65.2",
     "tailwindcss": "^4",
     "typescript": "^5"
