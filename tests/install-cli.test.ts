@@ -15,7 +15,7 @@ interface Fixture {
   env: NodeJS.ProcessEnv;
 }
 
-function makeFixture(opts: { curlFailures?: number; installBinary?: boolean } = {}): Fixture {
+function makeFixture(opts: { curlFailures?: number; installBinary?: boolean; binaryVersion?: string } = {}): Fixture {
   const dir = mkdtempSync(path.join(os.tmpdir(), "install-cli-fixture-"));
   const bin = path.join(dir, "bin");
   const home = path.join(dir, "home");
@@ -28,10 +28,11 @@ function makeFixture(opts: { curlFailures?: number; installBinary?: boolean } = 
 
   const installer = path.join(dir, "install.sh");
   const installBinary = opts.installBinary ?? true;
+  const binaryVersion = opts.binaryVersion ?? "0.0.0-fixture";
   const installLines = installBinary
     ? [
         `mkdir -p "${home}/.local/bin"`,
-        `printf '#!/bin/sh\\nprintf "%%s\\\\n" "do-harness 0.0.0-fixture"\\n' > "${home}/.local/bin/do-harness"`,
+        `printf '#!/bin/sh\\nprintf "%%s\\\\n" "do-harness ${binaryVersion}"\\n' > "${home}/.local/bin/do-harness"`,
         `chmod +x "${home}/.local/bin/do-harness"`,
       ]
     : [":"];
@@ -137,13 +138,25 @@ describe("scripts/install-cli.sh", () => {
     rmSync(fx.dir, { recursive: true, force: true });
   });
 
-  it("passes a pinned version through to the installer", () => {
-    const fx = makeFixture();
+  it("passes a pinned version through and accepts the matching binary", () => {
+    const fx = makeFixture({ binaryVersion: "9.9.9" });
     const r = runScript(fx, { DO_HARNESS_VERSION: "v9.9.9" });
     expect(r.status).toBe(0);
+    expect(r.stdout).toContain("do-harness 9.9.9");
     expect(readFileSync(path.join(fx.state, "installer.log"), "utf8")).toContain(
       "installer version=v9.9.9",
     );
+    rmSync(fx.dir, { recursive: true, force: true });
+  });
+
+  it("fails when the installed binary does not report the pinned version", () => {
+    const fx = makeFixture({ binaryVersion: "0.0.0-fixture" });
+    const r = runScript(fx, { DO_HARNESS_VERSION: "v9.9.9" });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("not the pinned v9.9.9");
+    expect(r.stderr).toContain("after 3 attempt(s)");
+    expect(countLines(path.join(fx.state, "curl.log"))).toBe(3);
+    expect(readFileSync(fx.githubPath, "utf8")).toBe("");
     rmSync(fx.dir, { recursive: true, force: true });
   });
 

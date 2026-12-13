@@ -1231,3 +1231,8 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun test tests/ 26 pass / 0 fail (23 export skips need out/); actionlint 1.7.7 (CI's pinned version) exit 0; bun run build green; the real script installed the real upstream v0.11.0 first try (exit 0, version 0.11.0 c672d1a, GITHUB_PATH appended).
 
 Stage Summary: the gate no longer loses a full sweep to one transient download. The install step now saves before it runs, retries within a fixed budget, and only calls itself done when the binary answers.
+
+Addendum to Task 75 (2026-12-13): a pinned version is checked against the binary.
+- scripts/install-cli.sh captures `--version` once, prints it on success, and when DO_HARNESS_VERSION is set requires that output to name the pinned version (a leading v is ignored). A mismatch fails the attempt within the normal retry budget, so a broken pin cannot silently run another release.
+- tests/install-cli.test.ts: the pinned case installs a matching 9.9.9 binary; a new case pins v9.9.9 against a 0.0.0 fixture and asserts the three-attempt failure, the reason line, and no GITHUB_PATH write.
+- Verification in sandbox: bash -n pass; bun test tests/install-cli.test.ts 6/6; bun run lint 0 warnings; bunx tsc --noEmit 0 errors; a real pinned run installed v0.10.0 through the real installer and the check accepted it (exit 0).

@@ -12,7 +12,10 @@
 # - the whole install is retried up to DO_HARNESS_INSTALL_ATTEMPTS times
 #   (default 3) with a bounded, doubling backoff;
 # - success means the binary answers `--version`, not just that a script
-#   exited 0.
+#   exited 0;
+# - when DO_HARNESS_VERSION is set, that answer must name the pinned
+#   version (a leading v is ignored), so a broken override cannot
+#   silently run another release.
 #
 # DO_HARNESS_VERSION pins a release (empty means the newest published tag,
 # the installer's own default). DO_HARNESS_INSTALL_URL overrides the
@@ -62,11 +65,23 @@ while [ "$ATTEMPT" -le "$ATTEMPTS" ]; do
     sh "$TMP" || REASON="the installer exited nonzero"
   fi
 
-  if [ -z "$REASON" ] && ! "$BIN" --version; then
-    REASON="the installed binary did not answer --version"
+  VERSION_OUTPUT=""
+  if [ -z "$REASON" ]; then
+    if ! VERSION_OUTPUT="$("$BIN" --version)"; then
+      REASON="the installed binary did not answer --version"
+    elif [ -n "${DO_HARNESS_VERSION:-}" ]; then
+      WANT="${DO_HARNESS_VERSION#v}"
+      case " $VERSION_OUTPUT " in
+        *" $WANT "*) ;;
+        *)
+          REASON="the installed binary reports '$VERSION_OUTPUT', not the pinned $DO_HARNESS_VERSION"
+          ;;
+      esac
+    fi
   fi
 
   if [ -z "$REASON" ]; then
+    echo "$VERSION_OUTPUT"
     if [ -n "${GITHUB_PATH:-}" ]; then
       echo "$HOME/.local/bin" >> "$GITHUB_PATH"
     fi
