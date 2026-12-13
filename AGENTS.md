@@ -72,11 +72,13 @@ to a replacement through a documented pull request instead.
   and twitter image alt, the Atom changelog feed, and that every in-page
   anchor link has a target id. Keep it in sync when a gate changes.
 - `.github/workflows/verify.yml` — the do-harness gate as a first-class
-  workflow: installs the CLI from the latest upstream release (the
+  workflow: installs the CLI from the latest upstream release through
+  `scripts/install-cli.sh`, which retries a transient download or install
+  failure a bounded number of times and prints the resolved version (the
   `DO_HARNESS_VERSION` repo variable pins an override while a release
-  misbehaves; the resolved version prints in the job log) and runs
-  `scripts/qa-e2e.sh` — the strict verification set plus the Lighthouse
-  CWV budget audit (`QA_PERF=1`) — against the standalone build. The
+  misbehaves), then runs `scripts/qa-e2e.sh` — the strict verification
+  set plus the Lighthouse CWV budget audit (`QA_PERF=1`) — against the
+  standalone build. The
   job name is unchanged from its ci.yml days so branch-protection
   required checks keep matching.
 - `scripts/generate-icons.mjs` + `public/icon-*.png`,
