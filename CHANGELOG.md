@@ -62,6 +62,18 @@ to main; there are no site release tags.
 
 ### Fixed
 
+- The e2e sweep (`scripts/qa-e2e.sh`) no longer accepts a partial pass
+  under the full-verification name: a missing do-harness CLI now exits
+  before the server starts with an install diagnostic (a labeled
+  `--browser-only` partial sweep remains available separately), each
+  invocation gets its own temporary directory instead of shared /tmp pid
+  and log paths, an already-occupied endpoint is rejected instead of
+  letting a pre-existing listener satisfy the readiness probe, the
+  launched server must stay alive until it answers within a bounded
+  readiness timeout (`QA_E2E_READY_TIMEOUT`, default 30s), and any server
+  failure prints the log tail and stops the sweep before sensors or perf
+  (2026-12-14).
+
 - The Lighthouse perf phase no longer crashes intermittently with an
   "ENOTEMPTY ... rmdir" error after measuring: the sensor's Chromium
   cleanup now waits for the browser process to exit before removing its

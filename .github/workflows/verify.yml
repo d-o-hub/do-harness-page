@@ -52,7 +52,7 @@ jobs:
         run: bun run build
 
       - name: Run the e2e sweep
-        run: sh scripts/qa-e2e.sh
+        run: bash scripts/qa-e2e.sh
         env:
           # [env] in do-harness.toml pins the port variables; this variable is
           # not pinned there, so it reaches scripts/e2e.mjs and runs the full
