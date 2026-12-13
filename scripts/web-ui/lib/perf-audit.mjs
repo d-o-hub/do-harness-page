@@ -144,7 +144,7 @@ function evaluateResult(result, options, budgets) {
  * sensor pack uses while surfacing the DevTools line deterministically.
  * @param {string} chromePath
  * @param {{ timeoutMs?: number }} [options]
- * @returns {Promise<{ child: import("node:child_process").ChildProcess, wsEndpoint: string, cleanup: () => void }>} resolves
+ * @returns {Promise<{ child: import("node:child_process").ChildProcess, wsEndpoint: string, userDataDir: string, cleanup: () => Promise<void> }>} resolves
  *   once the DevTools endpoint is known; rejects (after killing the child)
  *   when Chromium exits early, cannot spawn, or stays silent past the
  *   timeout.
@@ -164,9 +164,21 @@ export async function launchChromeForLighthouse(chromePath, options = {}) {
     ],
     { stdio: ["ignore", "ignore", "pipe"] },
   );
-  const cleanup = () => {
+  const cleanup = async () => {
     child.kill("SIGKILL");
-    rmSync(userDataDir, { recursive: true, force: true });
+    await new Promise((resolve) => {
+      if (child.exitCode !== null || child.signalCode !== null) {
+        resolve();
+      } else {
+        child.once("exit", resolve);
+      }
+    });
+    rmSync(userDataDir, {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+      retryDelay: 100,
+    });
   };
   try {
     const wsEndpoint = await new Promise((resolve, reject) => {
@@ -191,9 +203,9 @@ export async function launchChromeForLighthouse(chromePath, options = {}) {
         reject(new Error(`Chromium exited before reporting a DevTools endpoint (code ${code}, signal ${signal})`));
       });
     });
-    return { child, wsEndpoint, cleanup };
+    return { child, wsEndpoint, userDataDir, cleanup };
   } catch (err) {
-    cleanup();
+    await cleanup();
     throw err;
   }
 }
@@ -234,7 +246,7 @@ export async function auditPerformance(options) {
       });
       return evaluateResult(result, options, budgets);
     } finally {
-      cleanup();
+      await cleanup();
     }
   }
 
