@@ -1188,3 +1188,17 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; build:pages green; bun test tests/ 35/35.
 
 Stage Summary: the site's install story now covers every channel the product actually publishes through: binaries, npm, the zip on Windows, cargo-binstall, and a crates.io source build.
+
+## Task 73 - The Lighthouse cleanup race that ate green perf runs (2026-12-13)
+
+Agent: Vibe Code (Z.ai)
+Task: full QA sweep replicating CI exactly (per-browser e2e, QA_PERF, CI's LCP budget), which surfaced an intermittent perf-audit crash; fix the race so a completed measurement can no longer be masked as a sensor crash.
+
+Work Log:
+- Full sweep with E2E_BROWSERS=chromium,firefox, QA_PERF=1, WEB_PERF_BUDGETS {"lcpMs":3200}: all nine sensors pass, but the perf phase failed ~2 of 3 runs with "ENOTEMPTY: directory not empty, rmdir '/tmp/do-harness-lighthouse-*/Default'" while other runs met the budgets on the same commit CI reports green.
+- Root cause: scripts/web-ui/lib/perf-audit.mjs cleanup() SIGKILLs the browser and immediately rmSync's its user-data dir without waiting for exit; orphaned Chromium subprocesses still writing into Default/ race the recursive removal, and the thrown rmdir reports the audit as crashed even though the Lighthouse result was already computed. Fast CI runners usually win the race; slow machines lose it.
+- Fix: cleanup is async — it awaits the child's exit event, then removes the dir with rmSync maxRetries 5 / retryDelay 100 (Node retries ENOTEMPTY on recursive removals). auditPerformance awaits cleanup in both the finally and the early-error path; launchChromeForLighthouse now also returns userDataDir.
+- scripts/web-ui/audit.browser.test.mjs: a regression test launches the real Playwright chromium through launchChromeForLighthouse, asserts the DevTools endpoint shape, and pins that cleanup removes the profile dir.
+- Verification in sandbox: perf phase 4/4 OK after the fix (previously ~1/3); full strict sweep per-browser with perf green end to end (FAIL=0); bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun test tests/ 0 fail; browser tests 2/2.
+
+Stage Summary: the sweep is deterministic on slow machines and a completed Lighthouse measurement can no longer be reported as a sensor crash.

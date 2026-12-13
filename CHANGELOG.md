@@ -62,6 +62,13 @@ to main; there are no site release tags.
 
 ### Fixed
 
+- The Lighthouse perf phase no longer crashes intermittently with an
+  "ENOTEMPTY ... rmdir" error after measuring: the sensor's Chromium
+  cleanup now waits for the browser process to exit before removing its
+  user-data dir and retries the removal, so a lingering renderer
+  subprocess can no longer race the deletion and mask a completed
+  measurement as a sensor crash (2026-12-13).
+
 - Broken home links on the subpages: the metrics and verify pages linked
   the brand and the nav Metrics item with "../", which a browser resolves
   against the extensionless subpage URL and lands on the bare github.io

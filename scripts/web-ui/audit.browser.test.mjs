@@ -9,7 +9,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { auditPage, auditMatrix, DEFAULT_SCHEME_MATRIX } from "./lib/audit.mjs";
+import { launchChromeForLighthouse } from "./lib/perf-audit.mjs";
 import { auditVisual } from "./lib/visual-audit.mjs";
 import { auditLocales } from "./lib/i18n-audit.mjs";
 
@@ -52,6 +54,20 @@ async function serveFixtures() {
 function route(baseUrl, fixture) {
   return `${baseUrl}/${fixture}`;
 }
+
+test("browser: launchChromeForLighthouse cleanup removes the profile dir after exit", async (t) => {
+  const chromium = loadChromium();
+  if (!chromium) {
+    t.skip("SKIP: playwright is not installed in this workspace");
+    return;
+  }
+  const chromePath = chromium.executablePath();
+  const { wsEndpoint, userDataDir, cleanup } = await launchChromeForLighthouse(chromePath);
+  assert.match(wsEndpoint, /^ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\//);
+  assert.ok(existsSync(userDataDir));
+  await cleanup();
+  assert.ok(!existsSync(userDataDir));
+});
 
 const matrix = [
   { label: "mobile-sm", width: 320, height: 568 },
