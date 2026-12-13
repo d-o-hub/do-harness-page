@@ -53,11 +53,10 @@ jobs:
       # pattern the verify workflow uses, and metrics pr reads GitHub through
       # the preinstalled gh CLI with GH_TOKEN. The page reads pr-loop.json at
       # build time; a missing file renders the explicit unavailable state.
+      # The script retries a transient download or install failure, so a
+      # network hiccup cannot fail a deploy that has nothing else wrong.
       - name: Install do-harness (latest release)
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh | sh
-          "$HOME/.local/bin/do-harness" --version
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        run: bash scripts/install-cli.sh
 
       - name: Measure the PR loop (do-harness metrics pr)
         continue-on-error: true

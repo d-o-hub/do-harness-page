@@ -1216,3 +1216,23 @@ Work Log:
 - Verification: bun test tests/ 21 pass / 0 fail (23 pre-existing export skips need the out/ artifact); bun run lint 0 warnings; bunx tsc --noEmit 0 errors. The full browser sweep against a real standalone build remains CI's job (verify.yml), which now runs the script under bash.
 
 Stage Summary: the advertised verification command now always means the nine-sensor strict set, and the preview server it runs against is provably this invocation's: private pid/log state, a free endpoint at launch, alive-then-ready within a bounded timeout, and owned cleanup on every exit path.
+
+## Task 75 - The gate install step retries transient failures (2026-12-13)
+
+Agent: Buffy (Freebuff)
+Task: harden the CLI install step in verify.yml and deploy-pages.yml, after the required verify run for HEAD (49141826007) failed on attempt 1 at "Install do-harness (latest release)" and passed only on a manual rerun.
+
+Work Log:
+- Evidence: the Actions API jobs for run 49141826007 attempts/1 show the job stopped at the install step with every later step skipped; attempt 2 was green. The step piped curl straight into sh, so it had neither a retry nor a way to tell an empty download from a successful install, and the failure cost the whole sweep.
+- scripts/install-cli.sh (new): downloads the installer to a temp file with curl -f --retry 2, runs it (a pinned DO_HARNESS_VERSION passes through), and requires `$HOME/.local/bin/do-harness --version` to answer before it reports success. The whole sequence retries DO_HARNESS_INSTALL_ATTEMPTS times (default 3) with a doubling backoff (DO_HARNESS_INSTALL_DELAY, default 5s), prints each attempt and the failure reason, appends the bin directory to GITHUB_PATH only on success, and exits 1 with a diagnostic when the budget is spent. DO_HARNESS_INSTALL_URL exists for tests.
+- verify.yml: the latest and pinned-override install steps collapse into one step that runs the script with DO_HARNESS_VERSION from the repo variable (empty means latest). deploy-pages.yml runs the same script, so a network hiccup cannot fail a deploy that has nothing else wrong.
+- tests/install-cli.test.ts (new): five fixture cases with PATH shims for curl (fails N times, then copies the installer) and a fixture installer: recovery after two transient failures (3 attempts, one install, GITHUB_PATH written), first-attempt success with no retry, budget exhaustion (3 attempts, nonzero, no GITHUB_PATH), pinned version pass-through, and an installer that exits 0 without a binary (retried, then fails on --version).
+- AGENTS.md: the verify.yml bullet names the retrying script.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun test tests/ 26 pass / 0 fail (23 export skips need out/); actionlint 1.7.7 (CI's pinned version) exit 0; bun run build green; the real script installed the real upstream v0.11.0 first try (exit 0, version 0.11.0 c672d1a, GITHUB_PATH appended).
+
+Stage Summary: the gate no longer loses a full sweep to one transient download. The install step now saves before it runs, retries within a fixed budget, and only calls itself done when the binary answers.
+
+Addendum to Task 75 (2026-12-13): a pinned version is checked against the binary.
+- scripts/install-cli.sh captures `--version` once, prints it on success, and when DO_HARNESS_VERSION is set requires that output to name the pinned version (a leading v is ignored). A mismatch fails the attempt within the normal retry budget, so a broken pin cannot silently run another release.
+- tests/install-cli.test.ts: the pinned case installs a matching 9.9.9 binary; a new case pins v9.9.9 against a 0.0.0 fixture and asserts the three-attempt failure, the reason line, and no GITHUB_PATH write.
+- Verification in sandbox: bash -n pass; bun test tests/install-cli.test.ts 6/6; bun run lint 0 warnings; bunx tsc --noEmit 0 errors; a real pinned run installed v0.10.0 through the real installer and the check accepted it (exit 0).

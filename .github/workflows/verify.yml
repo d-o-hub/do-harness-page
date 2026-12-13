@@ -33,20 +33,15 @@ jobs:
       # the page itself advertises. Set the DO_HARNESS_VERSION repo variable
       # to pin an override while a release misbehaves; the resolved version
       # is printed in the job log either way.
-      - name: Install do-harness (latest release)
-        if: vars.DO_HARNESS_VERSION == ''
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh | sh
-          "$HOME/.local/bin/do-harness" --version
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Install do-harness (pinned override)
-        if: vars.DO_HARNESS_VERSION != ''
-        run: |
-          curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh \
-            | DO_HARNESS_VERSION="${{ vars.DO_HARNESS_VERSION }}" sh
-          "$HOME/.local/bin/do-harness" --version
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      #
+      # scripts/install-cli.sh retries a transient download or install
+      # failure with a bounded backoff, so a network hiccup cannot skip the
+      # whole sweep: run 49141826007 attempt 1 failed at this step and only
+      # a manual rerun passed.
+      - name: Install do-harness
+        run: bash scripts/install-cli.sh
+        env:
+          DO_HARNESS_VERSION: ${{ vars.DO_HARNESS_VERSION }}
 
       - name: Build standalone bundle
         run: bun run build
