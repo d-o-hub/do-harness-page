@@ -1202,3 +1202,17 @@ Work Log:
 - Verification in sandbox: perf phase 4/4 OK after the fix (previously ~1/3); full strict sweep per-browser with perf green end to end (FAIL=0); bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun test tests/ 0 fail; browser tests 2/2.
 
 Stage Summary: the sweep is deterministic on slow machines and a completed Lighthouse measurement can no longer be reported as a sensor crash.
+
+## Task 74 - The e2e sweep can report a full pass it never ran (2026-12-14)
+
+Agent: Vibe Code (Z.ai)
+Task: fix(qa) issue #72: require the full verification set and an owned, ready preview server in scripts/qa-e2e.sh.
+
+Work Log:
+- Evidence confirmed on HEAD: the fallback branch ran the web sensors directly (no lint, typecheck, test, repo-target) whenever do-harness was off PATH, so a green fallback printed under the same sweep name and could read as a full pass; SKIP handling was also lost. The server boot reused fixed /tmp pid and log paths across runs, fell through the readiness loop after 30 failures, and a pre-existing listener on the port satisfied the fetch probe even if the new server had died.
+- scripts/qa-e2e.sh rewritten (bash, declared shell; verify.yml and the qa:e2e script now invoke it with bash explicitly): the do-harness CLI is required and a missing CLI exits 2 with install instructions before any server starts; a browser-only shortcut moved behind --browser-only and labels its output PARTIAL (no lint, typecheck, test, repo-target). Each invocation gets its own mktemp -d work dir holding the pid and log files, removed with the owned process group on EXIT/INT/TERM. An occupied endpoint is rejected up front with a net-connect probe (exit 2), the readiness loop requires the launched pid to stay alive and bounds the wait at QA_E2E_READY_TIMEOUT (default 30s), and every server failure prints the log tail and stops before sensors and perf. TOML URL sourcing, strict mode, and the opt-in QA_PERF phase are unchanged.
+- tests/qa-e2e.test.ts: fixture suite (bun test, runs in CI's bun test tests/) with PATH shims for do-harness, bun, and node, plus a fixture repo copy per case. Nine cases: one strict verify call on success; missing CLI exits nonzero with no server started; occupied endpoint rejected while the unrelated listener survives; server dies during readiness (EADDRINUSE in the log tail, no sensors); readiness timeout bounded (2s budget, under 15s wall); failed sensor propagates nonzero; QA_PERF=1 perf failure fails the sweep; --browser-only labeled partial sweep without the CLI; two concurrent sweeps each run exactly one verify call (no shared pid state).
+- Real-script smoke in the sandbox with a stub CLI and a real bun HTTP server: success path EXIT=0 with temp dir removed and no leftover listener; occupied endpoint on :3000 exits 2 with the diagnostic and the holder survives.
+- Verification: bun test tests/ 21 pass / 0 fail (23 pre-existing export skips need the out/ artifact); bun run lint 0 warnings; bunx tsc --noEmit 0 errors. The full browser sweep against a real standalone build remains CI's job (verify.yml), which now runs the script under bash.
+
+Stage Summary: the advertised verification command now always means the nine-sensor strict set, and the preview server it runs against is provably this invocation's: private pid/log state, a free endpoint at launch, alive-then-ready within a bounded timeout, and owned cleanup on every exit path.
