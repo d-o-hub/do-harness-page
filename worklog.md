@@ -1248,3 +1248,14 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages exits 0; bun test tests/ 50 pass / 0 fail (the 23 export skips pass against the fresh out/ artifact); actionlint 1.7.7 (CI's pinned version) exit 0 on both workflow files.
 
 Stage Summary: the nav's "current page" answer now comes from the route being served instead of a prop coincidence, and the PR-loop trend can only be rewritten from a history the deploy actually restored.
+
+## Task 77 - The changelog records the two Task 76 fixes (2026-12-15)
+
+Agent: Vibe Code (Mistral)
+Task: add the CHANGELOG.md entry for PR #76 after the merge, on the repository's documented terms: the site has no release tags, so the changelog is the version record.
+
+Work Log:
+- CHANGELOG.md: two Fixed entries dated 2026-12-15 at the top of the Fixed section (newest first, matching the section's order): the nav current-page marker (usePathname instead of the homeHref coincidence, so the verify page no longer announces Metrics as current) and the PR-loop snapshot recorded only from a restored history (restore step distinguishes a missing branch from a failed fetch; a failed restore skips the snapshot instead of force-pushing a stale file over the branch). No tag was cut: CHANGELOG.md states the site deploys continuously and has no site release tags, and the repo carries zero tags.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages exits 0; bun test tests/ 50 pass / 0 fail against the fresh export (the Atom feed parses the new dated bullets; entries without a trailing date stamp are excluded, both new entries carry one).
+
+Stage Summary: the site's version record now carries both PR #76 fixes as dated changelog entries, which the Atom feed ships, with no tag invented against the repo's no-release-tags convention.
