@@ -71,13 +71,32 @@ jobs:
       # export, restore the branch's file over the committed one; when the
       # branch does not exist yet, the committed file is the history.
       - name: Restore the recorded history
+        id: restore
         continue-on-error: true
+        # A missing branch and a failed restore must not look the same:
+        # with no branch yet the committed file is the full history, but
+        # when the branch exists and could not be fetched, the committed
+        # file is a stale snapshot. The record step only appends onto a
+        # history it actually has, so a failed restore skips the snapshot
+        # instead of force-pushing stale rows over the branch.
         run: |
-          if git fetch --depth=1 origin metrics-history; then
-            git show FETCH_HEAD:metrics-history.jsonl > metrics-history.jsonl
-            echo "restored the history from the metrics-history branch"
-          else
+          rc=0
+          git ls-remote --exit-code --heads origin metrics-history >/dev/null || rc=$?
+          if [ "$rc" -eq 2 ]; then
+            echo "restored=committed" >> "$GITHUB_OUTPUT"
             echo "no metrics-history branch yet; starting from the committed file"
+          elif [ "$rc" -eq 0 ]; then
+            if git fetch --depth=1 origin metrics-history \
+              && git show FETCH_HEAD:metrics-history.jsonl > metrics-history.jsonl; then
+              echo "restored=branch" >> "$GITHUB_OUTPUT"
+              echo "restored the history from the metrics-history branch"
+            else
+              echo "restored=failed" >> "$GITHUB_OUTPUT"
+              echo "could not restore the history from the metrics-history branch; the record step will skip this snapshot" >&2
+            fi
+          else
+            echo "restored=failed" >> "$GITHUB_OUTPUT"
+            echo "could not reach the metrics-history branch; the record step will skip this snapshot" >&2
           fi
 
       - name: Static export
@@ -93,10 +112,12 @@ jobs:
           path: out
 
       # The artifact no longer depends on the workspace, so the branch
-      # switch here is safe. The restored-or-committed file already carries
-      # every prior row; appending and pushing to the unprotected branch
-      # costs the newest data point at worst.
+      # switch here is safe. Runs only when the restore step actually
+      # holds the history (branch restored, or no branch yet and the
+      # committed file is the history); a failed restore skips the
+      # snapshot, and the next successful deploy records it.
       - name: Record the PR-loop snapshot in the history
+        if: steps.restore.outputs.restored != 'failed'
         continue-on-error: true
         run: |
           node scripts/metrics-history.mjs append pr-loop.json

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { siGithub } from 'simple-icons'
 import { Menu, Monitor, Moon, Sun, X } from 'lucide-react'
@@ -85,6 +86,11 @@ export function Nav({
 }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<string | null>(null)
+  /* usePathname returns the route without the basePath, so it reads
+     "/metrics" on the Pages subpath too. The Metrics link is the only
+     subpage link the nav renders, and aria-current must name the page
+     actually being served, not just "any subpage". */
+  const onMetricsPage = usePathname() === '/metrics'
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const headerRef = useRef<HTMLElement>(null)
 
@@ -172,7 +178,7 @@ export function Nav({
             <a
               href="metrics"
               className="inline-flex min-h-6 items-center text-sm text-foreground transition-colors duration-150 hover:text-foreground"
-              aria-current={homeHref === './' ? 'page' : undefined}
+              aria-current={onMetricsPage ? 'page' : undefined}
             >
               Metrics
             </a>

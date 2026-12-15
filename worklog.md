@@ -1236,3 +1236,15 @@ Addendum to Task 75 (2026-12-13): a pinned version is checked against the binary
 - scripts/install-cli.sh captures `--version` once, prints it on success, and when DO_HARNESS_VERSION is set requires that output to name the pinned version (a leading v is ignored). A mismatch fails the attempt within the normal retry budget, so a broken pin cannot silently run another release.
 - tests/install-cli.test.ts: the pinned case installs a matching 9.9.9 binary; a new case pins v9.9.9 against a 0.0.0 fixture and asserts the three-attempt failure, the reason line, and no GITHUB_PATH write.
 - Verification in sandbox: bash -n pass; bun test tests/install-cli.test.ts 6/6; bun run lint 0 warnings; bunx tsc --noEmit 0 errors; a real pinned run installed v0.10.0 through the real installer and the check accepted it (exit 0).
+
+## Task 76 - The verify page announces the wrong current page, and a failed history restore can wipe the trend (2026-12-15)
+
+Agent: Vibe Code (Mistral)
+Task: analyze the site for improvements, then fix two defects found in the analysis: the nav's aria-current logic and the metrics-history record step in deploy-pages.yml.
+
+Work Log:
+- nav.tsx: the Metrics link set aria-current="page" whenever homeHref === './', which is exactly what both subpages pass (metrics/page.tsx and verify/page.tsx), so the verify page announced Metrics as the current page to screen readers. The nav now reads the route with usePathname() (basePath-stripped, so /metrics on the Pages subpath too) and marks the link current only on the metrics page. The homepage is unchanged: showSections renders section anchors and never the subpage link.
+- deploy-pages.yml: the restore step treated "no metrics-history branch yet" and "could not fetch the branch" identically, and the record step ran either way. After a failed restore the committed metrics-history.jsonl is a stale snapshot, so the record step force-pushed stale rows plus one new point over the branch, wiping every snapshot recorded since the last commit to main. The restore step now distinguishes the three states with git ls-remote --exit-code (2 means no branch, committed file is the history; 0 means fetch and restore; anything else is a failure), reports the state as a step output, and the record step runs only when the restore actually holds the history (restored=branch or restored=committed). A failed restore skips the snapshot; the next successful deploy records it.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages exits 0; bun test tests/ 50 pass / 0 fail (the 23 export skips pass against the fresh out/ artifact); actionlint 1.7.7 (CI's pinned version) exit 0 on both workflow files.
+
+Stage Summary: the nav's "current page" answer now comes from the route being served instead of a prop coincidence, and the PR-loop trend can only be rewritten from a history the deploy actually restored.
