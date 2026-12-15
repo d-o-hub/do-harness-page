@@ -74,6 +74,23 @@ feed parses.
 
 ### Fixed
 
+- The nav's current-page marker names the page actually served: the
+  Metrics link set `aria-current="page"` on every subpage, so the verify
+  page announced Metrics as the current page to screen readers. The nav
+  now reads the route with `usePathname()` and marks the link current
+  only on the metrics page; the exported verify page carries no
+  current-page marker (2026-12-15).
+
+- The PR-loop snapshot is recorded only from a restored history: the
+  Deploy Pages workflow treated "no metrics-history branch yet" and
+  "could not fetch the branch" the same, so after a failed restore the
+  record step force-pushed the committed (stale) snapshot over the
+  branch and wiped every row recorded since the last commit to main.
+  The restore step now distinguishes the missing branch from a failed
+  fetch, and the record step runs only when it holds the history; a
+  failed restore skips the snapshot and the next successful deploy
+  records it (2026-12-15).
+
 - The e2e sweep (`scripts/qa-e2e.sh`) no longer accepts a partial pass
   under the full-verification name: a missing do-harness CLI now exits
   before the server starts with an install diagnostic (a labeled
