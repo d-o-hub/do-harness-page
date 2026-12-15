@@ -1,0 +1,45 @@
+# Cuts a release through a reviewed pull request instead of a direct push
+# to main. googleapis/release-please-action reads the conventional commit
+# subjects that land on main (squash merge titles; the PR-title workflow
+# below enforces the convention), accumulates them in a release pull
+# request that bumps package.json and writes RELEASES.md, and on the merge
+# of that PR it tags the commit (vMAJOR.MINOR.PATCH, no component prefix)
+# and publishes a GitHub Release whose body is the release notes.
+#
+# The deploy is NOT tied to the tag: GitHub Pages deploys on every push to
+# main and stays push-based. The tag is the version record and rollback
+# reference, and the release pull request is where a bad changelog entry
+# gets fixed before a version exists.
+#
+# RELEASES.md is the machine-generated release log backing the GitHub
+# Releases; CHANGELOG.md remains the hand-curated, dated record the Atom
+# feed parses, and the two files serve different readers.
+#
+# First release note: with no tag in the repository yet, the first release
+# pull request will collect every conventional commit on main. Review and
+# prune it before merging, or add an empty commit with a
+# "Release-As: 1.1.0" body on main to start the series where it belongs.
+
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

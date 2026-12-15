@@ -1,0 +1,41 @@
+# Squash merges make the pull request title the commit message that lands
+# on main, so the convention has to be enforced on the title, not the
+# branch's commits (local do-harness commitlint hooks already cover the
+# commits themselves). release-please reads these titles to group the
+# changelog and compute the next version, so a nonconventional title does
+# not fail loudly: it silently drops out of the release notes. This check
+# makes it fail the PR instead.
+
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    name: conventional PR title
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            test
+            build
+            ci
+            chore
+            refactor
+            perf
+          requireSubject: true
+          # The release pull request release-please opens is titled
+          # "chore(main): release 1.0.0" and must pass this check.
+          ignoreLabels: |
+            autorelease: pending
