@@ -45,6 +45,10 @@ design records; keep both in sync with the page.
 
 - GitHub Pages: automatic on every push to `main`; `DEPLOY.md` holds the
   checklist and the post-deploy verification.
+- Releases: release-please accumulates merged conventional PR titles into
+  a release pull request; merging it tags `v<version>`, bumps
+  `package.json`, and publishes the GitHub Release (notes in
+  `RELEASES.md`).
 - Standalone server: `bun run build && bun run start`. Works on any
   Node 18+ runtime; bun is not required to serve.
 

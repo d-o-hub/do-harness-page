@@ -1248,3 +1248,18 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages exits 0; bun test tests/ 50 pass / 0 fail (the 23 export skips pass against the fresh out/ artifact); actionlint 1.7.7 (CI's pinned version) exit 0 on both workflow files.
 
 Stage Summary: the nav's "current page" answer now comes from the route being served instead of a prop coincidence, and the PR-loop trend can only be rewritten from a history the deploy actually restored.
+
+## Task 78 - The release train: versioned tags and titles that cannot silently drop out (2026-12-15)
+
+Agent: Vibe Code (Mistral)
+Task: research the current release and versioning best practice for continuously deployed web projects (November and December 2026 sources), then automate as much of it as this repository's conventions support.
+
+Work Log:
+- Research (web sources opened and read, October to December 2026): release-please vs Changesets vs semantic-release comparisons converge on release-please for a small team that squash-merges conventional PRs and wants the release gated behind a reviewed pull request; semantic-release publishes on merge with release commits on main, which fights this repo's protected-main ruleset; Changesets adds a manual per-PR step. The squash-merge trap is documented: the PR title becomes the commit, so the convention must be enforced on titles. Tags on a continuously deployed site serve as the version record and rollback reference while the deploy stays push-based.
+- .github/workflows/release-please.yml (new): googleapis/release-please-action v4.4.1 (SHA-pinned like every other action here) on push to main, with config and manifest files. release-type node (bumps the placeholder 1.0.0 in package.json into a real version), include-component-in-tag false (tags read v1.2.3, not do-harness-landing-v1.2.3), changelog-path RELEASES.md so the machine-generated release notes never disturb CHANGELOG.md, which stays the hand-curated dated record the Atom feed parses. The workflow header documents the first-release caveat: with no tag yet, the first release PR collects the whole conventional history, and a Release-As commit can start the series where it belongs.
+- .github/workflows/pr-title.yml (new): amannn/action-semantic-pull-request v6.1.4 (SHA-pinned) lints PR titles with the repo's observed type vocabulary (feat, fix, docs, test, build, ci, chore, refactor, perf), subject required; the release PR's chore(main): release title passes, and the autorelease: pending label is ignored as a belt-and-braces exemption. A nonconventional title now fails the PR instead of silently vanishing from the release notes.
+- CHANGELOG.md: the header's "there are no site release tags" statement is replaced by the new convention (release-please tags and GitHub Releases via a reviewed release PR; this file stays the curated feed source), and a dated Unreleased bullet records the automation.
+- README.md Deploy section and AGENTS.md repository map document the two workflows and the CHANGELOG vs RELEASES.md split.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages exits 0; bun test tests/ 50 pass / 0 fail against the fresh export; actionlint 1.7.7 (CI's pinned version) exit 0 on both new workflows and the existing five.
+
+Stage Summary: the site now has a version record a tool maintains (release-please release PRs, v-tags, GitHub Releases in RELEASES.md) while keeping the deploy push-based and the curated changelog as the feed source, and the title convention release-please depends on is enforced in CI where squash merges make titles the only thing that counts.
