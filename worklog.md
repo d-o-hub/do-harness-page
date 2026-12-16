@@ -1287,3 +1287,16 @@ Work Log:
 - Docs: DESIGN.md synced (durations table row for the 60ms stagger, `.nav-link` row in the component-class table, two bullets under interaction feedback); CHANGELOG.md Unreleased/Added entry dated 2026-12-16; worklog entry appended.
 
 Stage Summary: three small motion additions, all CSS-only on compositor-only properties, reusing the existing scroll-spy state and Reveal component; zero new timers, observers, or dependencies.
+
+---
+Task ID: 24
+Agent: Vibe Code (Mistral)
+Task: issue #79, CI security hardening: read-only token permissions, non-persisted checkout credentials, and a digest-verified actionlint install.
+
+Work Log:
+- Threat model from the issue: ci.yml pinned the checkout and setup-bun actions by commit but ran the tag-based actionlint downloader through bash process substitution, so a changed tag ref or a tampered download script executed inside the job before any verification, and the verify job inherited the default write-scoped GITHUB_TOKEN.
+- .github/workflows/ci.yml: workflow-level `permissions: contents: read` (the job performs no repository writes; deploy-pages keeps its own write scopes untouched); checkout gains `persist-credentials: false` so the built artifact and any tooling in the job cannot read the checkout token; the downloader is replaced with a direct fetch of the v1.7.7 linux/amd64 tarball followed by `sha256sum --strict --check` against the reviewed digest `023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757`, read from the release asset and cross-checked against the published actionlint_1.7.7_checksums.txt; the binary is extracted only after the digest check passes, and the same `./actionlint -color` command and `lint, typecheck, build pages` job name stay in place so branch-protection checks keep matching.
+- Acceptance evidence, run in the sandbox against the pinned 1.7.7 tarball: a wrong digest fails `sha256sum -c` with exit 1 before any binary exists; the correct digest passes, the extracted binary reports 1.7.7, and it detects an invalid workflow fixture (cron `0 25 * * *`) with exit 1 while the repository's seven workflow YAMLs pass with exit 0.
+- Verification: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages exit 0; bun test tests/ 50 pass / 0 fail against the fresh export.
+
+Stage Summary: CI now runs with a read-only token and no persisted checkout credentials, and the only binary it downloads is an archive whose sha256 matches a reviewed digest before extraction, with the lint command and job name unchanged.
