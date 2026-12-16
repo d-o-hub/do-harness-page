@@ -12,6 +12,15 @@ feed parses.
 
 ### Added
 
+- Motion polish: the desktop nav's active section link carries a hairline
+  underline that scales in as the scroll spy moves between sections, the
+  primary button's arrow nudges right on hover, and the logo strip's four
+  claims reveal one after another with a 60ms stagger. All of it rides the
+  existing easing tokens, hover-pointer gates, and reduced-motion kills
+  (2026-12-16).
+
+### Added
+
 - Release automation: a release-please workflow cuts the version record
   (package.json version, v-prefixed tag, GitHub Release with notes in
   RELEASES.md) by merging a reviewed release pull request, and a PR-title

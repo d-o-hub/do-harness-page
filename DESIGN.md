@@ -163,6 +163,7 @@ diagram, and never collides with page chrome.
 | 300ms | `animate-in fade-in` row entrances (init tree) |
 | 300ms (staggered 70ms) | Hero entrance (`.enter`, CSS keyframe on first paint) |
 | 400ms | Scroll reveals (`Reveal`, IntersectionObserver release) |
+| 400ms (staggered 60ms) | Logo strip claim reveals (one `Reveal` per item) |
 | 1.4s + 0.25s delay | `.flow-dot` edge travel |
 | 9s / 24s linear, infinite | `spin-continuous` rotations (loop badges / verdict ring) |
 | 200ms | FAQ answer entrance and `::details-content` height transition |
@@ -233,6 +234,7 @@ Defined in `globals.css` under `@layer components`:
 | `.flow-signal` | modifier: the loop-back edge renders in signal colors |
 | `.flow-dot-*` | 7px signal dot with a 3px background halo, travels an edge once per activation; the span is an invisible transform-animated wrapper, the dot is `::after` |
 | `.spin-continuous-9` / `-24` | linear infinite `rotate(360deg)`; badge gated on `stage >= 0`, verdict ring always on; both `motion-reduce:animate-none` |
+| `.nav-link` | desktop nav section link; a 2px foreground hairline scales in from the left under the link the scroll observer marks `aria-current` (150ms, transform only, `transition: none` under reduced motion) |
 
 Hover transforms exist only behind `@media (hover: hover) and
 (pointer: fine)`.
@@ -247,6 +249,10 @@ Interaction feedback beyond the classes:
   moment the server hashed the piped bytes. On fetch failure it renders an
   explicit `sha256 unavailable` line pointing at `shasum -a 256`, never a
   stale or invented hash.
+- **Primary button arrow** nudges 2px right on hover (fine pointers only,
+  150ms transform, `transition: none` under reduced motion).
+- **Nav active marker**: the `.nav-link` underline rides the existing
+  scroll-spy `aria-current` state; it adds no observer and no timer.
 
 ## 9. Base layer
 

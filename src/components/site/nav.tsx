@@ -191,7 +191,7 @@ export function Nav({
                 key={l.href}
                 href={l.href}
                 aria-current={active === id ? 'true' : undefined}
-                className={`inline-flex min-h-6 items-center text-sm transition-colors duration-150 hover:text-foreground ${
+                className={`nav-link inline-flex min-h-6 items-center text-sm transition-colors duration-150 hover:text-foreground ${
                   active === id ? 'text-foreground' : 'text-muted-foreground'
                 }`}
               >
