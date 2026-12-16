@@ -32,18 +32,21 @@ const CLAIMS = [
 
 export function LogoStrip() {
   return (
-    <Reveal>
-      <section
-        aria-label="Compatible tooling"
-        className="border-y border-border bg-secondary/40"
-      >
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:gap-10 md:px-8">
-          <p className="shrink-0 text-sm text-muted-foreground">
-            Plugs into the stack you already run
-          </p>
-          <ul className="flex flex-wrap items-center gap-x-8 gap-y-4 text-muted-foreground">
-            {CLAIMS.map((c) => (
-              <li key={c.title} className="flex items-center gap-2">
+    <section
+      aria-label="Compatible tooling"
+      className="border-y border-border bg-secondary/40"
+    >
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:gap-10 md:px-8">
+        <Reveal className="shrink-0 text-sm text-muted-foreground">
+          <p>Plugs into the stack you already run</p>
+        </Reveal>
+        <ul className="flex flex-wrap items-center gap-x-8 gap-y-4 text-muted-foreground">
+          {CLAIMS.map((c, i) => (
+            <li key={c.title} className="flex items-center gap-2">
+              <Reveal
+                delay={Math.min(i * 0.06, 0.3)}
+                className="flex items-center gap-2"
+              >
                 <svg
                   role="img"
                   aria-label={c.title}
@@ -55,11 +58,11 @@ export function LogoStrip() {
                 <span className="font-mono text-[12px] leading-snug">
                   {c.label}
                 </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </Reveal>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   )
 }

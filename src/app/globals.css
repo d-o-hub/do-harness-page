@@ -170,9 +170,20 @@
     background: var(--primary);
     color: var(--primary-foreground);
   }
+  .btn-primary svg {
+    transition: transform 150ms var(--ease-out-strong);
+  }
   @media (hover: hover) and (pointer: fine) {
     .btn-primary:hover {
       background: color-mix(in oklab, var(--primary) 86%, var(--background));
+    }
+    .btn-primary:hover svg {
+      transform: translateX(2px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary svg {
+      transition: none;
     }
   }
   .btn-secondary {
@@ -238,6 +249,34 @@
   @media (hover: hover) and (pointer: fine) {
     a.chip:hover {
       border-color: color-mix(in oklab, var(--foreground) 30%, var(--border));
+    }
+  }
+
+  /* Active-section marker in the desktop nav: a hairline underline that
+     scales in under the link the scroll observer marks aria-current.
+     Transform only, and only on a state the observer already reports, so
+     no-JS and reduced-motion sessions lose nothing but the slide. */
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -4px;
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--foreground) 55%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 150ms var(--ease-out-strong);
+  }
+  .nav-link[aria-current]::after {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-link::after {
+      transition: none;
     }
   }
 

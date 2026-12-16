@@ -1273,3 +1273,17 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages exits 0; bun test tests/ 50 pass / 0 fail against the fresh export (the Atom feed parses the new dated bullets; entries without a trailing date stamp are excluded, both new entries carry one).
 
 Stage Summary: the site's version record now carries both PR #76 fixes as dated changelog entries, which the Atom feed ships, with no tag invented against the repo's no-release-tags convention.
+
+---
+Task ID: 23
+Agent: Vibe Code (Mistral)
+Task: improve the UI with animation, within the site-motion rules (tokens only, hover gates, reduced-motion kills, no new timers or observers).
+
+Work Log:
+- Read .agents/skills/site-motion/SKILL.md, DESIGN.md section 7 (Motion), and the current animated components; chose additions that ride existing infrastructure instead of adding any timer, interval, or observer.
+- Desktop nav active marker: new `.nav-link` component class in globals.css. A 2px foreground hairline (foreground mixed 55% toward transparent, no signal accent) scales in from the left under the section link the existing scroll-spy already marks aria-current. Transform-only transition, 150ms var(--ease-out-strong), transition: none under prefers-reduced-motion; no-JS and reduced-motion sessions keep the plain color marker.
+- Primary button arrow nudge: `.btn-primary svg` translates 2px right on hover, behind the @media (hover: hover) and (pointer: fine) gate like every other hover in the file, 150ms ease-out-strong, reduced-motion kill on the transition.
+- Logo strip stagger: the whole-strip Reveal became per-item Reveals (lead line, then each of the four claims with a 60ms stagger, capped at 0.3s, matching the bento cell pattern). The strip's border and background now render immediately; only the content animates.
+- Docs: DESIGN.md synced (durations table row for the 60ms stagger, `.nav-link` row in the component-class table, two bullets under interaction feedback); CHANGELOG.md Unreleased/Added entry dated 2026-12-16; worklog entry appended.
+
+Stage Summary: three small motion additions, all CSS-only on compositor-only properties, reusing the existing scroll-spy state and Reveal component; zero new timers, observers, or dependencies.
