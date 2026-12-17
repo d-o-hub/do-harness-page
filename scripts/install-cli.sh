@@ -17,12 +17,37 @@
 #   version (a leading v is ignored), so a broken override cannot
 #   silently run another release.
 #
+# Supply chain: the default installer URL is a full upstream commit, and
+# the downloaded shell file is verified against a pinned SHA-256 BEFORE it
+# is executed, so a moved or tampered installer cannot run here. The
+# binary itself still comes from the newest published release tag by
+# default (or from DO_HARNESS_VERSION when it is set), and the download
+# retries stay bounded — an integrity mismatch is just another retryable
+# attempt failure, and a failed check never appends to GITHUB_PATH.
+#
 # DO_HARNESS_VERSION pins a release (empty means the newest published tag,
 # the installer's own default). DO_HARNESS_INSTALL_URL overrides the
-# installer location for tests.
+# installer location for tests and MUST be paired with
+# DO_HARNESS_INSTALL_SHA256, because the pinned digest only describes the
+# pinned URL. DO_HARNESS_INSTALL_SHA256 without a URL override re-pins the
+# digest (the tests use it to trust their fixture installer).
+#
+# Updating the installer independently of the binary: review the new
+# upstream commit, then set both values in this file together —
+#
+#   INSTALL_COMMIT=<full sha of d-o-hub/do-harness>
+#   curl -fsSL "https://raw.githubusercontent.com/d-o-hub/do-harness/$INSTALL_COMMIT/scripts/install.sh" | sha256sum
+#
+# and copy the URL (with the new commit) and the digest into
+# INSTALL_PINNED_URL / INSTALL_PINNED_SHA256 below. Never update one
+# without the other: a URL whose digest was not recomputed, or a digest
+# for a URL that changed, fails closed on the integrity check.
 set -u
 
-INSTALL_URL="${DO_HARNESS_INSTALL_URL:-https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh}"
+INSTALL_COMMIT="f3197b5885ee3fe7fe3c1e8aca88d01587d699b8"
+INSTALL_PINNED_URL="https://raw.githubusercontent.com/d-o-hub/do-harness/$INSTALL_COMMIT/scripts/install.sh"
+INSTALL_PINNED_SHA256="6d0ba39e9954632609663d3d47d6188df5c61050cbd281625ffadbe2f509d811"
+INSTALL_URL="${DO_HARNESS_INSTALL_URL:-$INSTALL_PINNED_URL}"
 ATTEMPTS="${DO_HARNESS_INSTALL_ATTEMPTS:-3}"
 DELAY="${DO_HARNESS_INSTALL_DELAY:-5}"
 BIN="$HOME/.local/bin/do-harness"
@@ -44,6 +69,19 @@ case "$DELAY" in
     ;;
 esac
 
+EXPECTED_SHA256="${DO_HARNESS_INSTALL_SHA256:-}"
+if [ -z "$EXPECTED_SHA256" ]; then
+  if [ "$INSTALL_URL" != "$INSTALL_PINNED_URL" ]; then
+    echo "install-cli.sh: DO_HARNESS_INSTALL_URL was overridden; pair it with DO_HARNESS_INSTALL_SHA256, because the pinned digest only describes the pinned URL" >&2
+    exit 2
+  fi
+  EXPECTED_SHA256="$INSTALL_PINNED_SHA256"
+fi
+if [ "${#EXPECTED_SHA256}" -ne 64 ] || [ -n "$(printf '%s' "$EXPECTED_SHA256" | tr -d '0-9a-f')" ]; then
+  echo "install-cli.sh: DO_HARNESS_INSTALL_SHA256 must be 64 lowercase hex digits" >&2
+  exit 2
+fi
+
 TMP="$(mktemp)" || exit 2
 trap 'rm -f "$TMP"' EXIT
 
@@ -58,11 +96,18 @@ while [ "$ATTEMPT" -le "$ATTEMPTS" ]; do
     REASON="downloading $INSTALL_URL failed"
   elif [ ! -s "$TMP" ]; then
     REASON="the installer download was empty"
-  elif [ -n "${DO_HARNESS_VERSION:-}" ]; then
-    DO_HARNESS_VERSION="$DO_HARNESS_VERSION" sh "$TMP" ||
-      REASON="the installer exited nonzero"
+  elif ! ACTUAL_SHA256="$(sha256sum "$TMP" 2>/dev/null)"; then
+    REASON="the installer SHA-256 could not be computed"
   else
-    sh "$TMP" || REASON="the installer exited nonzero"
+    ACTUAL_SHA256="${ACTUAL_SHA256%%[!0-9a-f]*}"
+    if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+      REASON="the installer download failed its SHA-256 check (got ${ACTUAL_SHA256:-none}, expected $EXPECTED_SHA256)"
+    elif [ -n "${DO_HARNESS_VERSION:-}" ]; then
+      DO_HARNESS_VERSION="$DO_HARNESS_VERSION" sh "$TMP" ||
+        REASON="the installer exited nonzero"
+    else
+      sh "$TMP" || REASON="the installer exited nonzero"
+    fi
   fi
 
   VERSION_OUTPUT=""
