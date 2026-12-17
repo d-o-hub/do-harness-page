@@ -19,6 +19,11 @@ feed parses.
   existing easing tokens, hover-pointer gates, and reduced-motion kills
   (2026-12-16).
 
+- CI hardening: the verify job now runs with `contents: read` and no
+  persisted checkout credentials, and actionlint is installed from a
+  tarball whose sha256 is checked against a reviewed digest before the
+  binary is extracted (2026-12-16).
+
 ### Added
 
 - Release automation: a release-please workflow cuts the version record
