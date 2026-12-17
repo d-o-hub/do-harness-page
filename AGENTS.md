@@ -73,10 +73,11 @@ to a replacement through a documented pull request instead.
   anchor link has a target id. Keep it in sync when a gate changes.
 - `.github/workflows/verify.yml` — the do-harness gate as a first-class
   workflow: installs the CLI from the latest upstream release through
-  `scripts/install-cli.sh`, which retries a transient download or install
-  failure a bounded number of times and prints the resolved version (the
-  `DO_HARNESS_VERSION` repo variable pins an override while a release
-  misbehaves), then runs `scripts/qa-e2e.sh` — the strict verification
+  `scripts/install-cli.sh`, which verifies the downloaded installer
+  against a pinned SHA-256 before executing it, retries a transient
+  download or install failure a bounded number of times and prints the
+  resolved version (the `DO_HARNESS_VERSION` repo variable pins an
+  override while a release misbehaves), then runs `scripts/qa-e2e.sh` — the strict verification
   set plus the Lighthouse CWV budget audit (`QA_PERF=1`) — against the
   standalone build. The
   job name is unchanged from its ci.yml days so branch-protection

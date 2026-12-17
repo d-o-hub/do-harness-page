@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,6 +13,7 @@ interface Fixture {
   home: string;
   state: string;
   githubPath: string;
+  installerSha256: string;
   env: NodeJS.ProcessEnv;
 }
 
@@ -70,11 +72,14 @@ function makeFixture(opts: { curlFailures?: number; installBinary?: boolean; bin
   );
   chmodSync(curl, 0o755);
 
+  const installerSha256 = createHash("sha256").update(readFileSync(installer)).digest("hex");
+
   return {
     dir,
     home,
     state,
     githubPath,
+    installerSha256,
     env: {
       ...process.env,
       PATH: `${bin}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
@@ -82,6 +87,7 @@ function makeFixture(opts: { curlFailures?: number; installBinary?: boolean; bin
       GITHUB_PATH: githubPath,
       FIXTURE_STATE: state,
       DO_HARNESS_INSTALL_DELAY: "0",
+      DO_HARNESS_INSTALL_SHA256: installerSha256,
     } as unknown as NodeJS.ProcessEnv,
   };
 }
@@ -167,6 +173,66 @@ describe("scripts/install-cli.sh", () => {
     expect(r.stderr).toContain("did not answer --version");
     expect(r.stderr).toContain("after 3 attempt(s)");
     expect(countLines(path.join(fx.state, "curl.log"))).toBe(3);
+    rmSync(fx.dir, { recursive: true, force: true });
+  });
+
+  it("never executes a changed installer whose digest does not match the pinned one", () => {
+    const fx = makeFixture();
+    const marker = path.join(fx.dir, "changed-marker");
+    writeFileSync(
+      path.join(fx.dir, "install.sh"),
+      ["#!/bin/sh", `printf 'tampered\\n' >> "${marker}"`, "exit 0"].join("\n"),
+    );
+    const r = runScript(fx);
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("SHA-256 check");
+    expect(r.stderr).toContain("after 3 attempt(s)");
+    expect(countLines(path.join(fx.state, "curl.log"))).toBe(3);
+    expect(countLines(path.join(fx.state, "installer.log"))).toBe(0);
+    expect(existsSync(marker)).toBe(false);
+    expect(existsSync(path.join(fx.home, ".local", "bin", "do-harness"))).toBe(false);
+    expect(readFileSync(fx.githubPath, "utf8")).toBe("");
+    rmSync(fx.dir, { recursive: true, force: true });
+  });
+
+  it("accepts a valid installer in the latest and the pinned binary cases", () => {
+    const latest = makeFixture({ binaryVersion: "0.0.0-fixture" });
+    const latestRun = runScript(latest);
+    expect(latestRun.status).toBe(0);
+    expect(latestRun.stdout).toContain("do-harness 0.0.0-fixture");
+    rmSync(latest.dir, { recursive: true, force: true });
+
+    const pinned = makeFixture({ binaryVersion: "9.9.9" });
+    const pinnedRun = runScript(pinned, { DO_HARNESS_VERSION: "v9.9.9" });
+    expect(pinnedRun.status).toBe(0);
+    expect(pinnedRun.stdout).toContain("do-harness 9.9.9");
+    rmSync(pinned.dir, { recursive: true, force: true });
+  });
+
+  it("requires a digest when the installer URL is overridden and downloads nothing otherwise", () => {
+    const fx = makeFixture();
+    const env = { ...fx.env } as Record<string, string | undefined>;
+    delete env.DO_HARNESS_INSTALL_SHA256;
+    const r = spawnSync("bash", [SCRIPT], {
+      env: {
+        ...env,
+        DO_HARNESS_INSTALL_URL: "https://example.invalid/install.sh",
+      } as unknown as NodeJS.ProcessEnv,
+      encoding: "utf8",
+      timeout: 20_000,
+    });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("pair it with DO_HARNESS_INSTALL_SHA256");
+    expect(countLines(path.join(fx.state, "curl.log"))).toBe(0);
+    rmSync(fx.dir, { recursive: true, force: true });
+  });
+
+  it("rejects a digest override that is not 64 lowercase hex digits", () => {
+    const fx = makeFixture();
+    const r = runScript(fx, { DO_HARNESS_INSTALL_SHA256: "deadbeef" });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("64 lowercase hex digits");
+    expect(countLines(path.join(fx.state, "curl.log"))).toBe(0);
     rmSync(fx.dir, { recursive: true, force: true });
   });
 });

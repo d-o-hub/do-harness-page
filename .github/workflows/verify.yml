@@ -28,11 +28,12 @@ jobs:
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium firefox
 
-      # Latest release by default: the installer at upstream main resolves
-      # the newest published tag, so the gate always exercises the version
-      # the page itself advertises. Set the DO_HARNESS_VERSION repo variable
-      # to pin an override while a release misbehaves; the resolved version
-      # is printed in the job log either way.
+      # Latest release by default: the pinned installer (a reviewed upstream
+      # commit, SHA-256 verified before it executes) resolves the newest
+      # published tag, so the gate always exercises the version the page
+      # itself advertises. Set the DO_HARNESS_VERSION repo variable to pin
+      # an override while a release misbehaves; the resolved version is
+      # printed in the job log either way.
       #
       # scripts/install-cli.sh retries a transient download or install
       # failure with a bounded backoff, so a network hiccup cannot skip the
