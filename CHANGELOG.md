@@ -3,6 +3,81 @@
 Release-please inserts versioned notes above the dated website updates.
 Engineering history lives in [worklog.md](worklog.md).
 
+## [1.1.0](https://github.com/d-o-hub/do-harness-page/compare/v1.0.0...v1.1.0) (2026-12-18)
+
+
+### Features
+
+* adoption and compliance chip links, hero command deck, llms.txt footer link ([#47](https://github.com/d-o-hub/do-harness-page/issues/47)) ([60e9c86](https://github.com/d-o-hub/do-harness-page/commit/60e9c86643634a84348127ec3e695a2b6a970c6c))
+* animate nav marker, button arrows, and logo strip reveals ([#80](https://github.com/d-o-hub/do-harness-page/issues/80)) ([ee3c06d](https://github.com/d-o-hub/do-harness-page/commit/ee3c06d9b3915e2e8a70d539df17b3acd9afc6a3))
+* CI workflow, JSON-LD, branded 404, security headers; untrack sandbox artifacts ([84b1f56](https://github.com/d-o-hub/do-harness-page/commit/84b1f56c9b66a4ed94536ad39b92c335df27794f))
+* dedicated do-harness verify workflow on latest release ([#48](https://github.com/d-o-hub/do-harness-page/issues/48)) ([ebfe741](https://github.com/d-o-hub/do-harness-page/commit/ebfe7414ca2acb6039a916e99e980cc2489b294f))
+* FAQ section, expanded e2e coverage, responsive and a11y fixes ([#27](https://github.com/d-o-hub/do-harness-page/issues/27)) ([ddfc2f4](https://github.com/d-o-hub/do-harness-page/commit/ddfc2f4fd9317ef40ffb20606a0c34bfa6aeeb37))
+* **hero:** add subtle radial gradient background using signal-tint token ([9b2b9bd](https://github.com/d-o-hub/do-harness-page/commit/9b2b9bdf4f8f3b753e5072b8ffbac442b5664c4a))
+* icon set, web manifest, changelog feed, seo sensor, FAQ and scroll-driven motion ([482fa6e](https://github.com/d-o-hub/do-harness-page/commit/482fa6e8d851142535224876253cc163344fb5cf))
+* interactive verdict explainer in the thesis section ([#49](https://github.com/d-o-hub/do-harness-page/issues/49)) ([9b615f9](https://github.com/d-o-hub/do-harness-page/commit/9b615f95583dce2da9cbd21f4b2b1edf1187c500))
+* label the atom feed and site meta as the website surface ([#57](https://github.com/d-o-hub/do-harness-page/issues/57)) ([20d17ee](https://github.com/d-o-hub/do-harness-page/commit/20d17ee4ac8c2572200d24cee74e95a6f3082449))
+* latest run per gate on the verify page ([94af71e](https://github.com/d-o-hub/do-harness-page/commit/94af71e5e794a90e389ff988aa63e048de62f325))
+* live install.sh sha256 on the shell install row - the trust loop closes ([68daa8c](https://github.com/d-o-hub/do-harness-page/commit/68daa8c9ca89cdecfe09b8fcec67a4c67ffd4eb7))
+* llms.txt, mobile menu focus trap, contrast and forced-colors support ([#29](https://github.com/d-o-hub/do-harness-page/issues/29)) ([6055545](https://github.com/d-o-hub/do-harness-page/commit/605554558eefe22b72b564829c4446654fd3089d))
+* metrics dashboard page for pr throughput and gate health ([#51](https://github.com/d-o-hub/do-harness-page/issues/51)) ([2fc7320](https://github.com/d-o-hub/do-harness-page/commit/2fc732075d9fd8e5d9a35e81f61dd0e3e100e935))
+* metrics page measures the do-harness repository ([#56](https://github.com/d-o-hub/do-harness-page/issues/56)) ([4377dc8](https://github.com/d-o-hub/do-harness-page/commit/4377dc82a22043a73ae6ad6571c058deae4818eb))
+* performance budgets in CI via QA_PERF=1 ([#32](https://github.com/d-o-hub/do-harness-page/issues/32)) ([6b58f08](https://github.com/d-o-hub/do-harness-page/commit/6b58f084b6d805968cc5aec69fa9e78ee4fb88dc))
+* polish releases and add scroll progress ([#86](https://github.com/d-o-hub/do-harness-page/issues/86)) ([13a4773](https://github.com/d-o-hub/do-harness-page/commit/13a477320dad9e5f942df9058e81cdaa95b8d1d4))
+* pr loop measures from do-harness metrics pr on the metrics page ([#54](https://github.com/d-o-hub/do-harness-page/issues/54)) ([1985632](https://github.com/d-o-hub/do-harness-page/commit/1985632ec529d0cf14e3943b06389cb590fd9f80))
+* pr loop trend recorded across deploy pages runs ([#60](https://github.com/d-o-hub/do-harness-page/issues/60)) ([60bac9c](https://github.com/d-o-hub/do-harness-page/commit/60bac9cedf0505d7a644d9bc3b3231b2739f8b24))
+* product release feed link plus a repo-target naming gate ([#58](https://github.com/d-o-hub/do-harness-page/issues/58)) ([9c22049](https://github.com/d-o-hub/do-harness-page/commit/9c2204923f239f60ce2f5e8b10c2ba5585e568d7))
+* release line in Install section; CHANGELOG; archive one-off scripts ([#16](https://github.com/d-o-hub/do-harness-page/issues/16)) ([9c9568c](https://github.com/d-o-hub/do-harness-page/commit/9c9568c377a79b1b508b1c1579fa9796efd8e9ab))
+* schema enrichment, llms-full.txt, AI crawler entries, security.txt ([#30](https://github.com/d-o-hub/do-harness-page/issues/30)) ([5353b09](https://github.com/d-o-hub/do-harness-page/commit/5353b09af58f3a02b2f9e0c66cc3bf4bb26d67dc))
+* scrollspy nav, three state theme toggle, on page changelog strip ([#50](https://github.com/d-o-hub/do-harness-page/issues/50)) ([906923b](https://github.com/d-o-hub/do-harness-page/commit/906923b12e47320f4b11c332653616cf295b925a))
+* static export target for GitHub Pages ([813c021](https://github.com/d-o-hub/do-harness-page/commit/813c021a65d7252a051890e4e4aa5c6e11bd0745))
+* surface upstream do-harness releases in the homepage strip ([#52](https://github.com/d-o-hub/do-harness-page/issues/52)) ([47961ed](https://github.com/d-o-hub/do-harness-page/commit/47961edba46ac4cb5b160cda3f2cb7839a8623fb))
+* track the latest do-harness release on the page ([7b13692](https://github.com/d-o-hub/do-harness-page/commit/7b13692340d63e180740c606b3eaa8afb87f8b14))
+* track upstream main and redeploy the page within one 15-minute poll cycle ([#36](https://github.com/d-o-hub/do-harness-page/issues/36)) ([ab6e362](https://github.com/d-o-hub/do-harness-page/commit/ab6e362be1159271f7f02079fb3d37874354ff87))
+* verdict-tinted compliance cell spans two columns in the bento grid ([#44](https://github.com/d-o-hub/do-harness-page/issues/44)) ([0855ebc](https://github.com/d-o-hub/do-harness-page/commit/0855ebcc69af2abe8a55e0d30ae620b3ade1572e))
+* verify page documenting the gates this repo runs ([#53](https://github.com/d-o-hub/do-harness-page/issues/53)) ([9060542](https://github.com/d-o-hub/do-harness-page/commit/906054209471890f6f1b5d5f5a933ab4dc27a5ad))
+* windows install row; unify exit code 2 copy with upstream readme ([#46](https://github.com/d-o-hub/do-harness-page/issues/46)) ([26adcbd](https://github.com/d-o-hub/do-harness-page/commit/26adcbd233254d08fbc244c3033508aaac645d6f))
+* wire local hook gate to sensor pack; pin CI do-harness to v0.8.0 ([#45](https://github.com/d-o-hub/do-harness-page/issues/45)) ([ff0a138](https://github.com/d-o-hub/do-harness-page/commit/ff0a138f4488a407535412cec105b08444957ae0))
+
+
+### Bug Fixes
+
+* **a11y:** destructive-ink token for AA contrast on destructive tints ([9137f2e](https://github.com/d-o-hub/do-harness-page/commit/9137f2e15b412a381531ce4d1dd3c60899058a81))
+* align page claims with do-harness reality ([463efed](https://github.com/d-o-hub/do-harness-page/commit/463efed81ea70bfef3b90522185e5b875391a769))
+* archived Task 18 probe runs again, import path corrected ([#28](https://github.com/d-o-hub/do-harness-page/issues/28)) ([1b3b721](https://github.com/d-o-hub/do-harness-page/commit/1b3b7212fb0f22aff453b3b5ad6ed3ca731c9cef))
+* **ci:** bun ecosystem for dependabot, drop unused sharp, react-hooks rule pin ([040c882](https://github.com/d-o-hub/do-harness-page/commit/040c882ad9b959965a74e4b81a7cd6584c476b8b))
+* **ci:** retry the do-harness CLI install in the gate ([#75](https://github.com/d-o-hub/do-harness-page/issues/75)) ([061ca8f](https://github.com/d-o-hub/do-harness-page/commit/061ca8fd69e2db06c9caa43670223083b83caf91))
+* critique pass - install trust, SSR proof states, exit-code vocabulary, play-once motion, 11px kickers ([0462f5d](https://github.com/d-o-hub/do-harness-page/commit/0462f5d1e373734e28cdc29e54caabc3cc89023b))
+* hand Lighthouse a real DevTools port in the perf sensor ([#33](https://github.com/d-o-hub/do-harness-page/issues/33)) ([729a5b5](https://github.com/d-o-hub/do-harness-page/commit/729a5b59a9eabd7f38745af28fefc9cd0b2e3373))
+* latest runs shows the most recent completed run per gate ([01f34c8](https://github.com/d-o-hub/do-harness-page/commit/01f34c865b70007378a64f483ac19342a27e5fbc))
+* make the port pin non-fatal + worklog task 24 (sandbox green, deploy gateway is the failure) ([ba8a1a2](https://github.com/d-o-hub/do-harness-page/commit/ba8a1a2642ac83fdda446bdbf50c879b919124b0))
+* **metrics:** cap PR fetch at 30 items to stay under Next.js cache limit ([#84](https://github.com/d-o-hub/do-harness-page/issues/84)) ([9b2b9bd](https://github.com/d-o-hub/do-harness-page/commit/9b2b9bdf4f8f3b753e5072b8ffbac442b5664c4a))
+* move the deploy runtime off :3000 (FORCE_PORT=4000 + Caddyfile pair) - FC EADDRINUSE defense ([b2fac04](https://github.com/d-o-hub/do-harness-page/commit/b2fac041c3e38cfc253e252ed2cdfde04d1d332d))
+* nav current-page marker and the metrics-history restore gate ([#76](https://github.com/d-o-hub/do-harness-page/issues/76)) ([35653bd](https://github.com/d-o-hub/do-harness-page/commit/35653bd7931fbaa9373172779c417f5e82bb875a))
+* **pages:** serve assets from the c/ prefix to dodge poisoned 404 cache ([25ef96c](https://github.com/d-o-hub/do-harness-page/commit/25ef96cac394b1928139253e622f0a1ea24bdff8))
+* perf audit cleanup waits for chromium exit before removing its profile ([#73](https://github.com/d-o-hub/do-harness-page/issues/73)) ([a5f7b04](https://github.com/d-o-hub/do-harness-page/commit/a5f7b04f372642f212df019182ea87a4ed2195e9))
+* polish pass - text-pretty on flagged prose, 65ch compliance measure, claim-bearing trust bar, theme-toggle label ([07be341](https://github.com/d-o-hub/do-harness-page/commit/07be3414083ebcc2ff7c55573e7b1377e41194ef))
+* pr-loop history on a branch and gh repo scoping in upstream-release ([187214e](https://github.com/d-o-hub/do-harness-page/commit/187214eec4a7fb3cd48078ed5d8ba9cd8142c110))
+* publish.sh pkill must match both standalone invocation styles ([1b7bd49](https://github.com/d-o-hub/do-harness-page/commit/1b7bd49852f18c874fd941b4ccfc11c74384ba35))
+* **qa:** require the full verification set and an owned, ready preview server ([#72](https://github.com/d-o-hub/do-harness-page/issues/72)) ([#74](https://github.com/d-o-hub/do-harness-page/issues/74)) ([ef78f34](https://github.com/d-o-hub/do-harness-page/commit/ef78f346a8a4020e5312dd98486125a22afa6c39))
+* **release:** share CHANGELOG.md with the feed and retry actionlint downloads ([32632cd](https://github.com/d-o-hub/do-harness-page/commit/32632cd7559354bdcbded139d9489e8a3d27b929))
+* restore the db:push contract the deploy pipeline requires ([28d2d32](https://github.com/d-o-hub/do-harness-page/commit/28d2d32bfc0965a6e4eea454bc1ed8333881b29d))
+* restore typecheck baseline after manifest-pruned node_modules ([4407dbb](https://github.com/d-o-hub/do-harness-page/commit/4407dbb727745437d98c3eb160f8e9214c4b7d77))
+* single-source the e2e sweep port from do-harness.toml, scope server cleanup to its own process group ([#22](https://github.com/d-o-hub/do-harness-page/issues/22)) ([93df003](https://github.com/d-o-hub/do-harness-page/commit/93df003673d36369c37344e50560f84231e0e904))
+* split pages build/deploy jobs and retry the deploy step ([#35](https://github.com/d-o-hub/do-harness-page/issues/35)) ([7d826ae](https://github.com/d-o-hub/do-harness-page/commit/7d826aeb3549b2054d6655b12174b4fa427c85df))
+* subpage home links under the pages basePath plus a full link audit ([#55](https://github.com/d-o-hub/do-harness-page/issues/55)) ([98aa22d](https://github.com/d-o-hub/do-harness-page/commit/98aa22de0fc272791990efdb7bbab2cacae5df4a))
+* wait for pages artifact listing before deploy-pages ([#34](https://github.com/d-o-hub/do-harness-page/issues/34)) ([b851b74](https://github.com/d-o-hub/do-harness-page/commit/b851b74c201adb6d4f3ece0f5bb8e11bfec94848))
+
+
+### Performance Improvements
+
+* optimize pass - remove framer-motion, flow-dot rides transform - page JS -17% (208.7 to 172.5 KB gzip) ([aa55b24](https://github.com/d-o-hub/do-harness-page/commit/aa55b24bb0b852758b6f39fc63c3df70782b1c4b))
+
+
+### Reverts
+
+* drop the c/ assetPrefix mirror - the 404s were a probe bug ([2c1749d](https://github.com/d-o-hub/do-harness-page/commit/2c1749dbd040b68a322c8e1306baaf365dc22f03))
+
 ## [Website updates](https://d-o-hub.github.io/do-harness-page/feed.xml)
 
 ### Added
