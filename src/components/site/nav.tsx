@@ -274,6 +274,7 @@ export function Nav({
           </div>
         </div>
       )}
+      <span className="scroll-progress" aria-hidden="true" />
     </header>
   )
 }

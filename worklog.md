@@ -1300,3 +1300,16 @@ Work Log:
 - Verification: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build:pages exit 0; bun test tests/ 50 pass / 0 fail against the fresh export.
 
 Stage Summary: CI now runs with a read-only token and no persisted checkout credentials, and the only binary it downloads is an archive whose sha256 matches a reviewed digest before extraction, with the lint command and job name unchanged.
+
+---
+Task ID: 25
+Agent: Vibe Code (Mistral)
+Task: implement the remaining site improvements before the release PR: shared release data, releases strip polish, and a CSS scroll progress indicator.
+
+Work Log:
+- Added src/lib/releases.ts and moved the upstream release list fetch there. The homepage now uses one fetch for both the install version and ReleasesStrip, filters drafts and prereleases, accepts empty release bodies, and passes the list as a prop. The strip labels the first release latest and renders a Read release notes link when no features are parsed.
+- Added .scroll-progress to the sticky nav and globals.css. It is a 2px neutral foreground hairline driven by animation-timeline: scroll(root), with no JS timers or observers. It renders only under html.js, scroll-timeline support, and prefers-reduced-motion: no-preference.
+- DESIGN.md and CHANGELOG.md updated.
+- Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build and bun run build:pages exit 0; bun test tests/ 54 pass / 0 fail; out/index.html carries data-release-version="v0.12.0", the latest label, and the scroll-progress hook. The full browser sweep remains CI's job.
+
+Stage Summary: the homepage now uses one release API call, the releases strip identifies the latest release and degrades cleanly when features are unavailable, and the nav has a reduced-motion-safe CSS scroll progress indicator.

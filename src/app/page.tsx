@@ -12,6 +12,7 @@ import { Faq } from '@/components/site/faq'
 import { Cta } from '@/components/site/cta'
 import { ReleasesStrip } from '@/components/site/releases-strip'
 import { Footer } from '@/components/site/footer'
+import { getReleases } from '@/lib/releases'
 
 export const metadata: Metadata = {
   alternates: {
@@ -22,7 +23,6 @@ export const metadata: Metadata = {
 
 const REPO_API = 'https://api.github.com/repos/d-o-hub/do-harness'
 const REPO_URL = 'https://github.com/d-o-hub/do-harness'
-const RELEASES_API = 'https://api.github.com/repos/d-o-hub/do-harness/releases/latest'
 const MAIN_COMMIT_API = 'https://api.github.com/repos/d-o-hub/do-harness/commits/main'
 const INSTALL_SCRIPT_URL =
   'https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh'
@@ -89,36 +89,6 @@ async function getStars(): Promise<number | null> {
 }
 
 /**
- * Tag of the latest published do-harness release (v<digits>.<digits>.<digits>).
- * Same source, token lift, and 1h revalidate as the star count. null on any
- * failure: the Source install method degrades to the versionless "current
- * release" wording instead of a stale or invented tag. The rendered
- * data-release-version attribute is the state the upstream-release workflow
- * compares against, so a build that could not resolve the tag reads as a
- * page that lags the release and gets redeployed.
- */
-async function getLatestRelease(): Promise<string | null> {
-  try {
-    const token = process.env.GITHUB_TOKEN
-    const res = await fetch(RELEASES_API, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      next: { revalidate: 3600 },
-    })
-    if (!res.ok) return null
-    const data = (await res.json()) as { tag_name?: unknown }
-    return typeof data.tag_name === 'string' &&
-      /^v\d+\.\d+\.\d+$/.test(data.tag_name)
-      ? data.tag_name
-      : null
-  } catch {
-    return null
-  }
-}
-
-/**
  * HEAD commit SHA of do-harness main. Same source, token lift, and 1h
  * revalidate as the star count. null on any failure. The rendered
  * data-upstream-commit attribute is the second state the upstream-release
@@ -175,13 +145,14 @@ async function getInstallScriptChecksum(): Promise<{
 }
 
 export default async function Home() {
-  const [stars, scriptChecksum, latestVersion, upstreamCommit] =
+  const [stars, scriptChecksum, releases, upstreamCommit] =
     await Promise.all([
       getStars(),
       getInstallScriptChecksum(),
-      getLatestRelease(),
+      getReleases(),
       getUpstreamMainSha(),
     ])
+  const latestVersion = releases[0]?.tag ?? null
   const structuredData = {
     ...jsonLd,
     ...(latestVersion ? { softwareVersion: latestVersion.slice(1) } : {}),
@@ -215,7 +186,7 @@ export default async function Home() {
         <Faq />
         <Cta />
       </main>
-      <ReleasesStrip />
+      <ReleasesStrip releases={releases} />
       <Footer />
     </div>
   )

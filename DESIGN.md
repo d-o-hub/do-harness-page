@@ -170,6 +170,7 @@ diagram, and never collides with page chrome.
 | 2200ms | `STAGE_MS` stage advance (use-loop-stage.ts) |
 | 6000ms | `RESUME_MS` pinned-stage resume |
 | scroll-linked | `#how` connector draw-in (`animation-timeline: view()`, `entry 10%` to `entry 60%`) |
+| scroll-linked | nav scroll progress (`animation-timeline: scroll(root)`); hidden for no-JS, unsupported browsers, and reduced motion |
 
 ### Non-negotiable guards
 
@@ -235,6 +236,7 @@ Defined in `globals.css` under `@layer components`:
 | `.flow-dot-*` | 7px signal dot with a 3px background halo, travels an edge once per activation; the span is an invisible transform-animated wrapper, the dot is `::after` |
 | `.spin-continuous-9` / `-24` | linear infinite `rotate(360deg)`; badge gated on `stage >= 0`, verdict ring always on; both `motion-reduce:animate-none` |
 | `.nav-link` | desktop nav section link; a 2px foreground hairline scales in from the left under the link the scroll observer marks `aria-current` (150ms, transform only, `transition: none` under reduced motion) |
+| `.scroll-progress` | sticky-nav 2px foreground hairline; CSS root scroll progress, hidden without JS, scroll-timeline support, or when reduced motion is requested |
 
 Hover transforms exist only behind `@media (hover: hover) and
 (pointer: fine)`.
