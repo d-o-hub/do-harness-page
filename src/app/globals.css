@@ -280,6 +280,32 @@
     }
   }
 
+  .scroll-progress {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .js .scroll-progress {
+        display: block;
+        position: absolute;
+        inset-inline: 0;
+        bottom: -1px;
+        height: 2px;
+        pointer-events: none;
+        background: color-mix(in oklab, var(--foreground) 55%, transparent);
+        transform: scaleX(0);
+        transform-origin: left;
+        animation: scroll-progress linear both;
+        animation-timeline: scroll(root);
+      }
+      @keyframes scroll-progress {
+        to {
+          transform: scaleX(1);
+        }
+      }
+    }
+  }
+
   /* Command row: real, copyable shell input, not a fake screenshot. */
   .cmd {
     font-family: var(--font-mono);

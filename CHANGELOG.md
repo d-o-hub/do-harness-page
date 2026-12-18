@@ -12,6 +12,14 @@ feed parses.
 
 ### Added
 
+- Releases: the homepage shares one upstream release fetch between the
+  install version and the releases strip, labels the newest release, and
+  links releases without parsed features to their notes (2026-12-18).
+
+- Navigation: the sticky nav now has a CSS-only scroll progress hairline.
+  It uses a neutral foreground token and stays hidden in no-JS sessions,
+  unsupported browsers, and reduced-motion sessions (2026-12-18).
+
 - Motion polish: the desktop nav's active section link carries a hairline
   underline that scales in as the scroll spy moves between sections, the
   primary button's arrow nudges right on hover, and the logo strip's four
