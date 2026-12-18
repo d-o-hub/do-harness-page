@@ -17,7 +17,16 @@ const DELAY = (s: number) => ({ '--enter-delay': `${s}s` }) as React.CSSProperti
 export function Hero() {
   return (
     <section aria-labelledby="hero-heading" className="relative overflow-hidden">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-5 pb-16 pt-14 md:px-8 md:pt-20 lg:grid-cols-12 lg:gap-8 lg:pb-24">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 50% at 50% -20%, var(--signal-tint) 0%, transparent 70%)',
+          opacity: 0.6,
+        }}
+      />
+      <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-5 pb-16 pt-14 md:px-8 md:pt-20 lg:grid-cols-12 lg:gap-8 lg:pb-24">
         <div className="enter lg:col-span-7">
           <h1
             id="hero-heading"

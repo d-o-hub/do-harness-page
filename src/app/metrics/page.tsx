@@ -19,14 +19,16 @@ export const metadata: Metadata = {
    revalidate 3600, and any failure degrades to an explicit
    "unavailable" state instead of a stale or invented value.
 
-   Sources: the 100 most recently created pull requests (merged ones
+   Sources: the 30 most recently created pull requests (merged ones
    feed the throughput numbers) and the last 30 completed runs of
    each gate workflow. Wall clock durations include queue time,
    because the runs API exposes started and updated timestamps only.
+   per_page is capped at 30 because the full PR object payload exceeds
+   the 2MB Next.js data cache limit at 100 items.
 ----------------------------------------------------------------- */
 
 const REPO = 'd-o-hub/do-harness'
-const CLOSED_PRS_API = `https://api.github.com/repos/${REPO}/pulls?state=closed&per_page=100`
+const CLOSED_PRS_API = `https://api.github.com/repos/${REPO}/pulls?state=closed&per_page=30`
 const RUNS_API = (workflow: string) =>
   `https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/runs?per_page=30`
 
@@ -367,8 +369,8 @@ export default async function MetricsPage() {
             />
             <StatCard
               label="Window"
-              value="100 PRs"
-              note="the 100 most recently created pull requests"
+              value="30 PRs"
+              note="the 30 most recently created pull requests"
             />
           </div>
           {throughput && (
