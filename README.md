@@ -47,8 +47,9 @@ design records; keep both in sync with the page.
   checklist and the post-deploy verification.
 - Releases: release-please accumulates merged conventional PR titles into
   a release pull request; merging it tags `v<version>`, bumps
-  `package.json`, and publishes the GitHub Release (notes in
-  `RELEASES.md`).
+  `package.json`, and publishes the GitHub Release. Release notes go
+  into [CHANGELOG.md](CHANGELOG.md). Add dated site updates under
+  Website updates for the Atom feed.
 - Standalone server: `bun run build && bun run start`. Works on any
   Node 18+ runtime; bun is not required to serve.
 

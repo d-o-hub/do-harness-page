@@ -1313,3 +1313,16 @@ Work Log:
 - Verification in sandbox: bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun run build and bun run build:pages exit 0; bun test tests/ 54 pass / 0 fail; out/index.html carries data-release-version="v0.12.0", the latest label, and the scroll-progress hook. The full browser sweep remains CI's job.
 
 Stage Summary: the homepage now uses one release API call, the releases strip identifies the latest release and degrades cleanly when features are unavailable, and the nav has a reduced-motion-safe CSS scroll progress indicator.
+
+Task ID: 26
+Agent: Codex
+Task: Consolidate website release notes and diagnose CI download failures.
+
+Work Log:
+- Traced the CI and Pages failures on 13a4773 to GitHub connection failures. CI passed on rerun.
+- Added bounded actionlint download retries and retained the SHA-256 check.
+- Configured release-please to write CHANGELOG.md and limited Atom parsing to Website updates.
+- Tested the release-please 17.13.1 updater with the notes from #85 and a subsequent version. All 71 feed entries survived both insertions.
+- Passed actionlint, lint, typecheck, repo-target audit, standalone build, Pages export and 56 tests.
+
+Stage Summary: Review the regenerated release diff after this change lands on main.

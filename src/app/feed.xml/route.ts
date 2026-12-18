@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { parseChangelog, type Entry } from '../../lib/changelog'
 
 /* Build-time Atom feed derived from CHANGELOG.md. One entry per dated
    bullet; bullets without a trailing (YYYY-MM-DD) stamp are excluded
@@ -23,39 +24,6 @@ function escapeXml(text: string): string {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;')
-}
-
-type Entry = { title: string; text: string; date: string }
-
-/* Collect one entry per top-level "- " bullet in the changelog,
-   continuation lines folded in, the trailing date stamp extracted. */
-function parseChangelog(markdown: string): Entry[] {
-  const entries: Entry[] = []
-  let current: string[] | null = null
-  const flush = () => {
-    if (!current) return
-    const text = current.join(' ').trim()
-    const match = text.match(/\((\d{4}-\d{2}-\d{2})(?:,\s*#\d+)?\)\s*\.?$/)
-    if (match) {
-      const body = text.slice(0, match.index).trim().replace(/\.$/, '')
-      const title = body.split(/(?<=[.!?])\s/)[0] ?? body
-      entries.push({ title, text: body, date: match[1] })
-    }
-    current = null
-  }
-  for (const rawLine of markdown.split('\n')) {
-    const line = rawLine.trimEnd()
-    if (line.startsWith('- ')) {
-      flush()
-      current = [line.slice(2)]
-    } else if (current && line.trim() !== '' && !line.startsWith('#')) {
-      current.push(line.trim())
-    } else {
-      flush()
-    }
-  }
-  flush()
-  return entries
 }
 
 function entryXml(entry: Entry, index: number): string {
