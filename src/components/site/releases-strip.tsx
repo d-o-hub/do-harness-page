@@ -72,9 +72,9 @@ export function ReleasesStrip({ releases }: { releases: Release[] }) {
               </div>
               {release.features.length > 0 ? (
                 <ul className="space-y-1">
-                  {release.features.map((feature, featureIndex) => (
+                  {release.features.map((feature) => (
                     <li
-                      key={`${feature.text.slice(0, 32)}-${featureIndex}`}
+                      key={`${feature.scope ?? 'general'}:${feature.text}`}
                       className="text-sm leading-6 text-muted-foreground"
                     >
                       {feature.scope ? (
