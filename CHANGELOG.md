@@ -1,14 +1,9 @@
 # Changelog
 
-User-visible changes to the site. Engineering history lives in
-worklog.md. The site deploys continuously to GitHub Pages on every push
-to main; the version record is cut by release-please, which tags
-vMAJOR.MINOR.PATCH and publishes a GitHub Release when the reviewed
-release pull request merges (its machine-generated notes live in
-RELEASES.md). This file stays the hand-curated, dated record the Atom
-feed parses.
+Release-please inserts versioned notes above the dated website updates.
+Engineering history lives in [worklog.md](worklog.md).
 
-## Unreleased
+## [Website updates](https://d-o-hub.github.io/do-harness-page/feed.xml)
 
 ### Added
 
@@ -35,8 +30,7 @@ feed parses.
 ### Added
 
 - Release automation: a release-please workflow cuts the version record
-  (package.json version, v-prefixed tag, GitHub Release with notes in
-  RELEASES.md) by merging a reviewed release pull request, and a PR-title
+  (package.json version, v-prefixed tag, GitHub Release) by merging a reviewed release pull request, and a PR-title
   workflow enforces conventional titles because squash merges make the
   title the commit that release-please reads (2026-12-15).
 

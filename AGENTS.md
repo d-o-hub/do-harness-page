@@ -85,10 +85,10 @@ to a replacement through a documented pull request instead.
 - `.github/workflows/release-please.yml` + `release-please-config.json` +
   `.release-please-manifest.json` — the release train: release-please
   accumulates the conventional squash-merge titles on `main` into a
-  release pull request (package.json version bump plus the
-  machine-generated `RELEASES.md`); merging it tags `v<version>` and
-  publishes the GitHub Release. `CHANGELOG.md` is untouched by it: that
-  file stays the hand-curated, dated record `feed.xml` parses.
+  release pull request updating package.json and `CHANGELOG.md`.
+  Merging it tags `v<version>` and publishes the GitHub Release.
+  Keep the linked Website updates heading below generated versions.
+  Only dated bullets in that section supply `feed.xml`.
 - `.github/workflows/pr-title.yml` — conventional PR-title check
   (squash merges make the title the commit release-please reads; the
   local do-harness commitlint hooks cover the commits themselves).
