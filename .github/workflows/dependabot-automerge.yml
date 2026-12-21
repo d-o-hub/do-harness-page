@@ -20,7 +20,11 @@ name: dependabot-automerge
 #   5. The 15-minute schedule is only a backstop: GitHub delays scheduled
 #      runs, often by hours. The sweep also runs on every push to `main` so
 #      the remaining PRs are rebased right after a merge lands, and the arm
-#      job runs on every Dependabot pull_request event.
+#      job runs on every Dependabot pull_request event. Right after a push
+#      GitHub reports mergeStateStatus UNKNOWN for open PRs until it
+#      recomputes mergeability, so the sweep waits for that to settle
+#      before deciding whether a PR needs a rebase request.
+#
 #
 # Merge still happens only after every required check (lint, typecheck,
 # build pages, CodeQL, code quality) is green. Nothing here bypasses the
@@ -98,6 +102,16 @@ jobs:
             num=$(jq -r '.number' <<<"$pr")
             state=$(jq -r '.mergeStateStatus' <<<"$pr")
             url=$(jq -r '.url' <<<"$pr")
+            if [ "$state" = "UNKNOWN" ]; then
+              # Right after a push to main GitHub has not recomputed
+              # mergeability yet. Wait for it to settle, or a PR that just
+              # went BEHIND would skip its rebase request in this run.
+              for _ in 1 2 3 4 5 6 7 8; do
+                sleep 5
+                state=$(gh pr view "$num" --json mergeStateStatus --jq '.mergeStateStatus')
+                if [ "$state" != "UNKNOWN" ]; then break; fi
+              done
+            fi
             echo "pr #$num: state=$state"
 
             if [ "$(jq -r '.autoMergeRequest != null' <<<"$pr")" = "true" ]; then

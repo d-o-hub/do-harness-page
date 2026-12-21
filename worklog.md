@@ -1338,3 +1338,5 @@ Work Log:
 - Docs: CHANGELOG.md Fixed bullet under Website updates (dated 2026-12-21); this worklog entry.
 
 Stage Summary: the workflow now has the permission it needs, runs gh in a known repo, reports failures, and reacts to merges instead of waiting on GitHub's delayed cron. Next: land the fix, then check and squash-merge PR #91.
+
+Addendum to Task ID: 27 (2026-12-21): the fix merged as #93 (8bba1b1). The push-triggered sweep run 50895948212 showed the new token permissions (Contents: write, PullRequests: write), set GH_REPO correctly, and armed auto-merge (SQUASH) on all five PRs (#88 to #92). It still did not request any rebase, because 25 seconds after the push GitHub reported mergeStateStatus UNKNOWN for each PR and only settled to BEHIND after the run had already read the list. Follow-up PR: the sweep now polls `gh pr view <n> --json mergeStateStatus` (up to 8 times, 5 seconds apart) while the state is UNKNOWN before deciding on a rebase request. Actionlint 1.7.7 passes; stub test re-run with an UNKNOWN-then-BEHIND case.
