@@ -86,17 +86,22 @@ Engineering history lives in [worklog.md](worklog.md).
   `gh pr merge --auto` needs (with only `pull-requests: write` it failed
   with "Resource not accessible by integration"). The sweep now sets
   `GH_REPO` instead of failing on a missing git checkout, exits nonzero
-  when a PR cannot be armed or rebased instead of hiding the error, and
-  also runs on every push to `main` so PRs left behind by a merge get
-  their `@dependabot rebase` request at once instead of waiting on the
-  delayed schedule. PRs that are already mergeable squash-merge directly
+  when a PR cannot be armed or refreshed instead of hiding the error, and
+  also runs on every push to `main` instead of waiting on the delayed
+  schedule. PRs that are already mergeable squash-merge directly
   (2026-12-21).
 
 - Dependabot auto-merge sweep: waits for GitHub to finish recomputing
   mergeability after a push to `main` (mergeStateStatus `UNKNOWN`) before
-  deciding on a rebase request. Without the wait, PRs that had just gone
-  `BEHIND` skipped their `@dependabot rebase` request in the run that the
-  merge itself triggered (2026-12-21).
+  deciding a PR is `BEHIND` (2026-12-21).
+
+- Dependabot auto-merge sweep: refreshes a PR that is behind by closing
+  and reopening it, which makes Dependabot rebuild the branch on the
+  latest `main` (its push then runs CI, CodeQL, and the arm job), and
+  re-arms auto-merge after the reopen. A `@dependabot rebase` comment
+  cannot do this from Actions: the author is github-actions[bot], and
+  Dependabot refuses it with "only users with push access can use that
+  command" (2026-12-21).
 
 ### Added
 
