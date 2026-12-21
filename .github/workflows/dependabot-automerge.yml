@@ -1,39 +1,46 @@
 name: dependabot-automerge
 
-# Dependabot auto-merge bridge for the `main` ruleset:
+# Dependabot auto-merge bridge for the `main` ruleset.
 #
+# Why this exists:
 #   1. Dependabot's native "enable auto-merge on its own PRs" behavior only
 #      works with classic branch protection; this repository protects `main`
 #      with a ruleset, so Dependabot PRs are created without auto-merge.
 #   2. The ruleset requires branches to be up to date with `main`, so after
 #      any merge the remaining Dependabot PRs go BEHIND and stall.
+#   3. `gh pr merge --auto` calls the GraphQL mutation
+#      enablePullRequestAutoMerge. It needs `contents: write`; a token with
+#      only `pull-requests: write` fails with "Resource not accessible by
+#      integration". Dependabot-triggered runs honor the `permissions:` block
+#      (the old run log showed PullRequests: write), so both jobs below ask
+#      for `contents: write` explicitly.
+#   4. A job without a checkout has no git repository. Every gh command needs
+#      GH_REPO, or it dies with "failed to run git: fatal: not a git
+#      repository" (which the old sweep pipeline swallowed and exited 0).
+#   5. The 15-minute schedule is only a backstop: GitHub delays scheduled
+#      runs, often by hours. The sweep also runs on every push to `main` so
+#      the remaining PRs are rebased right after a merge lands, and the arm
+#      job runs on every Dependabot pull_request event.
 #
-# This workflow closes both gaps. On every Dependabot pull_request it turns
-# on auto-merge (squash, matching the merge history). A 15-minute sweep then
-# covers everything still open: it re-enables auto-merge and requests a
-# `@dependabot rebase` when a PR is behind `main` or carries conflicts, so
-# Dependabot itself refreshes the branch against the latest base and the
-# ruleset's up-to-date requirement can be satisfied. Merge still happens
-# only after every required check (verify, e2e, CodeQL) is green — nothing
-# here bypasses the ruleset.
-#
-# Trigger note: Dependabot branches live in this repository (not forks), so
-# the `pull_request` event carries a writable GITHUB_TOKEN. The sweep never
-# merges directly; `gh pr merge --auto` only arms the gate and GitHub's
-# merge queue does the rest.
+# Merge still happens only after every required check (lint, typecheck,
+# build pages, CodeQL, code quality) is green. Nothing here bypasses the
+# ruleset. A PR that is already mergeable ("clean status") refuses
+# enablePullRequestAutoMerge because auto-merge has nothing to wait for, so
+# both jobs squash-merge it directly in that case.
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pull-requests: write
+permissions: {}
 
 concurrency:
-  group: dependabot-automerge-${{ github.event.pull_request.number || github.run_id }}
+  group: dependabot-automerge-${{ github.event.pull_request.number || 'sweep' }}
   cancel-in-progress: false
 
 jobs:
@@ -44,12 +51,27 @@ jobs:
       github.event_name == 'pull_request' &&
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.repository == 'd-o-hub/do-harness-page'
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Enable auto-merge (squash)
-        run: gh pr merge --auto --squash "$PR_URL"
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          if out=$(gh pr merge --auto --squash "$PR_URL" 2>&1); then
+            echo "$out"
+          elif grep -q "clean status" <<<"$out"; then
+            # Already mergeable: auto-merge has nothing to wait for, so merge now.
+            echo "$out"
+            gh pr merge --squash "$PR_URL"
+          else
+            echo "$out" >&2
+            exit 1
+          fi
 
   sweep:
     name: sweep open Dependabot PRs
@@ -57,29 +79,57 @@ jobs:
     if: >-
       github.event_name != 'pull_request' &&
       github.repository == 'd-o-hub/do-harness-page'
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Arm auto-merge and request rebase when behind
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          set -eu
-          gh pr list --state open --author "app/dependabot" --json number,mergeStateStatus,url \
-            | jq -c '.[]' \
-            | while read -r pr; do
-                num=$(echo "$pr" | jq -r '.number')
-                state=$(echo "$pr" | jq -r '.mergeStateStatus')
-                url=$(echo "$pr" | jq -r '.url')
-                echo "pr #$num: state=$state"
-                gh pr merge --auto --squash "$url" || echo "pr #$num: auto-merge not armed"
-                if [ "$state" = "BEHIND" ] || [ "$state" = "DIRTY" ]; then
-                  last=$(gh pr view "$num" --json comments --jq '.comments[-1].body // ""')
-                  case "$last" in
-                    "@dependabot rebase"*)
-                      echo "pr #$num: rebase already requested"
-                      ;;
-                    *)
-                      gh pr comment "$num" --body "@dependabot rebase"
-                      ;;
-                  esac
-                fi
-              done
+          set -euo pipefail
+          prs=$(gh pr list --state open --author "app/dependabot" \
+            --json number,mergeStateStatus,url,autoMergeRequest,comments,commits)
+          failed=0
+
+          while IFS= read -r pr; do
+            [ -n "$pr" ] || continue
+            num=$(jq -r '.number' <<<"$pr")
+            state=$(jq -r '.mergeStateStatus' <<<"$pr")
+            url=$(jq -r '.url' <<<"$pr")
+            echo "pr #$num: state=$state"
+
+            if [ "$(jq -r '.autoMergeRequest != null' <<<"$pr")" = "true" ]; then
+              echo "pr #$num: auto-merge already armed"
+            elif out=$(gh pr merge --auto --squash "$url" 2>&1); then
+              echo "pr #$num: auto-merge armed"
+            elif grep -q "clean status" <<<"$out"; then
+              echo "pr #$num: already mergeable, merging with squash"
+              if ! gh pr merge --squash "$url"; then
+                echo "::error::pr #$num: direct squash merge failed"
+                failed=1
+              fi
+            else
+              echo "::error::pr #$num: could not arm auto-merge: $out"
+              failed=1
+            fi
+
+            if [ "$state" = "BEHIND" ] || [ "$state" = "DIRTY" ]; then
+              head_at=$(jq -r '[.commits[].committedDate] | max // ""' <<<"$pr")
+              asked_at=$(jq -r '[.comments[] | select(.body | startswith("@dependabot rebase")) | .createdAt] | max // ""' <<<"$pr")
+              if [ -n "$asked_at" ] && [[ "$asked_at" > "$head_at" ]]; then
+                echo "pr #$num: rebase already requested for the current head"
+              elif gh pr comment "$num" --body "@dependabot rebase"; then
+                echo "pr #$num: rebase requested"
+              else
+                echo "::error::pr #$num: could not request rebase"
+                failed=1
+              fi
+            fi
+          done < <(jq -c '.[]' <<<"$prs")
+
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::Dependabot auto-merge sweep failed for one or more PRs"
+            exit 1
+          fi

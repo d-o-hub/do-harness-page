@@ -1326,3 +1326,15 @@ Work Log:
 - Passed actionlint, lint, typecheck, repo-target audit, standalone build, Pages export and 56 tests.
 
 Stage Summary: Review the regenerated release diff after this change lands on main.
+
+Task ID: 27
+Agent: Buffy (Freebuff)
+Task: fix the Dependabot auto-merge workflow (arm job, sweep, triggers) after five Dependabot PRs (#88 to #92) stalled, then land PR #91 (Next.js 16.5.2 security fixes).
+
+Work Log:
+- Evidence from the runs: the arm job's log showed token permissions Contents: read, PullRequests: write and `GraphQL: Resource not accessible by integration (enablePullRequestAutoMerge)`. The sweep job's log showed `failed to run git: fatal: not a git repository` and still exited 0. The repo has allow_auto_merge on; the ruleset requires only the `lint, typecheck, build pages` check, CodeQL, code quality, and up-to-date branches; `gh` was never installed in this sandbox and there was no token, so the run logs and the GitHub API were the evidence.
+- Three separate bugs: (1) enablePullRequestAutoMerge requires `contents: write` (community-verified minimum), and both jobs had only `contents: read`; (2) the sweep ran gh without GH_REPO and without a checkout (same failure upstream-release.yml hit in Task 68), the `gh pr list | jq | while` pipeline exited 0 on the failure, and `|| echo` hid the arming error; (3) `*/15` cron on a public repo is throttled by GitHub to hours, so the sweep cannot be the only recovery path.
+- Rewrite of .github/workflows/dependabot-automerge.yml: workflow-level `permissions: {}` with per-job `contents: write` and `pull-requests: write`; GH_REPO set in every gh step; arm job on pull_request types opened/reopened/synchronize/ready_for_review; sweep on push to main, workflow_dispatch, and the 15-minute schedule as a backstop only; the sweep reads open Dependabot PRs with autoMergeRequest/comments/commits, skips arming when already armed (the mutation is idempotent, but skipping avoids noise), merges directly when enablePullRequestAutoMerge refuses with "clean status" (PR already mergeable), escalates any other arming/merge/comment failure to `::error::` plus a nonzero exit, and asks for a rebase only when no `@dependabot rebase` comment is newer than the head commit (the old last-comment check would skip a second rebase after the first one completed). Actionlint 1.7.7 (CI's pinned binary, sha256 verified) passes; the sweep script was exercised with a stub gh (armed, clean-status merge, failure exit, BEHIND rebase request and dedupe).
+- Docs: CHANGELOG.md Fixed bullet under Website updates (dated 2026-12-21); this worklog entry.
+
+Stage Summary: the workflow now has the permission it needs, runs gh in a known repo, reports failures, and reacts to merges instead of waiting on GitHub's delayed cron. Next: land the fix, then check and squash-merge PR #91.
