@@ -80,6 +80,18 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ## [Website updates](https://d-o-hub.github.io/do-harness-page/feed.xml)
 
+### Fixed
+
+- Dependabot auto-merge: both jobs now request `contents: write`, which
+  `gh pr merge --auto` needs (with only `pull-requests: write` it failed
+  with "Resource not accessible by integration"). The sweep now sets
+  `GH_REPO` instead of failing on a missing git checkout, exits nonzero
+  when a PR cannot be armed or rebased instead of hiding the error, and
+  also runs on every push to `main` so PRs left behind by a merge get
+  their `@dependabot rebase` request at once instead of waiting on the
+  delayed schedule. PRs that are already mergeable squash-merge directly
+  (2026-12-21).
+
 ### Added
 
 - Releases: the homepage shares one upstream release fetch between the
