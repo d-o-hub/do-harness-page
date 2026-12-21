@@ -92,6 +92,12 @@ Engineering history lives in [worklog.md](worklog.md).
   delayed schedule. PRs that are already mergeable squash-merge directly
   (2026-12-21).
 
+- Dependabot auto-merge sweep: waits for GitHub to finish recomputing
+  mergeability after a push to `main` (mergeStateStatus `UNKNOWN`) before
+  deciding on a rebase request. Without the wait, PRs that had just gone
+  `BEHIND` skipped their `@dependabot rebase` request in the run that the
+  merge itself triggered (2026-12-21).
+
 ### Added
 
 - Releases: the homepage shares one upstream release fetch between the
