@@ -17,14 +17,23 @@ name: dependabot-automerge
 #   4. A job without a checkout has no git repository. Every gh command needs
 #      GH_REPO, or it dies with "failed to run git: fatal: not a git
 #      repository" (which the old sweep pipeline swallowed and exited 0).
-#   5. The 15-minute schedule is only a backstop: GitHub delays scheduled
+#   5. `@dependabot rebase` comments do not work from Actions: the author is
+#      github-actions[bot], and Dependabot answers "Sorry, only users with
+#      push access can use that command." A workflow cannot create a user
+#      token, so the sweep refreshes a BEHIND PR another way: it closes and
+#      reopens the PR. Dependabot treats a reopen as a check for changes and
+#      rebuilds the branch on the latest `main`; its own push then triggers
+#      CI, CodeQL, and the arm job as usual. Closing removes auto-merge, so
+#      the sweep re-arms it right after the reopen. A reopen newer than the
+#      head commit marks a refresh already in flight, so runs triggered by
+#      other merges do not reopen the same PR again.
+#   6. The 15-minute schedule is only a backstop: GitHub delays scheduled
 #      runs, often by hours. The sweep also runs on every push to `main` so
-#      the remaining PRs are rebased right after a merge lands, and the arm
+#      the remaining PRs are refreshed right after a merge lands, and the arm
 #      job runs on every Dependabot pull_request event. Right after a push
 #      GitHub reports mergeStateStatus UNKNOWN for open PRs until it
-#      recomputes mergeability, so the sweep waits for that to settle
-#      before deciding whether a PR needs a rebase request.
-#
+#      recomputes mergeability, so the sweep waits for that to settle before
+#      deciding whether a PR needs a refresh.
 #
 # Merge still happens only after every required check (lint, typecheck,
 # build pages, CodeQL, code quality) is green. Nothing here bypasses the
@@ -87,25 +96,39 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - name: Arm auto-merge and request rebase when behind
+      - name: Arm auto-merge and refresh PRs that are behind
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           prs=$(gh pr list --state open --author "app/dependabot" \
-            --json number,mergeStateStatus,url,autoMergeRequest,comments,commits)
+            --json number,mergeStateStatus,url,autoMergeRequest,commits)
           failed=0
+
+          # GraphQL variables in the query below, not shell expansion.
+          # shellcheck disable=SC2016
+          reopen_query='query($owner: String!, $repo: String!, $num: Int!) {
+            repository(owner: $owner, name: $repo) {
+              pullRequest(number: $num) {
+                timelineItems(last: 1, itemTypes: [REOPENED_EVENT]) {
+                  nodes { ... on ReopenedEvent { createdAt } }
+                }
+              }
+            }
+          }'
 
           while IFS= read -r pr; do
             [ -n "$pr" ] || continue
             num=$(jq -r '.number' <<<"$pr")
             state=$(jq -r '.mergeStateStatus' <<<"$pr")
             url=$(jq -r '.url' <<<"$pr")
+            armed=$(jq -r '.autoMergeRequest != null' <<<"$pr")
+
             if [ "$state" = "UNKNOWN" ]; then
               # Right after a push to main GitHub has not recomputed
               # mergeability yet. Wait for it to settle, or a PR that just
-              # went BEHIND would skip its rebase request in this run.
+              # went BEHIND would skip its refresh in this run.
               for _ in 1 2 3 4 5 6 7 8; do
                 sleep 5
                 state=$(gh pr view "$num" --json mergeStateStatus --jq '.mergeStateStatus')
@@ -114,7 +137,32 @@ jobs:
             fi
             echo "pr #$num: state=$state"
 
-            if [ "$(jq -r '.autoMergeRequest != null' <<<"$pr")" = "true" ]; then
+            if [ "$state" = "BEHIND" ] || [ "$state" = "DIRTY" ]; then
+              head_at=$(jq -r '[.commits[].committedDate] | max // ""' <<<"$pr")
+              if ! reopened_at=$(gh api graphql -f query="$reopen_query" \
+                -f owner="${GH_REPO%%/*}" -f repo="${GH_REPO#*/}" -F num="$num" \
+                --jq '.data.repository.pullRequest.timelineItems.nodes[0].createdAt // ""'); then
+                echo "::error::pr #$num: could not read the reopen history"
+                failed=1
+                continue
+              fi
+              if [ -n "$reopened_at" ] && [[ "$reopened_at" > "$head_at" ]]; then
+                echo "pr #$num: refresh already requested for the current head"
+              elif ! gh pr close "$num"; then
+                echo "::error::pr #$num: could not close for a refresh"
+                failed=1
+                continue
+              elif gh pr reopen "$num"; then
+                echo "pr #$num: reopened so Dependabot rebuilds the branch"
+                armed=false
+              else
+                echo "::error::pr #$num: closed, but could not reopen"
+                failed=1
+                continue
+              fi
+            fi
+
+            if [ "$armed" = "true" ]; then
               echo "pr #$num: auto-merge already armed"
             elif out=$(gh pr merge --auto --squash "$url" 2>&1); then
               echo "pr #$num: auto-merge armed"
@@ -127,19 +175,6 @@ jobs:
             else
               echo "::error::pr #$num: could not arm auto-merge: $out"
               failed=1
-            fi
-
-            if [ "$state" = "BEHIND" ] || [ "$state" = "DIRTY" ]; then
-              head_at=$(jq -r '[.commits[].committedDate] | max // ""' <<<"$pr")
-              asked_at=$(jq -r '[.comments[] | select(.body | startswith("@dependabot rebase")) | .createdAt] | max // ""' <<<"$pr")
-              if [ -n "$asked_at" ] && [[ "$asked_at" > "$head_at" ]]; then
-                echo "pr #$num: rebase already requested for the current head"
-              elif gh pr comment "$num" --body "@dependabot rebase"; then
-                echo "pr #$num: rebase requested"
-              else
-                echo "::error::pr #$num: could not request rebase"
-                failed=1
-              fi
             fi
           done < <(jq -c '.[]' <<<"$prs")
 
