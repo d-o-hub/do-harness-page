@@ -106,6 +106,18 @@ jobs:
             --json number,mergeStateStatus,url,autoMergeRequest,commits)
           failed=0
 
+          # GraphQL variables in the query below, not shell expansion.
+          # shellcheck disable=SC2016
+          reopen_query='query($owner: String!, $repo: String!, $num: Int!) {
+            repository(owner: $owner, name: $repo) {
+              pullRequest(number: $num) {
+                timelineItems(last: 1, itemTypes: [REOPENED_EVENT]) {
+                  nodes { ... on ReopenedEvent { createdAt } }
+                }
+              }
+            }
+          }'
+
           while IFS= read -r pr; do
             [ -n "$pr" ] || continue
             num=$(jq -r '.number' <<<"$pr")
@@ -127,16 +139,7 @@ jobs:
 
             if [ "$state" = "BEHIND" ] || [ "$state" = "DIRTY" ]; then
               head_at=$(jq -r '[.commits[].committedDate] | max // ""' <<<"$pr")
-              if ! reopened_at=$(gh api graphql \
-                -f query='query($owner: String!, $repo: String!, $num: Int!) {
-                  repository(owner: $owner, name: $repo) {
-                    pullRequest(number: $num) {
-                      timelineItems(last: 1, itemTypes: [REOPENED_EVENT]) {
-                        nodes { ... on ReopenedEvent { createdAt } }
-                      }
-                    }
-                  }
-                }' \
+              if ! reopened_at=$(gh api graphql -f query="$reopen_query" \
                 -f owner="${GH_REPO%%/*}" -f repo="${GH_REPO#*/}" -F num="$num" \
                 --jq '.data.repository.pullRequest.timelineItems.nodes[0].createdAt // ""'); then
                 echo "::error::pr #$num: could not read the reopen history"
