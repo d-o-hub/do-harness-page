@@ -169,6 +169,34 @@ async function runSuite(browserName) {
       assert.notEqual(first, second, `hero loop stage never advanced (${first} twice)`);
     });
 
+    await check(`${browserName}: skip link reaches main on every route`, async () => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      for (const route of ["/", "/metrics", "/verify"]) {
+        await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
+        await page.keyboard.press("Tab");
+        const focused = await page.evaluate(() => {
+          const el = document.activeElement;
+          const rect = el?.getBoundingClientRect();
+          return {
+            text: el?.textContent?.trim() ?? "",
+            href: el?.getAttribute("href") ?? "",
+            width: Math.round(rect?.width ?? 0),
+            height: Math.round(rect?.height ?? 0),
+            visible: !!rect && rect.width > 0 && rect.height > 0 && getComputedStyle(el).visibility !== "hidden",
+          };
+        });
+        assert.equal(focused.href, "#main", `${route}: first Tab focused ${JSON.stringify(focused)}`);
+        assert.equal(focused.text, "Skip to content", `${route}: skip link text was ${focused.text}`);
+        assert.ok(
+          focused.visible && focused.width >= 24 && focused.height >= 24,
+          `${route}: focused skip link not visible at a usable size (${focused.width}x${focused.height})`,
+        );
+        await page.keyboard.press("Enter");
+        await page.waitForTimeout(150);
+        assert.equal(new URL(page.url()).hash, "#main", `${route}: Enter on the skip link did not move to #main`);
+      }
+    });
+
     await check(`${browserName}: every same-origin link on every route resolves`, async () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       for (const route of ["/", "/metrics", "/verify"]) {

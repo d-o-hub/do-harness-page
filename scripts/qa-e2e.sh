@@ -17,11 +17,12 @@
 # readiness wait (QA_E2E_READY_TIMEOUT, default 30s). On any server failure
 # the log tail is printed and the sweep stops before sensors or perf.
 #
-# The port is single-sourced from WEB_AUDIT_BASE_URL in the do-harness.toml
-# [env] table: the harness applies [env] over the caller's environment for
-# every sensor process, so a port chosen anywhere else would be silently
-# split between sensors. To sweep on another port, change WEB_AUDIT_BASE_URL
-# in do-harness.toml.
+# The port and the audited route list are single-sourced from
+# WEB_AUDIT_BASE_URL and WEB_AUDIT_ROUTES in the do-harness.toml [env]
+# table: the harness applies [env] over the caller's environment for every
+# sensor process, so a port or route list chosen anywhere else would be
+# silently split between sensors. To sweep on another port or route set,
+# change them in do-harness.toml.
 set -u
 
 MODE="verify"
@@ -40,6 +41,11 @@ cd "$ROOT" || exit 2
 TOML_URL="$(sed -n 's/^WEB_AUDIT_BASE_URL[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' do-harness.toml | head -n 1)"
 if [ -z "$TOML_URL" ]; then
   echo "qa-e2e.sh: WEB_AUDIT_BASE_URL not found in do-harness.toml [env]" >&2
+  exit 2
+fi
+TOML_ROUTES="$(sed -n 's/^WEB_AUDIT_ROUTES[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' do-harness.toml | head -n 1)"
+if [ -z "$TOML_ROUTES" ]; then
+  echo "qa-e2e.sh: WEB_AUDIT_ROUTES not found in do-harness.toml [env]" >&2
   exit 2
 fi
 PORT="${TOML_URL##*:}"
@@ -136,7 +142,7 @@ done
 
 export E2E_BASE_URL="$TOML_URL"
 export WEB_AUDIT_BASE_URL="$TOML_URL"
-export WEB_AUDIT_ROUTES="/"
+export WEB_AUDIT_ROUTES="$TOML_ROUTES"
 
 FAIL=0
 if [ "$MODE" = "verify" ]; then

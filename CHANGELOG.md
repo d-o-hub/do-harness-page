@@ -82,6 +82,15 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- Browser audits and keyboard access cover the whole site: `WEB_AUDIT_ROUTES`
+  in `do-harness.toml` now names all three routes (`/`, `/metrics`, `/verify`)
+  so the viewport, accessibility, console, and performance sensors audit every
+  page, `scripts/qa-e2e.sh` reads that list from the same table, and both
+  subpages gained the home page's skip link. The `/verify` workflow card link
+  and the wrapped command line were also fixed so the audit passes on the
+  subpages, and the export test plus the e2e flow suite pin the skip link on
+  every page (2026-12-22).
+
 - Dependabot auto-merge: both jobs now request `contents: write`, which
   `gh pr merge --auto` needs (with only `pull-requests: write` it failed
   with "Resource not accessible by integration"). The sweep now sets

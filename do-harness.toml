@@ -137,15 +137,17 @@ when-changed = ["src/**", "scripts/**", "package.json"]
 # timeout = 45
 
 # Web pack environment (written by `do-harness setup web`).
-# Replace WEB_AUDIT_ROUTES with the routes your app serves before running verify.
+# WEB_AUDIT_ROUTES lists every route this site serves; the web sensors
+# (viewport-ux, a11y, console, perf, visual, i18n) audit each one.
 # WEB_AUDIT_BASE_URL is the single source of truth for the sweep port:
 # scripts/qa-e2e.sh boots the standalone server on this URL, and [env] pins
 # both variables to the same value for every sensor process, so the e2e and
 # web audit sensors always target the same server. To sweep on another port,
 # change it here (an E2E_PORT variable outside this table cannot win: [env]
-# overrides the caller's environment).
+# overrides the caller's environment). scripts/qa-e2e.sh reads both the URL
+# and the route list from this table for its --browser-only branch too.
 [env]
 E2E_BASE_URL = "http://127.0.0.1:3000"
 WEB_AUDIT_BASE_URL = "http://127.0.0.1:3000"
-WEB_AUDIT_ROUTES = "/"
+WEB_AUDIT_ROUTES = "/,/metrics,/verify"
 

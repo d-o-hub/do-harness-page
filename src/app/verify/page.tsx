@@ -137,6 +137,12 @@ export default async function VerifyPage() {
   const latestRuns = await Promise.all(GATES.map((g) => getLatestRun(g.file)))
   return (
     <div className="flex min-h-svh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-sm"
+      >
+        Skip to content
+      </a>
       <Nav stars={null} showSections={false} homeHref="./" />
       <main id="main" className="flex-1">
         <section className="mx-auto max-w-[1200px] px-5 py-16 md:px-8 md:py-20">
@@ -166,7 +172,7 @@ export default async function VerifyPage() {
                   href={`${WORKFLOW_BASE}/${gate.file}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-6 items-center font-mono text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
+                  className="inline-flex min-h-6 min-w-6 items-center font-mono text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
                 >
                   {gate.name}
                 </a>
@@ -258,7 +264,7 @@ export default async function VerifyPage() {
           </h2>
           <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
             The CI sweep runs{' '}
-            <code className="font-mono text-[13px] text-foreground">
+            <code className="mt-1 block font-mono text-[13px] text-foreground">
               do-harness verify --set verification --strict
             </code>{' '}
             through{' '}
