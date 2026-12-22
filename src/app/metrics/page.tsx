@@ -335,6 +335,12 @@ export default async function MetricsPage() {
 
   return (
     <div className="flex min-h-svh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-sm"
+      >
+        Skip to content
+      </a>
       <Nav stars={null} showSections={false} homeHref="./" />
       <main id="main" className="flex-1">
         <section className="mx-auto max-w-[1200px] px-5 py-16 md:px-8 md:py-20">

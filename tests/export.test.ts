@@ -209,6 +209,15 @@ function readOut(path: string): string {
     expect(sitemap).toContain(`<loc>${PAGES_ORIGIN}</loc>`);
   });
 
+  test("every page ships a skip link to main", () => {
+    for (const page of ["index.html", "metrics.html", "verify.html"]) {
+      const html = readOut(page);
+      expect(html).toContain('href="#main"');
+      expect(html).toContain("Skip to content");
+      expect(html).toContain('id="main"');
+    }
+  });
+
   test("branded 404.html exists", () => {
     const notFound = readOut("404.html");
     expect(notFound).toContain("do-harness");
