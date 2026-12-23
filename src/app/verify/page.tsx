@@ -5,18 +5,20 @@ import { Footer } from '@/components/site/footer'
 export const metadata: Metadata = {
   title: 'How this site is verified',
   description:
-    'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, with the exact commands, the sensor sets, and the most recent completed run per gate.',
+    'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus four supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.',
   alternates: { canonical: './' },
 }
 
 /* ----------------------------------------------------------------
    Dogfood transparency page. Every claim maps to a committed file
    (.github/workflows/*.yml, do-harness.toml, scripts/qa-e2e.sh): if
-   the pipeline changes, this page changes in the same commit. The
-   one dynamic element is the latest run per gate, fetched at build
-   time from the Actions API for this repository under the standard
-   fetch contract (token lift, revalidate 3600, explicit unavailable
-   state on failure).
+   the pipeline changes, this page changes in the same commit.
+   tests/verify-page.test.ts pins the sensor lists to do-harness.toml
+   and the workflow cards to every file in .github/workflows. The one
+   dynamic element is the latest run per gate, fetched at build time
+   from the Actions API for this repository under the standard fetch
+   contract (token lift, revalidate 3600, explicit unavailable state
+   on failure).
 ----------------------------------------------------------------- */
 
 type LatestRun = {
@@ -80,11 +82,18 @@ function formatRunDuration(run: LatestRun): string | null {
 const WORKFLOW_BASE =
   'https://github.com/d-o-hub/do-harness-page/blob/main/.github/workflows'
 
-const GATES = [
+type WorkflowDoc = {
+  file: string
+  name: string
+  trigger: string
+  steps: string[]
+}
+
+const GATES: WorkflowDoc[] = [
   {
     file: 'ci.yml',
     name: 'CI',
-    trigger: 'every pull request and push to main',
+    trigger: 'pull requests, pushes to main, and manual dispatch',
     steps: [
       'actionlint lints the workflow files (pinned v1.7.7)',
       'eslint with zero warnings allowed',
@@ -97,24 +106,72 @@ const GATES = [
   {
     file: 'verify.yml',
     name: 'do-harness verify',
-    trigger: 'every pull request and push to main',
+    trigger: 'pull requests, pushes to main, and manual dispatch',
     steps: [
       'installs the latest do-harness release and prints the resolved version',
       'builds the standalone bundle',
       'runs the e2e sweep twice, once per browser (chromium, firefox)',
       'audits axe accessibility, target sizes and text, and console noise',
       'runs a Lighthouse CWV budget audit (LCP budget 3200 ms on CI)',
+      'takes two more Lighthouse samples when a route breaches a budget, then judges the route by the median of three so one noisy sample cannot fail an unchanged page',
     ],
   },
   {
     file: 'deploy-pages.yml',
     name: 'Deploy Pages',
-    trigger: 'push to main only; PRs are covered by the other gates',
+    trigger:
+      'pushes to main, manual dispatch, and dispatches from upstream-release; pull requests are covered by the other gates',
     steps: [
       'runs do-harness metrics pr against the do-harness repository and records the snapshot on the metrics-history branch, which the next build restores',
       'runs the static export with a GITHUB_TOKEN lift for the API fetches',
       'uploads the export as the github-pages artifact',
       'deploys the artifact atomically, with listing-lag retries',
+    ],
+  },
+]
+
+const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
+  {
+    file: 'pr-title.yml',
+    name: 'PR title',
+    trigger: 'pull requests on open, edit, reopen, and new commits',
+    steps: [
+      'checks the title against the conventional types: feat, fix, docs, test, build, ci, chore, refactor, perf',
+      'requires a subject, because a squash merge makes the title the commit message that release-please reads',
+      'lets release pull requests pass through the autorelease: pending label',
+    ],
+  },
+  {
+    file: 'release-please.yml',
+    name: 'release-please',
+    trigger: 'pushes to main',
+    steps: [
+      'maintains the release pull request from conventional titles on main',
+      'the release pull request updates package.json, the manifest, and CHANGELOG.md',
+      'merging it tags the commit and publishes its notes on GitHub',
+    ],
+  },
+  {
+    file: 'upstream-release.yml',
+    name: 'upstream-release',
+    trigger: 'every 15 minutes, plus manual dispatch',
+    steps: [
+      'reads the latest do-harness release tag and the head of upstream main',
+      'compares both against the release and main markers on the deployed page',
+      'dispatches Deploy Pages when the page lags either value, then watches that run to its exit code',
+      'a manual dispatch with force skips the comparison and redeploys',
+    ],
+  },
+  {
+    file: 'dependabot-automerge.yml',
+    name: 'dependabot-automerge',
+    trigger:
+      'Dependabot pull requests, pushes to main, a 15-minute schedule, and manual dispatch',
+    steps: [
+      'arms squash auto-merge on new Dependabot pull requests',
+      'a sweep refreshes pull requests that are behind main or in conflict by closing and reopening them, then re-arms auto-merge',
+      'squash-merges a pull request directly when it is already mergeable',
+      'a merge still waits for every required check; the schedule is only a backstop because GitHub delays scheduled runs',
     ],
   },
 ]
@@ -132,6 +189,129 @@ const VERIFICATION_SET = [
 ]
 
 const FAST_SET = ['lint', 'typecheck', 'test', 'repo-target']
+
+const ALL_SENSORS = [
+  'web-ui-tests',
+  'viewport-ux',
+  'a11y',
+  'console',
+  'perf',
+  'visual',
+  'i18n',
+  'seo',
+  'repo-target',
+  'lint',
+  'typecheck',
+  'test',
+  'e2e',
+]
+
+const OUTSIDE_SENSORS = ALL_SENSORS.filter(
+  (sensor) => !VERIFICATION_SET.includes(sensor),
+)
+
+type SensorList = {
+  id: string
+  kind: 'signal set' | 'hook'
+  sensors: string[]
+  note?: string
+}
+
+const SIGNAL_SETS: SensorList[] = [
+  {
+    id: 'feedback',
+    kind: 'signal set',
+    sensors: ['web-ui-tests'],
+  },
+  {
+    id: 'verification',
+    kind: 'signal set',
+    sensors: VERIFICATION_SET,
+    note: 'The set the CI sweep runs through scripts/qa-e2e.sh.',
+  },
+  {
+    id: 'main',
+    kind: 'signal set',
+    sensors: VERIFICATION_SET,
+  },
+]
+
+const HOOKS: SensorList[] = [
+  {
+    id: 'pre-commit',
+    kind: 'hook',
+    sensors: FAST_SET,
+    note: 'The fast set. Commit-time checks must not need the standalone server or a browser. The managed pre-commit hook also runs the hook guard: it refuses a commit on a protected branch (main here) before any sensor runs.',
+  },
+  {
+    id: 'pre-push',
+    kind: 'hook',
+    sensors: VERIFICATION_SET,
+    note: 'Carries the full verification set, matching the CI gate, so a pushed branch arrives pre-verified.',
+  },
+]
+
+function WorkflowCard({ workflow }: { workflow: WorkflowDoc }) {
+  return (
+    <div
+      data-workflow={workflow.file}
+      data-workflow-name={workflow.name}
+      className="rounded-xl border border-border bg-card p-5"
+    >
+      <a
+        href={`${WORKFLOW_BASE}/${workflow.file}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-6 min-w-6 items-center font-mono text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
+      >
+        {workflow.name}
+      </a>
+      <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+        {workflow.trigger}
+      </p>
+      <ul className="mt-3 space-y-2">
+        {workflow.steps.map((step) => (
+          <li
+            key={step}
+            className="text-[13px] leading-relaxed text-muted-foreground"
+          >
+            {step}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function SensorListCard({ list }: { list: SensorList }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 className="font-mono text-[13px] text-foreground">{list.id}</h3>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {list.kind}, {list.sensors.length}{' '}
+          {list.sensors.length === 1 ? 'sensor' : 'sensors'}
+        </span>
+      </div>
+      {list.note ? (
+        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+          {list.note}
+        </p>
+      ) : null}
+      <ul data-sensor-list={list.id} className="mt-3 flex flex-wrap gap-2">
+        {list.sensors.map((sensor) => (
+          <li
+            key={sensor}
+            data-sensor={sensor}
+            className="rounded-full border border-border px-3 py-1 font-mono text-[12px] text-foreground"
+          >
+            {sensor}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
 export default async function VerifyPage() {
   const latestRuns = await Promise.all(GATES.map((g) => getLatestRun(g.file)))
@@ -151,8 +331,9 @@ export default async function VerifyPage() {
           </h1>
           <p className="mt-5 max-w-[70ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
             This repository runs do-harness on itself. The same CLI the
-            page advertises gates every change here: three GitHub Actions
-            workflows and the do-harness sensor set in{' '}
+            page advertises gates every change here: seven GitHub Actions
+            workflows (three gates and four supporting workflows) and the
+            do-harness sensor sets in{' '}
             <code className="font-mono text-[13px] text-foreground">
               do-harness.toml
             </code>
@@ -164,32 +345,7 @@ export default async function VerifyPage() {
           </h2>
           <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
             {GATES.map((gate) => (
-              <div
-                key={gate.file}
-                className="rounded-xl border border-border bg-card p-5"
-              >
-                <a
-                  href={`${WORKFLOW_BASE}/${gate.file}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-6 min-w-6 items-center font-mono text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
-                >
-                  {gate.name}
-                </a>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-                  {gate.trigger}
-                </p>
-                <ul className="mt-3 space-y-2">
-                  {gate.steps.map((step) => (
-                    <li
-                      key={step}
-                      className="text-[13px] leading-relaxed text-muted-foreground"
-                    >
-                      {step}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <WorkflowCard key={gate.file} workflow={gate} />
             ))}
           </div>
 
@@ -260,7 +416,24 @@ export default async function VerifyPage() {
           </ul>
 
           <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
-            The verification set
+            Supporting workflows
+          </h2>
+          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+            Four more workflows keep pull requests, releases, upstream sync,
+            and dependency updates moving. All seven workflow files live in{' '}
+            <code className="font-mono text-[13px] text-foreground">
+              .github/workflows
+            </code>
+            .
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {SUPPORTING_WORKFLOWS.map((workflow) => (
+              <WorkflowCard key={workflow.file} workflow={workflow} />
+            ))}
+          </div>
+
+          <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
+            The sensor sets
           </h2>
           <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
             The CI sweep runs{' '}
@@ -271,53 +444,52 @@ export default async function VerifyPage() {
             <code className="font-mono text-[13px] text-foreground">
               scripts/qa-e2e.sh
             </code>
-            . The verification set in do-harness.toml selects nine sensors:
+            . Exit 0 publishes. Exit 1 blocks the merge.
           </p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {VERIFICATION_SET.map((sensor) => (
+          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+            do-harness.toml defines five lists: three signal sets and two
+            hook sets. The lists below mirror that file, and a test keeps
+            them in sync.
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {SIGNAL_SETS.map((list) => (
+              <SensorListCard key={list.id} list={list} />
+            ))}
+            {HOOKS.map((list) => (
+              <SensorListCard key={list.id} list={list} />
+            ))}
+          </div>
+
+          <h3 className="mt-8 text-[15px] font-semibold tracking-[-0.01em]">
+            Sensors outside the signal sets
+          </h3>
+          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+            These sensors are in do-harness.toml but in none of the three
+            signal sets. perf runs in CI on every sweep through QA_PERF=1: a
+            route that breaches a budget is sampled twice more and judged by
+            the median of three Lighthouse samples, so one noisy sample
+            cannot fail an unchanged page while a consistent regression
+            still fails.
+          </p>
+          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+            visual (screenshot diff), i18n, and seo run locally through the
+            --only option; seo needs the export from{' '}
+            <code className="font-mono text-[13px] text-foreground">
+              bun run build:pages
+            </code>
+            .
+          </p>
+          <ul data-sensor-list="outside" className="mt-4 flex flex-wrap gap-2">
+            {OUTSIDE_SENSORS.map((sensor) => (
               <li
                 key={sensor}
+                data-sensor={sensor}
                 className="rounded-full border border-border px-3 py-1 font-mono text-[12px] text-foreground"
               >
                 {sensor}
               </li>
             ))}
           </ul>
-          <p className="mt-4 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            Exit 0 publishes. Exit 1 blocks the merge. Two sensors in the set
-            stay out of CI and run locally through{' '}
-            <code className="font-mono text-[13px] text-foreground">
-              --only
-            </code>
-            : visual (screenshot diff) and perf (Lighthouse CWV, which CI
-            still runs on every sweep through the QA_PERF flag).
-          </p>
-
-          <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
-            Hooks and CI run the same checks
-          </h2>
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-border bg-card p-5">
-              <h3 className="font-mono text-[13px] text-foreground">
-                pre-commit (fast set)
-              </h3>
-              <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-                {FAST_SET.join(' · ')}. Commit-time checks must not need the
-                standalone server or a browser. The managed pre-commit hook
-                also runs the upstream hook guard: it refuses a commit on a
-                protected branch (main here) before any sensor runs.
-              </p>
-            </div>
-            <div className="rounded-xl border border-border bg-card p-5">
-              <h3 className="font-mono text-[13px] text-foreground">
-                pre-push (full set)
-              </h3>
-              <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-                {VERIFICATION_SET.join(' · ')}. The same set the CI gate
-                runs, so a pushed branch arrives pre-verified.
-              </p>
-            </div>
-          </div>
 
           <p className="mt-10 border-t border-border pt-5 text-[13px] text-muted-foreground">
             Run the sweep yourself:{' '}

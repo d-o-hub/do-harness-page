@@ -82,6 +82,12 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The verify page now lists all three sensor signal sets and both hook sets from
+  `do-harness.toml`, documents all seven GitHub Actions workflows, and states the
+  median-of-three Lighthouse rule for a route that breaches a perf budget; a new
+  test checks the exported page against the TOML file and every workflow file so
+  the lists cannot drift (2026-12-23).
+
 - The Lighthouse performance gate no longer fails on one noisy sample:
   when a route breaches a budget, `scripts/perf-audit.mjs` takes two more
   Lighthouse samples and judges the route by the median of the three runs,
