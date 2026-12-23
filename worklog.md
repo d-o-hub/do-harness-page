@@ -1359,3 +1359,19 @@ Work Log:
 - Docs: CHANGELOG Website updates Fixed bullet dated 2026-12-22.
 
 Stage Summary: every route the site serves is now covered by the same browser sensor pack, keyboard users can skip to content on all three pages, and the two subpage-only findings the expanded audit surfaced are fixed and pinned by tests.
+
+---
+
+## Task ID: 29
+
+Agent: Buffy (Freebuff)
+Task: Check CI on main after the PR #98 squash merge, and make the Lighthouse performance score gate stable against CI runner variance.
+
+Work Log:
+- CI on main at 0f1e945: do-harness verify run 51143555663 and CI run 51143555397 both completed with success on attempt 1. The verify job's sweep step ran 2m11s (19:07:15 to 19:09:26 UTC) and the job log shows no rerun. The flake was on PR #98 attempt 1: perf step exited 1 with `performance category score: score 0.89 < budget 0.9` on the unchanged home page; attempt 2 passed.
+- Root cause: scripts/perf-audit.mjs ran Lighthouse once per route and failed on that single sample, so shared-runner noise near the 0.9 score boundary could fail an unchanged page.
+- Fix: scripts/web-ui/lib/perf-audit.mjs gains medianMetrics(samples), a pure per-metric median over repeated Lighthouse runs (missing values skipped, even counts averaged). scripts/perf-audit.mjs keeps one sample per route on the clean path; when a route breaches a budget it logs the breach, takes two more samples, and evaluates the budgets against the median of the three runs. A breach that persists across the median prints the sample scores and the findings for the median metrics, so a real regression still fails the gate.
+- Docs: verify.yml comment, qa-e2e.sh comment, AGENTS.md verify entry, CHANGELOG Website updates Fixed bullet dated 2026-12-23, this entry. WEB_PERF_BUDGETS is unchanged (CI keeps the default 0.9 score budget and the 3200ms LCP budget).
+- Verification in sandbox: node --test scripts/web-ui/audit.test.mjs 27 pass / 0 fail (new median-over-samples case: one noisy sample passes via median, a consistent score regression breaches, even-count and null handling); runner exercised with stubbed Playwright and Lighthouse modules: clean first sample = 1 sample and exit 0, breach followed by 0.93 and 0.91 = 3 samples, median passes, exit 0, consistent 0.78/0.84/0.86 regression = 3 samples, median breaches, exit 1 with the median finding; node --check on both scripts, bash -n on qa-e2e.sh, Bun YAML parse of verify.yml; bun run lint 0 warnings; bunx tsc --noEmit 0 errors; bun test tests/ 33 pass, 24 skip, 0 fail. The full Lighthouse sweep against the real page was not run here because the sandbox lacks browser libraries; CI runs it on the next push.
+
+Addendum (2026-12-23): CI on PR #99 passed the verify sweep, CI job, PR title check, CodeQL, and the three CodeQL analyses. Codacy finished with action_required and one warning on scripts/perf-audit.mjs line 54, "Non-serializable expression must be wrapped with $(...)" (Biome's Qwik rule on the arrow function assigned to takeSample inside the route loop). The helper is now a top-level async function declaration takeSample(route, url); behavior is unchanged. The fix is committed on the PR branch and CI reruns on the new head.

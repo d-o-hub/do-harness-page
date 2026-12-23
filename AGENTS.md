@@ -79,7 +79,10 @@ to a replacement through a documented pull request instead.
   resolved version (the `DO_HARNESS_VERSION` repo variable pins an
   override while a release misbehaves), then runs `scripts/qa-e2e.sh` — the strict verification
   set plus the Lighthouse CWV budget audit (`QA_PERF=1`) — against the
-  standalone build. The
+  standalone build. A route that breaches a budget in that audit is
+  re-sampled twice and judged by the median of three runs, so one noisy
+  Lighthouse sample on a shared runner cannot fail the gate on an
+  unchanged page. The
   job name is unchanged from its ci.yml days so branch-protection
   required checks keep matching.
 - `.github/workflows/release-please.yml` + `release-please-config.json` +

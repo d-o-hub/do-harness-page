@@ -63,4 +63,7 @@ jobs:
           # Keep the default budgets for everything else and give LCP
           # headroom for runner variance while still failing well before the
           # 4000ms "poor" boundary. Local runs keep the 2500ms default.
+          # A single sample can also miss the score budget by one point on
+          # an unchanged page under runner load, so scripts/perf-audit.mjs
+          # re-samples a breaching route and judges the median of three runs.
           WEB_PERF_BUDGETS: '{"lcpMs":3200}'

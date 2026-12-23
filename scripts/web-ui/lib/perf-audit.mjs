@@ -111,6 +111,31 @@ export function evaluateBudgets(metrics, budgets = DEFAULT_BUDGETS) {
 }
 
 /**
+ * Median of each extracted metric across repeated Lighthouse samples.
+ * Shared CI runners make a single sample noisy; the median of three runs
+ * tracks the page and rejects one stray sample. Non-numeric or missing
+ * values are skipped; a metric missing from every sample stays null.
+ * @param {Array<{ performanceScore?: number|null, lcpMs?: number|null, cls?: number|null, tbtMs?: number|null }>} samples
+ * @returns {{ performanceScore: number|null, lcpMs: number|null, cls: number|null, tbtMs: number|null }}
+ */
+export function medianMetrics(samples) {
+  const metrics = {};
+  for (const key of Object.keys(DEFAULT_BUDGETS)) {
+    const values = samples
+      .map((sample) => sample?.[key])
+      .filter((value) => typeof value === "number" && Number.isFinite(value))
+      .sort((a, b) => a - b);
+    if (values.length === 0) {
+      metrics[key] = null;
+    } else {
+      const mid = Math.floor(values.length / 2);
+      metrics[key] = values.length % 2 === 1 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+    }
+  }
+  return metrics;
+}
+
+/**
  * Evaluate one Lighthouse result against budgets.
  * @param {{ lhr: { audits: Record<string, { numericValue?: number } | undefined>, categories: { performance?: { score?: number | null } | undefined } } }} result
  * @param {{ url: string }} options

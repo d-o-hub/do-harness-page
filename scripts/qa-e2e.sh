@@ -162,7 +162,8 @@ fi
 # sweep step; the sensor stays out of the do-harness verification signal
 # set because Lighthouse is too slow for every local verify run. Budgets
 # come from WEB_PERF_BUDGETS when set, else the web.dev CWV defaults in
-# scripts/web-ui/lib/perf-audit.mjs.
+# scripts/web-ui/lib/perf-audit.mjs. A route that breaches a budget is
+# re-sampled twice and judged by the median of the three samples.
 if [ "${QA_PERF:-0}" = "1" ]; then
   echo "== performance budgets (Lighthouse CWV) =="
   node scripts/perf-audit.mjs || FAIL=1
