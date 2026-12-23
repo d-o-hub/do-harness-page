@@ -166,3 +166,124 @@ jobs:
         id: deployment_retry_2
         if: steps.deployment_retry_1.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+      # deploy-pages returning success only means GitHub accepted the artifact.
+      # Fetch the public pages to prove the live site serves the new artifact:
+      # 200 status, route markers, canonical URLs, and og/twitter URLs on the
+      # Pages origin. Pages can serve the previous artifact for a few seconds
+      # after deploy, so the check retries with a bounded wait before failing.
+      - name: Smoke-check the live pages
+        env:
+          PAGE_URL: ${{ steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment.outputs.page_url || vars.PAGE_URL || 'https://d-o-hub.github.io/do-harness-page/' }}
+        run: |
+          node --input-type=module - <<'NODE'
+          const base = (process.env.PAGE_URL ?? '').replace(/\/+$/, '')
+          if (!base.startsWith('https://')) {
+            console.error(`FAIL: PAGE_URL is not an https origin: ${base || '(empty)'}`)
+            process.exit(1)
+          }
+
+          const routes = [
+            {
+              path: '/',
+              canonical: `${base}/`,
+              markers: ['id="how"', 'data-copy-row'],
+            },
+            {
+              path: '/metrics',
+              canonical: `${base}/metrics`,
+              markers: ['Pull request throughput', 'Snapshot taken'],
+            },
+            {
+              path: '/verify',
+              canonical: `${base}/verify`,
+              markers: ['How this site is verified', 'data-workflow="ci.yml"'],
+            },
+          ]
+
+          function extractAttribute(html, tagPattern) {
+            const tag = html.match(tagPattern)?.[0]
+            return tag?.match(/\b(?:href|content)="([^"]*)"/)?.[1] ?? null
+          }
+
+          function metaOriginIssue(label, value, baseUrl) {
+            if (!value) return `${label} is missing`
+            let url
+            try {
+              url = new URL(value)
+            } catch {
+              return `${label} is not an absolute URL: ${value}`
+            }
+            if (url.protocol !== 'https:' || !url.href.startsWith(`${baseUrl}/`)) {
+              return `${label} leaves the live origin: ${value}`
+            }
+            return null
+          }
+
+          async function smokeOnce() {
+            const failures = []
+            for (const route of routes) {
+              const url = `${base}${route.path}`
+              let res
+              try {
+                res = await fetch(url, {
+                  headers: { 'cache-control': 'no-cache' },
+                  redirect: 'follow',
+                })
+              } catch (error) {
+                failures.push(`${url}: fetch failed (${error.message})`)
+                continue
+              }
+              if (res.status !== 200) {
+                failures.push(`${url}: status ${res.status}, expected 200`)
+                continue
+              }
+              const html = await res.text()
+              for (const marker of route.markers) {
+                if (!html.includes(marker)) {
+                  failures.push(`${url}: missing route marker ${marker}`)
+                }
+              }
+              const canonical = extractAttribute(
+                html,
+                /<link[^>]*\brel="canonical"[^>]*>/,
+              )
+              if (canonical !== route.canonical) {
+                failures.push(
+                  `${url}: canonical ${canonical ?? '(missing)'} != ${route.canonical}`,
+                )
+              }
+              const social = [
+                ['og:url', /<meta[^>]*\bproperty="og:url"[^>]*>/],
+                ['og:image', /<meta[^>]*\bproperty="og:image"[^>]*>/],
+                ['twitter:image', /<meta[^>]*\bname="twitter:image"[^>]*>/],
+              ]
+              for (const [label, pattern] of social) {
+                const issue = metaOriginIssue(
+                  label,
+                  extractAttribute(html, pattern),
+                  base,
+                )
+                if (issue) failures.push(`${url}: ${issue}`)
+              }
+            }
+            return failures
+          }
+
+          const attempts = 6
+          let failures = []
+          for (let attempt = 1; attempt <= attempts; attempt += 1) {
+            failures = await smokeOnce()
+            if (failures.length === 0) {
+              console.log(`OK: live smoke passed for /, /metrics, /verify on ${base}`)
+              process.exit(0)
+            }
+            if (attempt < attempts) {
+              console.log(`attempt ${attempt}/${attempts} failed; retrying in 10s`)
+              await new Promise((resolve) => setTimeout(resolve, 10000))
+            }
+          }
+          console.error(`FAIL: live smoke failed after ${attempts} attempts on ${base}`)
+          for (const failure of failures) console.error(`- ${failure}`)
+          process.exit(1)
+          NODE

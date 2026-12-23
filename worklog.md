@@ -1392,3 +1392,16 @@ Work Log:
 Stage Summary: the verify page lists every sensor set, hook, and workflow file from the committed sources, states the median-of-three perf rule, and a new export test fails when any of those lists drift.
 
 Addendum (2026-12-23): CI on PR #100 head 1bea75c passed lint/typecheck/build pages, PR title, and CodeQL, but the e2e sweep failed. A local browser sweep reproduced the cause in viewport-ux: 2 text-overlap findings at 320px (mobile-sm, light and dark) on /verify, where the inline `--only` code element's line-union box overlapped the sibling `bun run build:pages` code element. The outside-sets note is now two paragraphs with a single code span for `bun run build:pages`. Verification on the fixed tree: e2e, viewport-ux (72 cells, 0 findings), a11y, console, and the Lighthouse perf budgets on 3 routes pass; bun run lint exit 0; bunx tsc --noEmit exit 0; repo-target audit clean; bun run build:pages exit 0; bun test tests/ 60 pass, 0 fail; bun run build exit 0.
+
+---
+
+Task ID: 31
+Agent: Buffy (Freebuff)
+Task: Add a post-deploy smoke check to deploy-pages.yml for the live pages.
+
+Work Log:
+- .github/workflows/deploy-pages.yml: new final deploy-job step "Smoke-check the live pages". It reads PAGE_URL from the deploy step outputs (fallback vars.PAGE_URL or the Pages origin), fetches /, /metrics, and /verify with cache-control no-cache, and checks 200 status, route markers (id="how" and data-copy-row on /; Pull request throughput and Snapshot taken on /metrics; How this site is verified and data-workflow="ci.yml" on /verify), the exact canonical URL per route, and og:url, og:image, and twitter:image as absolute https URLs on the Pages origin. Pages can serve the previous artifact briefly, so the check makes 6 attempts 10s apart before failing.
+- src/app/verify/page.tsx: the deploy-pages card lists the smoke check. CHANGELOG.md Added bullet dated 2026-12-23; this entry.
+- Verification: extracted the inline Node script from the YAML and ran node --check; ran it against the live Pages site (OK for /, /metrics, /verify); ran it against a stub fetch failure fixture (exit 1 with 404, missing markers, wrong canonical, off-origin og:url, and relative og:image findings); Bun YAML parse of deploy-pages.yml; actionlint v1.7.7 (sha256 verified) exit 0; bun run lint exit 0; bunx tsc --noEmit exit 0; repo-target audit clean; bun run build:pages exit 0; bun test tests/ 60 pass, 0 fail; bun run build exit 0; local browser sweep (chromium) exit 0 with e2e, viewport-ux 72 cells 0 findings, a11y, console, and web-ui tests clean.
+
+Stage Summary: each Pages deploy now verifies the live pages it just published and fails the workflow if the public site is missing, stale, or serving wrong metadata origins.
