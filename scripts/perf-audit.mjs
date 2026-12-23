@@ -49,20 +49,22 @@ try {
 // clean path stays one Lighthouse run per route.
 const SAMPLES = 3;
 const findings = [];
+
+async function takeSample(route, url) {
+  try {
+    return await auditPerformance({ url, budgets, chromePath });
+  } catch (err) {
+    // Fail closed with the reason instead of a bare stack: a crashed
+    // Lighthouse run is a gate failure, not a pass.
+    console.error(`FAIL: perf audit crashed on ${route}: ${err.message}`);
+    process.exit(1);
+  }
+}
+
 for (const route of routes) {
   const url = new URL(route, base).toString();
-  const takeSample = async () => {
-    try {
-      return await auditPerformance({ url, budgets, chromePath });
-    } catch (err) {
-      // Fail closed with the reason instead of a bare stack: a crashed
-      // Lighthouse run is a gate failure, not a pass.
-      console.error(`FAIL: perf audit crashed on ${route}: ${err.message}`);
-      process.exit(1);
-    }
-  };
 
-  let result = await takeSample();
+  let result = await takeSample(route, url);
   if (result.skipped) {
     console.log(`SKIP: ${result.skipped}`);
     process.exit(0);
@@ -75,7 +77,7 @@ for (const route of routes) {
       `perf audit: ${route} breached sample 1 (${firstReasons}); taking ${SAMPLES - 1} more samples and judging the median`,
     );
     for (let i = 1; i < SAMPLES; i++) {
-      result = await takeSample();
+      result = await takeSample(route, url);
       if (result.skipped) {
         console.log(`SKIP: ${result.skipped}`);
         process.exit(0);
