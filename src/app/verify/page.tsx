@@ -469,12 +469,11 @@ export default async function VerifyPage() {
             route that breaches a budget is sampled twice more and judged by
             the median of three Lighthouse samples, so one noisy sample
             cannot fail an unchanged page while a consistent regression
-            still fails. visual (screenshot diff), i18n, and seo run locally
-            through{' '}
-            <code className="font-mono text-[13px] text-foreground">
-              --only
-            </code>
-            ; seo needs the export from{' '}
+            still fails.
+          </p>
+          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+            visual (screenshot diff), i18n, and seo run locally through the
+            --only option; seo needs the export from{' '}
             <code className="font-mono text-[13px] text-foreground">
               bun run build:pages
             </code>
