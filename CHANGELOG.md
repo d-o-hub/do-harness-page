@@ -82,6 +82,13 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The Lighthouse performance gate no longer fails on one noisy sample:
+  when a route breaches a budget, `scripts/perf-audit.mjs` takes two more
+  Lighthouse samples and judges the route by the median of the three runs,
+  so a one-point score dip on an unchanged page under shared CI runner
+  load does not fail the sweep while a real regression still breaches the
+  median (2026-12-23).
+
 - Browser audits and keyboard access cover the whole site: `WEB_AUDIT_ROUTES`
   in `do-harness.toml` now names all three routes (`/`, `/metrics`, `/verify`)
   so the viewport, accessibility, console, and performance sensors audit every

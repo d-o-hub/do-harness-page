@@ -39,7 +39,7 @@ import {
   keyFinding,
   diffLocaleFindings,
 } from "./lib/i18n-audit.mjs";
-import { DEFAULT_BUDGETS, parseBudgets, evaluateBudgets } from "./lib/perf-audit.mjs";
+import { DEFAULT_BUDGETS, parseBudgets, evaluateBudgets, medianMetrics } from "./lib/perf-audit.mjs";
 import { cellKey, classifyBaseline, digestOf } from "./lib/visual-audit.mjs";
 import { findingLabel, annotationsForFindings, MAX_ANNOTATIONS } from "./lib/annotate.mjs";
 
@@ -360,6 +360,34 @@ test("perf: budget evaluation flags exactly the breached metrics", () => {
   assert.equal(boundary.length, 0);
   // missing/null metrics are not reported (lighthouse returns null for N/A)
   assert.equal(evaluateBudgets({ performanceScore: null }, DEFAULT_BUDGETS).length, 0);
+});
+
+test("perf: median over samples absorbs one noisy run", () => {
+  const median = medianMetrics([
+    { performanceScore: 0.87, lcpMs: 3400, cls: 0.02, tbtMs: 520 },
+    { performanceScore: 0.93, lcpMs: 2700, cls: 0.01, tbtMs: 180 },
+    { performanceScore: 0.91, lcpMs: 3100, cls: 0.02, tbtMs: 300 },
+  ]);
+  assert.deepEqual(median, { performanceScore: 0.91, lcpMs: 3100, cls: 0.02, tbtMs: 300 });
+  assert.equal(evaluateBudgets(median, { ...DEFAULT_BUDGETS, lcpMs: 3200 }).length, 0);
+  // A consistent regression still breaches the median.
+  const regressed = medianMetrics([
+    { performanceScore: 0.78, lcpMs: 2000, cls: 0.02, tbtMs: 300 },
+    { performanceScore: 0.84, lcpMs: 2000, cls: 0.02, tbtMs: 300 },
+    { performanceScore: 0.86, lcpMs: 2000, cls: 0.02, tbtMs: 300 },
+  ]);
+  assert.deepEqual(
+    evaluateBudgets(regressed, DEFAULT_BUDGETS).map((f) => f.rule),
+    ["performanceScore"],
+  );
+  // Even sample counts average the middle pair; missing metrics stay null.
+  assert.deepEqual(
+    medianMetrics([
+      { performanceScore: 0.7, lcpMs: 4000, cls: null, tbtMs: 500 },
+      { performanceScore: 0.9, lcpMs: 2000, cls: null, tbtMs: 100 },
+    ]),
+    { performanceScore: 0.8, lcpMs: 3000, cls: null, tbtMs: 300 },
+  );
 });
 
 test("console classification: errors vs discounted noise", () => {
