@@ -127,6 +127,11 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Added
 
+- Deploy Pages now runs a post-deploy smoke check over the live `/`, `/metrics`,
+  and `/verify` pages: it retries while GitHub Pages catches up, then fails
+  unless each page returns 200 with its route markers, its canonical URL, and
+  `og:url`, `og:image`, and `twitter:image` on the Pages origin (2026-12-23).
+
 - Releases: the homepage shares one upstream release fetch between the
   install version and the releases strip, labels the newest release, and
   links releases without parsed features to their notes (2026-12-18).
