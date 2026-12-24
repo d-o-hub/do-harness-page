@@ -16,6 +16,21 @@ function readOut(path: string): string {
   return readFileSync(`out/${path}`, "utf8");
 }
 
+const META_TAG_PATTERN = /<meta\b[^>]*?>/g;
+const META_NAME_PATTERN = /\b(?:property|name)="([^"]+)"/;
+const META_CONTENT_PATTERN = /\bcontent="([^"]*)"/;
+
+function metaContent(html: string, key: string): string | undefined {
+  for (const match of html.matchAll(META_TAG_PATTERN)) {
+    const [tag] = match;
+    const name = tag.match(META_NAME_PATTERN)?.[1];
+    if (name === key) {
+      return tag.match(META_CONTENT_PATTERN)?.[1];
+    }
+  }
+  return undefined;
+}
+
 (hasExport ? describe : describe.skip)("static export", () => {
   test("index.html exists and is branded", () => {
     const html = readOut("index.html");
@@ -270,6 +285,37 @@ function readOut(path: string): string {
     expect(html).toContain('<meta property="og:image:height" content="630"');
     expect(html).toMatch(/<meta name="twitter:image:alt" content="[^"]+"/);
     expect(html).toContain('<link rel="canonical"');
+    expect(html).toContain(`<meta property="og:url" content="${PAGES_ORIGIN}/"/>`);
+  });
+
+  test("subpages carry their own social metadata", () => {
+    const pages = [
+      {
+        file: "metrics.html",
+        title: "Metrics",
+        description:
+          "Pull request throughput and gate health for the do-harness repository, computed from the GitHub API at build time.",
+        url: `${PAGES_ORIGIN}/metrics`,
+      },
+      {
+        file: "verify.html",
+        title: "How this site is verified",
+        description:
+          "The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus four supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.",
+        url: `${PAGES_ORIGIN}/verify`,
+      },
+    ];
+    for (const page of pages) {
+      const html = readOut(page.file);
+      expect(metaContent(html, "og:title")).toBe(page.title);
+      expect(metaContent(html, "twitter:title")).toBe(page.title);
+      expect(metaContent(html, "og:description")).toBe(page.description);
+      expect(metaContent(html, "twitter:description")).toBe(page.description);
+      expect(metaContent(html, "og:url")).toBe(page.url);
+      expect(metaContent(html, "og:image")).toBe(`${PAGES_ORIGIN}/og.png`);
+      expect(metaContent(html, "twitter:image")).toBe(`${PAGES_ORIGIN}/og.png`);
+      expect(metaContent(html, "twitter:card")).toBe("summary_large_image");
+    }
   });
 
   test("atom changelog feed ships with the live-origin self link", () => {

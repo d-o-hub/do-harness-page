@@ -1421,3 +1421,32 @@ Work Log:
 - The live site still serves the old build (no build-sha marker, security.txt 404) until this merges and Deploy Pages runs; the new smoke will require the marker and security.txt on that deploy.
 
 Stage Summary: the Pages artifact now keeps dot files so security.txt goes live, and each deploy proves the live site serves the exact commit and all discovery files.
+
+---
+
+Task ID: 33
+Agent: Buffy (Freebuff)
+Task: Give /metrics and /verify their own Open Graph and Twitter title, description, and og:url, and make the live smoke check assert the exact per-route og:url.
+
+Work Log:
+- src/lib/social.ts (new): shared socialMetadata({ title, description, url }) returns the full openGraph and twitter objects (siteName, type, locale, summary_large_image card, and /og.png with 1200x630 dimensions and alt) because Next metadata replaces nested objects per segment instead of deep-merging them.
+- src/app/layout.tsx: homepage metadata uses the helper with its existing title, meta description, short social description, and og:url '/'. Homepage output is unchanged.
+- src/app/metrics/page.tsx: metadata uses title 'Metrics', its existing description, canonical './', and socialMetadata with url './'; output og:url is https://d-o-hub.github.io/do-harness-page/metrics and OG/Twitter title and description are the metrics values.
+- src/app/verify/page.tsx: same pattern with title 'How this site is verified' and its existing description; output og:url is https://d-o-hub.github.io/do-harness-page/verify. The Deploy Pages card now lists exact per-route og:url values.
+- .github/workflows/deploy-pages.yml: smoke routes carry an explicit ogUrl per route (base/, base/metrics, base/verify); the smoke script compares the og:url meta value with it exactly and still checks og:image and twitter:image origins. Removed the redundant origin-only og:url check.
+- tests/export.test.ts: homepage test pins og:url to the home URL; new test checks both subpages' og:title, twitter:title, og:description, twitter:description, og:url, og:image, twitter:image, and twitter:card. CHANGELOG.md Fixed bullet dated 2026-12-24; this entry.
+- Verification: built Pages export with BUILD_SHA=0123456789abcdef0123456789abcdef01234567 shows og:url base/ on home, base/metrics on /metrics, base/verify on /verify and the route-specific OG/Twitter titles and descriptions; extracted smoke script passed node --check; smoke passed against the built export through a file-backed fetch; failure fixture exited 1 with the verify og:url mismatch, build-sha mismatch, and security.txt 404 findings; bun run lint exit 0; bunx tsc --noEmit exit 0; repo-target audit clean (47 files); bun test tests/ 63 pass, 0 fail; bun run build exit 0; actionlint v1.7.7 (sha256 verified) exit 0; local chromium browser sweep (--browser-only) exit 0 with e2e, viewport-ux 72 cells 0 findings, a11y, and console clean.
+
+Stage Summary: each route now has its own title, description, and URL, and the deploy smoke rejects any page whose og:url is not that route's exact URL.
+
+---
+
+Task ID: 34
+Agent: Vibe Code
+Task: Clear the two Codacy findings on PR #103, security/detect-non-literal-regexp and Biome useQwikValidLexicalScope, in the new subpage social metadata test.
+
+Work Log:
+- tests/export.test.ts: replaced the closure arrow `const meta = (attr, key) => html.match(new RegExp(...))` with a top-level function declaration metaContent(html, key) that scans meta tags with matchAll over hoisted static regex literals (META_TAG_PATTERN, META_NAME_PATTERN, META_CONTENT_PATTERN). No dynamic RegExp constructor call and no arrow function closing over loop locals, so both Codacy tools stay silent on the new lines. Assertion behavior is unchanged: og:title, twitter:title, og:description, twitter:description, og:url, og:image, twitter:image, and twitter:card are still compared per subpage. CHANGELOG.md Fixed bullet dated 2026-12-24; this entry.
+- Verification: reproduced both findings locally before the fix (Biome 2.6.12 lint/correctness/useQwikValidLexicalScope on the arrow at tests/export.test.ts:295 and eslint-plugin-security security/detect-non-literal-regexp on the RegExp constructor at line 296); after the fix Biome recommended, Biome with the Qwik rule, and Biome preset all report nothing on the new lines, and eslint-plugin-security reports only the pre-existing readOut warning; bun run lint exit 0; bunx tsc --noEmit exit 0; BUILD_SHA=0123456789abcdef0123456789abcdef01234567 bun run build:pages exit 0 with og:url base/ on /, base/metrics on /metrics, and base/verify on /verify; bun test tests/ 63 pass, 0 fail including subpages carry their own social metadata.
+
+Stage Summary: both Codacy findings on PR #103 are cleared without changing what the export test asserts.

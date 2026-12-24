@@ -82,6 +82,16 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The subpage social metadata export test reads meta tags through a top-level
+  helper with static regular expressions instead of a closure arrow building a
+  `RegExp` from a template string, clearing the two Codacy findings on the
+  previous commit (2026-12-24).
+
+- `/metrics` and `/verify` now carry their own Open Graph and Twitter title,
+  description, and `og:url` instead of inheriting the homepage values, and the
+  Deploy Pages smoke check now requires the exact per-route `og:url`
+  (2026-12-24).
+
 - The live `/.well-known/security.txt` now returns 200: `Upload artifact` sets
   `include-hidden-files: true` on `actions/upload-pages-artifact`, which drops
   dot directories by default, so the file had been missing from every Pages
