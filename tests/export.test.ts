@@ -16,6 +16,21 @@ function readOut(path: string): string {
   return readFileSync(`out/${path}`, "utf8");
 }
 
+const META_TAG_PATTERN = /<meta\b[^>]*?>/g;
+const META_NAME_PATTERN = /\b(?:property|name)="([^"]+)"/;
+const META_CONTENT_PATTERN = /\bcontent="([^"]*)"/;
+
+function metaContent(html: string, key: string): string | undefined {
+  for (const match of html.matchAll(META_TAG_PATTERN)) {
+    const [tag] = match;
+    const name = tag.match(META_NAME_PATTERN)?.[1];
+    if (name === key) {
+      return tag.match(META_CONTENT_PATTERN)?.[1];
+    }
+  }
+  return undefined;
+}
+
 (hasExport ? describe : describe.skip)("static export", () => {
   test("index.html exists and is branded", () => {
     const html = readOut("index.html");
@@ -292,16 +307,14 @@ function readOut(path: string): string {
     ];
     for (const page of pages) {
       const html = readOut(page.file);
-      const meta = (attr: string, key: string) =>
-        html.match(new RegExp(`<meta[^>]*${attr}="${key}"[^>]*content="([^"]*)"`))?.[1];
-      expect(meta("property", "og:title")).toBe(page.title);
-      expect(meta("name", "twitter:title")).toBe(page.title);
-      expect(meta("property", "og:description")).toBe(page.description);
-      expect(meta("name", "twitter:description")).toBe(page.description);
-      expect(meta("property", "og:url")).toBe(page.url);
-      expect(meta("property", "og:image")).toBe(`${PAGES_ORIGIN}/og.png`);
-      expect(meta("name", "twitter:image")).toBe(`${PAGES_ORIGIN}/og.png`);
-      expect(meta("name", "twitter:card")).toBe("summary_large_image");
+      expect(metaContent(html, "og:title")).toBe(page.title);
+      expect(metaContent(html, "twitter:title")).toBe(page.title);
+      expect(metaContent(html, "og:description")).toBe(page.description);
+      expect(metaContent(html, "twitter:description")).toBe(page.description);
+      expect(metaContent(html, "og:url")).toBe(page.url);
+      expect(metaContent(html, "og:image")).toBe(`${PAGES_ORIGIN}/og.png`);
+      expect(metaContent(html, "twitter:image")).toBe(`${PAGES_ORIGIN}/og.png`);
+      expect(metaContent(html, "twitter:card")).toBe("summary_large_image");
     }
   });
 
