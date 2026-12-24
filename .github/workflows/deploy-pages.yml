@@ -103,6 +103,9 @@ jobs:
         run: bun run build:pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Rendered as the build-sha meta tag; the deploy smoke compares it
+          # with GITHUB_SHA so a stale artifact cannot pass.
+          BUILD_SHA: ${{ github.sha }}
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
@@ -110,6 +113,9 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: out
+          # v5 drops dot directories by default; .well-known/security.txt and
+          # .nojekyll must survive the upload.
+          include-hidden-files: true
 
       # The artifact no longer depends on the workspace, so the branch
       # switch here is safe. Runs only when the restore step actually
@@ -168,18 +174,30 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
       # deploy-pages returning success only means GitHub accepted the artifact.
-      # Fetch the public pages to prove the live site serves the new artifact:
-      # 200 status, route markers, canonical URLs, and og/twitter URLs on the
-      # Pages origin. Pages can serve the previous artifact for a few seconds
-      # after deploy, so the check retries with a bounded wait before failing.
+      # Fetch the public pages and discovery files to prove the live site serves
+      # this build: the build-sha marker must match GITHUB_SHA (so a stale
+      # artifact cannot pass), the pages need 200 status, route markers,
+      # canonical URLs, and og/twitter URLs on the Pages origin, and the
+      # discovery files must serve with their markers and content types. Pages
+      # can serve the previous artifact briefly, so the check retries with a
+      # bounded wait before failing.
       - name: Smoke-check the live pages
         env:
           PAGE_URL: ${{ steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment.outputs.page_url || vars.PAGE_URL || 'https://d-o-hub.github.io/do-harness-page/' }}
+          EXPECTED_SHA: ${{ github.sha }}
         run: |
           node --input-type=module - <<'NODE'
           const base = (process.env.PAGE_URL ?? '').replace(/\/+$/, '')
           if (!base.startsWith('https://')) {
             console.error(`FAIL: PAGE_URL is not an https origin: ${base || '(empty)'}`)
+            process.exit(1)
+          }
+
+          const expectedSha = process.env.EXPECTED_SHA ?? ''
+          if (!/^[0-9a-f]{40}$/.test(expectedSha)) {
+            console.error(
+              `FAIL: EXPECTED_SHA is not a 40-character commit SHA: ${expectedSha || '(empty)'}`,
+            )
             process.exit(1)
           }
 
@@ -200,6 +218,107 @@ jobs:
               markers: ['How this site is verified', 'data-workflow="ci.yml"'],
             },
           ]
+
+          const discovery = [
+            {
+              path: '/.well-known/security.txt',
+              types: ['text/plain'],
+              markers: [
+                'Contact: https://github.com/d-o-hub/do-harness/security/advisories/new',
+                `Canonical: ${base}/.well-known/security.txt`,
+                'Policy: https://github.com/d-o-hub/do-harness-page/blob/main/SECURITY.md',
+                'Expires: ',
+              ],
+            },
+            {
+              path: '/robots.txt',
+              types: ['text/plain'],
+              markers: [
+                `Sitemap: ${base}/sitemap.xml`,
+                'User-Agent: GPTBot',
+                'User-Agent: ClaudeBot',
+              ],
+            },
+            {
+              path: '/sitemap.xml',
+              types: ['application/xml'],
+              markers: [
+                `<loc>${base}</loc>`,
+                `<loc>${base}/metrics</loc>`,
+                `<loc>${base}/verify</loc>`,
+              ],
+            },
+            {
+              path: '/feed.xml',
+              types: ['application/xml', 'application/atom+xml'],
+              markers: [
+                '<feed xmlns="http://www.w3.org/2005/Atom">',
+                '<title>do-harness website changelog</title>',
+                `<link rel="self" href="${base}/feed.xml"/>`,
+              ],
+            },
+            {
+              path: '/llms.txt',
+              types: ['text/plain'],
+              markers: [
+                '# do-harness',
+                '[Full text for agents (llms-full.txt)](llms-full.txt)',
+                'npx do-harness init',
+              ],
+            },
+            {
+              path: '/llms-full.txt',
+              types: ['text/plain'],
+              markers: [
+                '# do-harness',
+                'npx do-harness init',
+                'agent_state.db',
+                'NIST AI RMF 1.0',
+              ],
+            },
+            {
+              path: '/manifest.webmanifest',
+              types: ['application/manifest+json', 'application/json'],
+              validate: manifestIssues,
+            },
+            {
+              path: '/og.png',
+              types: ['image/png'],
+            },
+          ]
+
+          function manifestIssues(body) {
+            let manifest
+            try {
+              manifest = JSON.parse(body)
+            } catch {
+              return ['manifest is not valid JSON']
+            }
+            const issues = []
+            if (
+              typeof manifest?.name !== 'string' ||
+              !manifest.name.includes('do-harness')
+            ) {
+              issues.push('manifest name does not name do-harness')
+            }
+            if (manifest?.start_url !== '.') {
+              issues.push(
+                `manifest start_url is not relative: ${manifest?.start_url}`,
+              )
+            }
+            if (!Array.isArray(manifest?.icons) || manifest.icons.length < 3) {
+              issues.push('manifest icons are missing')
+            }
+            return issues
+          }
+
+          function contentTypeIssue(label, actual, expected) {
+            const mime = (actual ?? '').split(';')[0].trim().toLowerCase()
+            if (!expected.includes(mime)) {
+              return `${label}: content-type ${actual ?? '(missing)'} is not ${expected.join(' or ')}`
+            }
+            return null
+          }
 
           function extractAttribute(html, tagPattern) {
             const tag = html.match(tagPattern)?.[0]
@@ -253,6 +372,15 @@ jobs:
                   `${url}: canonical ${canonical ?? '(missing)'} != ${route.canonical}`,
                 )
               }
+              const buildSha = extractAttribute(
+                html,
+                /<meta[^>]*\bname="build-sha"[^>]*>/,
+              )
+              if (buildSha !== expectedSha) {
+                failures.push(
+                  `${url}: build-sha ${buildSha ?? '(missing)'} != ${expectedSha}`,
+                )
+              }
               const social = [
                 ['og:url', /<meta[^>]*\bproperty="og:url"[^>]*>/],
                 ['og:image', /<meta[^>]*\bproperty="og:image"[^>]*>/],
@@ -267,6 +395,39 @@ jobs:
                 if (issue) failures.push(`${url}: ${issue}`)
               }
             }
+            for (const asset of discovery) {
+              const url = `${base}${asset.path}`
+              let res
+              try {
+                res = await fetch(url, {
+                  headers: { 'cache-control': 'no-cache' },
+                  redirect: 'follow',
+                })
+              } catch (error) {
+                failures.push(`${url}: fetch failed (${error.message})`)
+                continue
+              }
+              if (res.status !== 200) {
+                failures.push(`${url}: status ${res.status}, expected 200`)
+                continue
+              }
+              const typeIssue = contentTypeIssue(
+                url,
+                res.headers.get('content-type'),
+                asset.types,
+              )
+              if (typeIssue) failures.push(typeIssue)
+              const body = await res.text()
+              if (!body.trim()) failures.push(`${url}: empty body`)
+              for (const marker of asset.markers ?? []) {
+                if (!body.includes(marker)) {
+                  failures.push(`${url}: missing marker ${marker}`)
+                }
+              }
+              for (const issue of asset.validate?.(body) ?? []) {
+                failures.push(`${url}: ${issue}`)
+              }
+            }
             return failures
           }
 
@@ -275,7 +436,9 @@ jobs:
           for (let attempt = 1; attempt <= attempts; attempt += 1) {
             failures = await smokeOnce()
             if (failures.length === 0) {
-              console.log(`OK: live smoke passed for /, /metrics, /verify on ${base}`)
+              console.log(
+                `OK: live smoke passed for /, /metrics, /verify and ${discovery.length} discovery files on ${base} at ${expectedSha.slice(0, 7)}`,
+              )
               process.exit(0)
             }
             if (attempt < attempts) {
