@@ -205,16 +205,19 @@ jobs:
             {
               path: '/',
               canonical: `${base}/`,
+              ogUrl: `${base}/`,
               markers: ['id="how"', 'data-copy-row'],
             },
             {
               path: '/metrics',
               canonical: `${base}/metrics`,
+              ogUrl: `${base}/metrics`,
               markers: ['Pull request throughput', 'Snapshot taken'],
             },
             {
               path: '/verify',
               canonical: `${base}/verify`,
+              ogUrl: `${base}/verify`,
               markers: ['How this site is verified', 'data-workflow="ci.yml"'],
             },
           ]
@@ -381,8 +384,16 @@ jobs:
                   `${url}: build-sha ${buildSha ?? '(missing)'} != ${expectedSha}`,
                 )
               }
+              const ogUrl = extractAttribute(
+                html,
+                /<meta[^>]*\bproperty="og:url"[^>]*>/,
+              )
+              if (ogUrl !== route.ogUrl) {
+                failures.push(
+                  `${url}: og:url ${ogUrl ?? '(missing)'} != ${route.ogUrl}`,
+                )
+              }
               const social = [
-                ['og:url', /<meta[^>]*\bproperty="og:url"[^>]*>/],
                 ['og:image', /<meta[^>]*\bproperty="og:image"[^>]*>/],
                 ['twitter:image', /<meta[^>]*\bname="twitter:image"[^>]*>/],
               ]

@@ -1,12 +1,17 @@
 import type { Metadata } from 'next'
 import { Nav } from '@/components/site/nav'
 import { Footer } from '@/components/site/footer'
+import { socialMetadata } from '@/lib/social'
+
+const TITLE = 'How this site is verified'
+const DESCRIPTION =
+  'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus four supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.'
 
 export const metadata: Metadata = {
-  title: 'How this site is verified',
-  description:
-    'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus four supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: './' },
+  ...socialMetadata({ title: TITLE, description: DESCRIPTION, url: './' }),
 }
 
 /* ----------------------------------------------------------------
@@ -126,7 +131,7 @@ const GATES: WorkflowDoc[] = [
       'runs the static export with a GITHUB_TOKEN lift for the API fetches',
       'uploads the export as the github-pages artifact',
       'deploys the artifact atomically, with listing-lag retries',
-      'after deploy, retries a live smoke check on /, /metrics, and /verify plus the discovery files (security.txt, robots.txt, sitemap.xml, feed.xml, llms.txt, llms-full.txt, manifest.webmanifest, og.png), requiring 200 status, matching build-sha markers, route markers, canonical URLs, and og and twitter origins on the Pages origin',
+      'after deploy, retries a live smoke check on /, /metrics, and /verify plus the discovery files (security.txt, robots.txt, sitemap.xml, feed.xml, llms.txt, llms-full.txt, manifest.webmanifest, og.png), requiring 200 status, matching build-sha markers, route markers, canonical URLs, exact per-route og:url values, and og and twitter image origins on the Pages origin',
     ],
   },
 ]

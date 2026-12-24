@@ -3,12 +3,17 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { Nav } from '@/components/site/nav'
 import { Footer } from '@/components/site/footer'
+import { socialMetadata } from '@/lib/social'
+
+const TITLE = 'Metrics'
+const DESCRIPTION =
+  'Pull request throughput and gate health for the do-harness repository, computed from the GitHub API at build time.'
 
 export const metadata: Metadata = {
-  title: 'Metrics',
-  description:
-    'Pull request throughput and gate health for the do-harness repository, computed from the GitHub API at build time.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: './' },
+  ...socialMetadata({ title: TITLE, description: DESCRIPTION, url: './' }),
 }
 
 /* ----------------------------------------------------------------
