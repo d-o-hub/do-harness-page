@@ -15,6 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
+const buildSha = process.env.BUILD_SHA ?? process.env.GITHUB_SHA ?? ''
+const commitMarker = /^[0-9a-f]{40}$/.test(buildSha) ? buildSha : null
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
@@ -31,6 +34,7 @@ export const metadata: Metadata = {
     'Rust CLI',
   ],
   authors: [{ name: 'd-o-hub contributors' }],
+  ...(commitMarker ? { other: { 'build-sha': commitMarker } } : {}),
   openGraph: {
     siteName: 'do-harness',
     url: '/',

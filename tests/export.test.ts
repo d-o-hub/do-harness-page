@@ -46,6 +46,16 @@ function readOut(path: string): string {
     expect(html).toContain(`commit/${match[1]}`);
   });
 
+  test("build-sha marker matches the build commit on every page when set", () => {
+    const expected = process.env.BUILD_SHA ?? process.env.GITHUB_SHA;
+    if (!expected || !/^[0-9a-f]{40}$/.test(expected)) return;
+    for (const page of ["index.html", "metrics.html", "verify.html"]) {
+      const tag = readOut(page).match(/<meta[^>]*\bname="build-sha"[^>]*>/)?.[0];
+      const value = tag?.match(/\bcontent="([^"]*)"/)?.[1];
+      expect(value).toBe(expected);
+    }
+  });
+
   test("verdict explainer ships with the interactive fixture", () => {
     const html = readOut("index.html");
     expect(html).toContain("Toggle sensors, read the verdict");

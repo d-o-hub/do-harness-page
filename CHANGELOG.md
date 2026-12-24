@@ -82,6 +82,11 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The live `/.well-known/security.txt` now returns 200: `Upload artifact` sets
+  `include-hidden-files: true` on `actions/upload-pages-artifact`, which drops
+  dot directories by default, so the file had been missing from every Pages
+  deploy even though the export test passed (2026-12-24).
+
 - The verify page now lists all three sensor signal sets and both hook sets from
   `do-harness.toml`, documents all seven GitHub Actions workflows, and states the
   median-of-three Lighthouse rule for a route that breaches a perf budget; a new
@@ -126,6 +131,12 @@ Engineering history lives in [worklog.md](worklog.md).
   command" (2026-12-21).
 
 ### Added
+
+- The Deploy Pages smoke check now also fetches the discovery files
+  (`security.txt`, `robots.txt`, `sitemap.xml`, `feed.xml`, `llms.txt`,
+  `llms-full.txt`, `manifest.webmanifest`, `og.png`), checks their content
+  markers and types, and compares the new `build-sha` page marker with
+  `GITHUB_SHA` so a stale deploy cannot pass (2026-12-24).
 
 - Deploy Pages now runs a post-deploy smoke check over the live `/`, `/metrics`,
   and `/verify` pages: it retries while GitHub Pages catches up, then fails

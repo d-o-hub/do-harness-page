@@ -126,7 +126,7 @@ const GATES: WorkflowDoc[] = [
       'runs the static export with a GITHUB_TOKEN lift for the API fetches',
       'uploads the export as the github-pages artifact',
       'deploys the artifact atomically, with listing-lag retries',
-      'after deploy, retries a live smoke check on /, /metrics, and /verify: 200 status, route markers, canonical URLs, and og and twitter origins on the Pages origin',
+      'after deploy, retries a live smoke check on /, /metrics, and /verify plus the discovery files (security.txt, robots.txt, sitemap.xml, feed.xml, llms.txt, llms-full.txt, manifest.webmanifest, og.png), requiring 200 status, matching build-sha markers, route markers, canonical URLs, and og and twitter origins on the Pages origin',
     ],
   },
 ]

@@ -86,6 +86,15 @@ const tomlSource = readFileSync('do-harness.toml', 'utf8')
 const tomlLists = readTomlLists(tomlSource)
 const allSensors = readSensorNames(tomlSource)
 
+test('deploy workflow keeps hidden files and checks the build commit', () => {
+  const workflow = readFileSync('.github/workflows/deploy-pages.yml', 'utf8')
+  expect(workflow).toMatch(
+    /uses:\s+actions\/upload-pages-artifact@\S+[\s\S]*?with:\s*\n\s*path:\s*out\s*(?:\n\s*#[^\n]*)*\n\s*include-hidden-files:\s*true/,
+  )
+  expect(workflow).toContain('BUILD_SHA: ${{ github.sha }}')
+  expect(workflow).toContain('EXPECTED_SHA: ${{ github.sha }}')
+})
+
 ;(hasExport ? describe : describe.skip)(
   'verify page stays in sync with its sources',
   () => {
