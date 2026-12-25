@@ -179,13 +179,17 @@ jobs:
       # artifact cannot pass), the pages need 200 status, route markers,
       # canonical URLs, and og/twitter URLs on the Pages origin, an unknown path
       # must return the branded 404 page with a home link under the Pages
-      # basePath, and the discovery files must serve with their markers and
+      # basePath, the home page install checksum marker must equal the digest
+      # from the latest upstream release's install.sh.sha256 asset (or the
+      # explicit unavailable marker when that release carries no installer
+      # assets), and the discovery files must serve with their markers and
       # content types. Pages can serve the previous artifact briefly, so the
       # check retries with a bounded wait before failing.
       - name: Smoke-check the live pages
         env:
           PAGE_URL: ${{ steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment.outputs.page_url || vars.PAGE_URL || 'https://d-o-hub.github.io/do-harness-page/' }}
           EXPECTED_SHA: ${{ github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node --input-type=module - <<'NODE'
           const base = (process.env.PAGE_URL ?? '').replace(/\/+$/, '')
@@ -350,6 +354,64 @@ jobs:
             return null
           }
 
+          async function resolveExpectedInstallChecksum() {
+            const headers = {
+              Accept: 'application/vnd.github+json',
+              'User-Agent': 'do-harness-page-live-smoke',
+            }
+            if (process.env.GITHUB_TOKEN) {
+              headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
+            }
+            const releaseRes = await fetch(
+              'https://api.github.com/repos/d-o-hub/do-harness/releases/latest',
+              { headers, signal: AbortSignal.timeout(15000) },
+            )
+            if (!releaseRes.ok) {
+              throw new Error(
+                `latest upstream release lookup returned ${releaseRes.status}`,
+              )
+            }
+            const release = await releaseRes.json()
+            const tag =
+              typeof release?.tag_name === 'string' ? release.tag_name : ''
+            if (!/^v\d+\.\d+\.\d+$/.test(tag)) {
+              throw new Error(
+                `latest upstream release tag is not a version: ${tag || '(missing)'}`,
+              )
+            }
+            const assets = new Set(
+              (Array.isArray(release?.assets) ? release.assets : [])
+                .map((asset) => asset?.name)
+                .filter((name) => typeof name === 'string'),
+            )
+            if (
+              !assets.has('install.sh') ||
+              !assets.has('install.sh.sha256')
+            ) {
+              return { tag, checksum: 'unavailable' }
+            }
+            const assetRes = await fetch(
+              `https://github.com/d-o-hub/do-harness/releases/download/${tag}/install.sh.sha256`,
+              {
+                headers: { 'User-Agent': 'do-harness-page-live-smoke' },
+                signal: AbortSignal.timeout(15000),
+              },
+            )
+            if (!assetRes.ok) {
+              throw new Error(
+                `install.sh.sha256 fetch for ${tag} returned ${assetRes.status}`,
+              )
+            }
+            const body = await assetRes.text()
+            const match = /^([0-9a-f]{64})\s+\*?install\.sh\s*$/i.exec(
+              body.trim(),
+            )
+            if (!match) {
+              throw new Error(`install.sh.sha256 for ${tag} is malformed`)
+            }
+            return { tag, checksum: match[1].toLowerCase() }
+          }
+
           async function smokeOnce() {
             const failures = []
             for (const route of routes) {
@@ -412,6 +474,24 @@ jobs:
                   base,
                 )
                 if (issue) failures.push(`${url}: ${issue}`)
+              }
+              if (route.path === '/') {
+                const releaseTag = html.match(
+                  /\bdata-release-version="([^"]*)"/,
+                )?.[1]
+                if (releaseTag !== expectedInstall.tag) {
+                  failures.push(
+                    `${url}: data-release-version ${releaseTag ?? '(missing)'} != ${expectedInstall.tag}`,
+                  )
+                }
+                const checksum = html.match(
+                  /\bdata-install-sha256="([^"]*)"/,
+                )?.[1]
+                if (checksum !== expectedInstall.checksum) {
+                  failures.push(
+                    `${url}: data-install-sha256 ${checksum ?? '(missing)'} != ${expectedInstall.checksum} (${expectedInstall.tag})`,
+                  )
+                }
               }
             }
             {
@@ -505,13 +585,23 @@ jobs:
             return failures
           }
 
+          let expectedInstall
+          try {
+            expectedInstall = await resolveExpectedInstallChecksum()
+          } catch (error) {
+            console.error(
+              `FAIL: cannot resolve the upstream install checksum: ${error.message}`,
+            )
+            process.exit(1)
+          }
+
           const attempts = 6
           let failures = []
           for (let attempt = 1; attempt <= attempts; attempt += 1) {
             failures = await smokeOnce()
             if (failures.length === 0) {
               console.log(
-                `OK: live smoke passed for /, /metrics, /verify, the 404 page and ${discovery.length} discovery files on ${base} at ${expectedSha.slice(0, 7)}`,
+                `OK: live smoke passed for /, /metrics, /verify, the 404 page, the install checksum marker and ${discovery.length} discovery files on ${base} at ${expectedSha.slice(0, 7)}`,
               )
               process.exit(0)
             }

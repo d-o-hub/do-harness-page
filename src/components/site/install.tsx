@@ -211,7 +211,11 @@ export function Install({
                       </div>
                     )}
                     {m.label === 'Shell' && scriptChecksum !== null && (
-                      <div className="mt-2" data-copy-row>
+                      <div
+                        className="mt-2"
+                        data-copy-row
+                        data-install-sha256={scriptChecksum.hash}
+                      >
                         <div className="flex items-center justify-between gap-3">
                           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                             install.sh &middot; sha256 &middot; fetched{' '}
@@ -231,7 +235,7 @@ export function Install({
                       </div>
                     )}
                     {m.label === 'Shell' && scriptChecksum === null && (
-                      <div className="mt-2">
+                      <div className="mt-2" data-install-sha256="unavailable">
                         <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                           install.sh &middot; sha256 unavailable
                         </span>

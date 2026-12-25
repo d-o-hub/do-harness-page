@@ -131,7 +131,7 @@ const GATES: WorkflowDoc[] = [
       'runs the static export with a GITHUB_TOKEN lift for the API fetches',
       'uploads the export as the github-pages artifact',
       'deploys the artifact atomically, with listing-lag retries',
-      'after deploy, retries a live smoke check on /, /metrics, /verify, and an unknown path that must return the branded 404 page (status 404) with its home link under the Pages base path, plus the discovery files (security.txt, robots.txt, sitemap.xml, feed.xml, llms.txt, llms-full.txt, manifest.webmanifest, og.png), requiring 200 status for the pages, matching build-sha markers, route markers, canonical URLs, exact per-route og:url values, and og and twitter image origins on the Pages origin',
+      'after deploy, retries a live smoke check on /, /metrics, /verify, and an unknown path that must return the branded 404 page (status 404) with its home link under the Pages base path, plus the discovery files (security.txt, robots.txt, sitemap.xml, feed.xml, llms.txt, llms-full.txt, manifest.webmanifest, og.png), requiring 200 status for the pages, matching build-sha markers, route markers, canonical URLs, exact per-route og:url values, og and twitter image origins on the Pages origin, and a data-install-sha256 marker equal to the latest release\'s install.sh.sha256 digest or the explicit unavailable degrade marker when the release carries no installer assets',
     ],
   },
 ]
@@ -163,9 +163,9 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     name: 'upstream-release',
     trigger: 'every 15 minutes, plus manual dispatch',
     steps: [
-      'reads the latest do-harness release tag and the head of upstream main',
-      'compares both against the release and main markers on the deployed page',
-      'dispatches Deploy Pages when the page lags either value, then watches that run to its exit code',
+      'reads the latest do-harness release tag, the install.sh.sha256 digest or the no-installer-assets state, and the head of upstream main',
+      'compares all three against the release, checksum, and main markers on the deployed page',
+      'dispatches Deploy Pages when the page lags any value, then watches that run to its exit code',
       'a manual dispatch with force skips the comparison and redeploys',
     ],
   },

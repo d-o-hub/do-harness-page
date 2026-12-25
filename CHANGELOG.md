@@ -97,6 +97,12 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The home page now carries a `data-install-sha256` marker: the digest from the
+  resolved release's `install.sh.sha256` asset, or `unavailable` for the
+  degrade row. The Deploy Pages live smoke check and `upstream-release.yml`
+  compare that marker with the latest release's asset, so a stale digest or an
+  unexpected degrade row fails the deploy or triggers a redeploy (2026-12-25).
+
 - The install section now pins the shell command and its displayed SHA-256 to
   the resolved latest release asset (`releases/download/<tag>/install.sh` and
   its `install.sh.sha256` companion) instead of piping and hashing the mutable

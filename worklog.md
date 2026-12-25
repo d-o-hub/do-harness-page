@@ -1500,3 +1500,19 @@ Work Log:
 
 Stage Summary: the install command, read link, and displayed SHA-256 now come from the resolved latest release's own assets, with an explicit degrade path when a release lacks them; the checks pass and the PR is open.
 
+
+---
+
+Task ID: 37
+Agent: Buffy (Freebuff)
+Task: Add a data-install-sha256 marker to the home page and make the Deploy Pages live smoke check and upstream-release.yml compare it with the latest release's install.sh.sha256 asset, so a stale digest or the degrade row cannot pass unnoticed.
+
+Work Log:
+- src/components/site/install.tsx: the resolved checksum row renders data-install-sha256=<64-hex digest>; the degrade row renders data-install-sha256="unavailable". The marker comes from the same scriptChecksum state as the visible digest and degrade copy.
+- .github/workflows/deploy-pages.yml: the smoke-check live pages step resolves the latest upstream release (releases/latest), expects a digest only when both installer assets exist, fetches releases/download/<tag>/install.sh.sha256, and parses the strict "<64 hex>  install.sh" line; a release without installer assets expects "unavailable". On /, the smoke compares data-release-version and data-install-sha256 with those expected values, so a stale digest, missing marker, or unexpected degrade row fails the deploy after the bounded retries. The step gets GITHUB_TOKEN for the API read.
+- .github/workflows/upstream-release.yml: the resolve step reads the release JSON and assets, sets checksum from install.sh.sha256 or "unavailable" when the release lacks installer assets, and fails on a malformed asset; the compare step checks data-install-sha256 as well as the release and main markers and redeploys on any mismatch. The step summary lists the expected install.sh sha256.
+- src/app/verify/page.tsx: the deploy and upstream-release workflow cards describe the checksum comparison. DEPLOY.md, tests/export.test.ts, and tests/verify-page.test.ts updated: the export test requires the marker and ties it to the displayed digest or degrade row; workflow tests pin the release asset URL and marker names. CHANGELOG.md Fixed bullet dated 2026-12-25.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; node scripts/repo-target-audit.mjs clean (47 files); actionlint 1.7.7 exit 0; Bun YAML parse of both workflows OK; bash -n over all workflow run blocks exit 0; node --check on the extracted smoke script exit 0; BUILD_SHA=0123456789abcdef0123456789abcdef01234567 bun run build:pages exit 0 with out/index.html data-install-sha256 equal to the displayed digest 6d0ba39e9954632609663d3d47d6188df5c61050cbd281625ffadbe2f509d811 and the verify card copy present; BUILD_SHA set, bun test tests/ 71 pass, 0 fail; bun run build exit 0. Simulation of the extracted smoke script with a file-backed fetch shim: good export exit 0, stale digest exit 1, degrade row while the release has assets exit 1, release with no installer assets plus unavailable marker exit 0, release lookup 500 exit 1. Simulation of the extracted upstream-release resolve and compare steps with mock gh and curl: good page deploy=false, stale digest deploy=true, degrade row deploy=true, no-asset release with unavailable marker deploy=false, no-asset release with digest page deploy=true, malformed asset fails the resolve step, asset fetch failure fails the resolve step, tag lag deploy=true, release API failure fails the resolve step.
+
+Stage Summary: the home page carries a checksum marker, both Deploy Pages smoke and upstream-release compare it with the release's install.sh.sha256 asset (or the explicit no-assets degrade state), and the checks pass; PR open.
+
