@@ -52,6 +52,36 @@ function metaContent(html: string, key: string): string | undefined {
     expect(html).toContain(`releases/tag/${match[1]}`);
   });
 
+  test("install command and checksum pin the resolved release asset", () => {
+    const html = readOut("index.html");
+    expect(html).not.toContain(
+      "raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh",
+    );
+    const version = html.match(/data-release-version="([^"]*)"/)?.[1];
+    if (!version) {
+      expect(html).toContain("sha256 unavailable");
+      return;
+    }
+    const releaseBase = `https://github.com/d-o-hub/do-harness/releases/download/${version}`;
+    if (!html.includes(`${releaseBase}/install.sh`)) {
+      // A release without installer assets links the releases page and shows
+      // the explicit degrade row instead of a broken asset URL.
+      expect(html).toContain("Open the releases page");
+      expect(html).toContain("sha256 unavailable");
+      return;
+    }
+    expect(html).toContain(`${releaseBase}/install.sh | sh`);
+    expect(html).toContain(`href="${releaseBase}/install.sh"`);
+    const digest = html.match(
+      /<code[^>]*data-copy-text[^>]*>([0-9a-f]{64})<\/code>/,
+    )?.[1];
+    if (digest) {
+      expect(digest).toMatch(/^[0-9a-f]{64}$/);
+    } else {
+      expect(html).toContain("sha256 unavailable");
+    }
+  });
+
   test("data-upstream-commit marker, when rendered, is a 40-hex SHA", () => {
     const html = readOut("index.html");
     const match = html.match(/data-upstream-commit="([^"]*)"/);

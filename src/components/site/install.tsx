@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
+import { releaseAssetUrl } from '@/lib/releases'
 import { Reveal } from './reveal'
 import { CopyButton } from './copy-button'
 
@@ -27,7 +28,6 @@ const METHODS: InstallMethod[] = [
   {
     label: 'Shell',
     desc: 'Checksum-verified binary into ~/.local/bin.',
-    cmd: 'curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh | sh',
   },
   {
     label: 'Cargo',
@@ -62,14 +62,36 @@ const CI_CMD =
 export function Install({
   scriptChecksum,
   latestVersion,
+  installerVersion,
   upstreamCommit,
 }: {
   scriptChecksum:
     | { hash: string; fetchedAt: string }
     | null
   latestVersion: string | null
+  /** Latest release tag when its release carries the installer assets;
+      null degrades the shell row and checksum row instead of using main. */
+  installerVersion: string | null
   upstreamCommit: string | null
 }) {
+  const shellCommand = installerVersion
+    ? `curl -fsSL ${releaseAssetUrl(installerVersion, 'install.sh')} | sh`
+    : null
+  const installScriptHref = installerVersion
+    ? releaseAssetUrl(installerVersion, 'install.sh')
+    : `${REPO_URL}/releases`
+  const methods = METHODS.map((m) =>
+    m.label !== 'Shell'
+      ? m
+      : shellCommand
+        ? { ...m, cmd: shellCommand }
+        : {
+            ...m,
+            href: `${REPO_URL}/releases`,
+            linkLabel: 'Open the releases page',
+          },
+  )
+
   return (
     <section
       id="install"
@@ -88,7 +110,7 @@ export function Install({
             Prebuilt binaries for Linux, macOS, and Windows. The installer
             checks the SHA-256 checksum before anything lands on PATH.{' '}
             <a
-              href="https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh"
+              href={installScriptHref}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
@@ -130,7 +152,7 @@ export function Install({
         <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
             <div className="divide-y divide-border border-y border-border">
-              {METHODS.map((m, i) => (
+              {methods.map((m, i) => (
                 <Reveal key={m.label} delay={Math.min(i * 0.05, 0.2)}>
                   <div className="py-6">
                     <div className="flex flex-col gap-0.5 md:flex-row md:items-baseline md:justify-between md:gap-6">

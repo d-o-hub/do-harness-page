@@ -1465,3 +1465,21 @@ Work Log:
 - Verification: reproduced both findings locally before the fix (Biome 2.6.12 lint/correctness/useQwikValidLexicalScope on the arrow at tests/export.test.ts:295 and eslint-plugin-security security/detect-non-literal-regexp on the RegExp constructor at line 296); after the fix Biome recommended, Biome with the Qwik rule, and Biome preset all report nothing on the new lines, and eslint-plugin-security reports only the pre-existing readOut warning; bun run lint exit 0; bunx tsc --noEmit exit 0; BUILD_SHA=0123456789abcdef0123456789abcdef01234567 bun run build:pages exit 0 with og:url base/ on /, base/metrics on /metrics, and base/verify on /verify; bun test tests/ 63 pass, 0 fail including subpages carry their own social metadata.
 
 Stage Summary: both Codacy findings on PR #103 are cleared without changing what the export test asserts.
+
+---
+
+Task ID: 36
+Agent: Buffy (Freebuff)
+Task: Fix issue #97 by pinning the install command and the page checksum to the resolved release asset, run the checks, and open a PR.
+
+Work Log:
+- src/lib/releases.ts: exports releaseAssetUrl(tag, asset), parseInstallSha256(text), and hasInstallerAssets(assets); Release carries installerAssets when the GitHub release lists both install.sh and install.sh.sha256.
+- src/app/page.tsx: drops createHash and the raw.githubusercontent main URL. getReleases resolves the latest tag once; getInstallScriptChecksum(tag) fetches releases/download/<tag>/install.sh.sha256, parses one strict "<64 hex>  install.sh" line, and keeps fetchedAt (HH:MM UTC). No tag, missing asset, non-200, malformed body, or network error returns null so the checksum row degrades instead of hashing main. Home passes installerVersion (the latest tag only when its release has installer assets) to Install.
+- src/components/site/install.tsx: the shell command and the "Read install.sh before running it." link derive from installerVersion (release asset URL); a missing release or installer asset makes the Shell row link to the releases page and leaves the existing degrade text. The Source row and data-release-version still use latestVersion so the upstream-release check keeps detecting lag.
+- public/llms.txt, public/llms-full.txt: the read link and shell command use https://github.com/d-o-hub/do-harness/releases/latest/download/install.sh. README.md updates the build-time fetch description.
+- tests/releases.test.ts: unit tests for releaseAssetUrl (tag plus asset), parseInstallSha256 (valid, starred, uppercase, wrong file, extra line, malformed), and hasInstallerAssets (both, one, none, non-array). tests/export.test.ts: asserts no raw main installer URL in out/index.html, the shell command and read link use releases/download/<tag>/install.sh when assets exist, and the checksum displays a 64-hex digest or the degrade row.
+- CHANGELOG.md: Fixed bullet under Website updates dated 2026-12-25.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; node scripts/repo-target-audit.mjs clean (47 files); BUILD_SHA=0123456789abcdef0123456789abcdef01234567 bun run build:pages exit 0; out/index.html pins data-release-version v0.13.0, command `curl -fsSL https://github.com/d-o-hub/do-harness/releases/download/v0.13.0/install.sh | sh`, read link to the same asset, checksum 6d0ba39e9954632609663d3d47d6188df5c61050cbd281625ffadbe2f509d811 equal to the live v0.13.0 install.sh.sha256 asset, no raw main installer URL, and no raw main installer URL in out/llms.txt or out/llms-full.txt; BUILD_SHA set, bun test tests/ 68 pass, 0 fail; bun run build exit 0.
+
+Stage Summary: the install command, read link, and displayed SHA-256 now come from the resolved latest release's own assets, with an explicit degrade path when a release lacks them; the checks pass and the PR is open.
+

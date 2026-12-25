@@ -8,7 +8,7 @@ shape what the agent writes, feedback sensors verify what shipped, and a
 workspace answers "done?" with an exit code. This repository holds that
 CLI's marketing site: one page, no CMS, no database, no server state. At
 build time the page fetches the star count, the latest release tag, and
-the sha256 of the upstream install script, and degrades silently to
+the resolved release's install.sh.sha256 asset, and degrades silently to
 versionless or unhashed wording when a fetch fails.
 
 ## Stack

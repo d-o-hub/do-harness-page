@@ -97,6 +97,13 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The install section now pins the shell command and its displayed SHA-256 to
+  the resolved latest release asset (`releases/download/<tag>/install.sh` and
+  its `install.sh.sha256` companion) instead of piping and hashing the mutable
+  `main` branch. `llms.txt` and `llms-full.txt` point at the release asset
+  too, and a missing asset keeps the explicit "verify after download" row
+  (2026-12-25).
+
 - The branded 404 page's home link now points to `/do-harness-page/` on the
   Pages export instead of `/`, which left the base path and landed on the bare
   github.io root. The export anchor audit now resolves `404.html` links too, and
