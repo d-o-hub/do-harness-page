@@ -49,7 +49,9 @@ design records; keep both in sync with the page.
   a release pull request; merging it tags `v<version>`, bumps
   `package.json`, and publishes the GitHub Release. Release notes go
   into [CHANGELOG.md](CHANGELOG.md). Add dated site updates under
-  Website updates for the Atom feed.
+  Website updates for the Atom feed. Release pull requests need the
+  optional `RELEASE_PLEASE_TOKEN` repository secret for automatic CI;
+  see [DEPLOY.md](DEPLOY.md) section 6.
 - Standalone server: `bun run build && bun run start`. Works on any
   Node 18+ runtime; bun is not required to serve.
 

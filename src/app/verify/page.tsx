@@ -154,6 +154,7 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     steps: [
       'maintains the release pull request from conventional titles on main',
       'the release pull request updates package.json, the manifest, and CHANGELOG.md',
+      'runs with the optional RELEASE_PLEASE_TOKEN secret, because GitHub holds the workflow runs of a pull request opened with GITHUB_TOKEN for manual approval',
       'merging it tags the commit and publishes its notes on GitHub',
     ],
   },

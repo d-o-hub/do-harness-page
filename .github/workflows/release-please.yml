@@ -1,6 +1,18 @@
 # Release PRs update package.json, the manifest and CHANGELOG.md.
 # Merging one tags the commit and publishes its notes on GitHub.
 # Pages deploys independently on pushes to main.
+#
+# The release pull request runs under RELEASE_PLEASE_TOKEN when that
+# repository secret is set (a fine-grained personal access token limited
+# to this repository). The workflow GITHUB_TOKEN authors the pull request
+# as github-actions[bot], and GitHub parks the pull_request workflow runs
+# for a bot-authored pull request in action_required until a user with
+# write access approves them. Without an approval, the required
+# "lint, typecheck, build pages" check never reports and auto-merge
+# waits forever. A token owned by a user, or by a GitHub App, skips the
+# approval gate: CI, do-harness verify, and PR title start by themselves.
+# Until the secret exists the action falls back to GITHUB_TOKEN and the
+# job summary says release PR checks will wait for approval.
 
 name: release-please
 
@@ -20,8 +32,20 @@ concurrency:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    env:
+      HAS_RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN != '' }}
     steps:
+      - name: Note when release PR checks need manual approval
+        if: env.HAS_RELEASE_PLEASE_TOKEN != 'true'
+        run: |
+          {
+            echo "### Release PR checks will wait for approval"
+            echo
+            echo "The RELEASE_PLEASE_TOKEN secret is not set, so release-please opens its pull request as github-actions[bot] and GitHub holds the pull_request workflow runs in action_required. Add RELEASE_PLEASE_TOKEN as a fine-grained personal access token for this repository with Contents, Pull requests, and Issues read and write permission."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json

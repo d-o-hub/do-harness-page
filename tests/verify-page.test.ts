@@ -86,6 +86,15 @@ const tomlSource = readFileSync('do-harness.toml', 'utf8')
 const tomlLists = readTomlLists(tomlSource)
 const allSensors = readSensorNames(tomlSource)
 
+test('release workflow uses the release token and falls back to GITHUB_TOKEN', () => {
+  const workflow = readFileSync('.github/workflows/release-please.yml', 'utf8')
+  expect(workflow).toContain(
+    'token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}',
+  )
+  expect(workflow).toContain("secrets.RELEASE_PLEASE_TOKEN != ''")
+  expect(workflow).toContain('action_required')
+})
+
 test('deploy workflow keeps hidden files and checks the build commit', () => {
   const workflow = readFileSync('.github/workflows/deploy-pages.yml', 'utf8')
   expect(workflow).toMatch(
