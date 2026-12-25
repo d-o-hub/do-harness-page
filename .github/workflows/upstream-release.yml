@@ -124,9 +124,11 @@ jobs:
           printf 'upstream release: %s\n' "$tag"
           printf 'upstream main:    %s\n' "$head"
           printf 'install checksum: %s\n' "$checksum"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "head=$head" >> "$GITHUB_OUTPUT"
-          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+          {
+            echo "tag=$tag"
+            echo "head=$head"
+            echo "checksum=$checksum"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Compare the deployed page against the upstream state
         id: decide
