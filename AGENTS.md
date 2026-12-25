@@ -65,9 +65,9 @@ to a replacement through a documented pull request instead.
   gates (lint, typecheck) plus the static export
   (`bun run build:pages`), an actionlint check on the workflow YAMLs,
   and `bun test tests/` over `tests/export.test.ts`, which smoke-checks the
-  exported artifact in `out/` (basePath URLs, robots/sitemap, llms.txt +
-  llms-full.txt, .well-known/security.txt, branded 404, release marker
-  format). The smoke suite also asserts the web manifest, the platform
+  exported artifact in `out/`   (basePath URLs, robots/sitemap, llms.txt +
+  llms-full.txt, .well-known/security.txt, branded 404 home link under
+  the basePath, release marker format). The smoke suite also asserts the web manifest, the platform
   icon PNGs, both JSON-LD schema types, the social metadata dimensions
   and twitter image alt, the Atom changelog feed, and that every in-page
   anchor link has a target id. Keep it in sync when a gate changes.

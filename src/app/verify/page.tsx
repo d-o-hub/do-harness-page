@@ -131,7 +131,7 @@ const GATES: WorkflowDoc[] = [
       'runs the static export with a GITHUB_TOKEN lift for the API fetches',
       'uploads the export as the github-pages artifact',
       'deploys the artifact atomically, with listing-lag retries',
-      'after deploy, retries a live smoke check on /, /metrics, and /verify plus the discovery files (security.txt, robots.txt, sitemap.xml, feed.xml, llms.txt, llms-full.txt, manifest.webmanifest, og.png), requiring 200 status, matching build-sha markers, route markers, canonical URLs, exact per-route og:url values, and og and twitter image origins on the Pages origin',
+      'after deploy, retries a live smoke check on /, /metrics, /verify, and an unknown path that must return the branded 404 page (status 404) with its home link under the Pages base path, plus the discovery files (security.txt, robots.txt, sitemap.xml, feed.xml, llms.txt, llms-full.txt, manifest.webmanifest, og.png), requiring 200 status for the pages, matching build-sha markers, route markers, canonical URLs, exact per-route og:url values, and og and twitter image origins on the Pages origin',
     ],
   },
 ]

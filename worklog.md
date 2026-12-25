@@ -1442,6 +1442,21 @@ Stage Summary: each route now has its own title, description, and URL, and the d
 ---
 
 Task ID: 34
+Agent: Buffy (Freebuff)
+Task: Fix the live 404 page home link so it stays under /do-harness-page/, and cover 404.html in the export anchor audit and the live smoke check.
+
+Work Log:
+- src/app/not-found.tsx: the home link was a raw <a href="/">, which bypasses the Next basePath; on the Pages site it left /do-harness-page/ and landed on the bare github.io root. The link now derives the site root from NEXT_PUBLIC_SITE_URL at build time, so the Pages export renders /do-harness-page/ and the standalone build renders /.
+- tests/export.test.ts: the anchor audit page list includes 404.html, and the branded 404 test pins href="/do-harness-page/" in the Pages export. The repo-target audit forbids the literal repository name in src, so not-found.tsx derives the basePath instead of hardcoding it.
+- .github/workflows/deploy-pages.yml: the live smoke check fetches an unknown path under the Pages base path and requires status 404, the branded 404 markers, the build-sha marker, and the "Back to the home page" link resolving to <base>/; the success line names the 404 page. The verify page deploy card and AGENTS.md describe the new coverage.
+- CHANGELOG.md: Fixed bullet under Website updates dated 2026-12-25.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; node scripts/repo-target-audit.mjs clean (47 files); BUILD_SHA=0123456789abcdef0123456789abcdef01234567 bun run build:pages exit 0 with out/404.html home link href="/do-harness-page/"; BUILD_SHA set, bun test tests/ 63 pass, 0 fail; bun run build exit 0; standalone server /no-such-page returns 404 with href="/"; extracted smoke script passes node --check and Bun YAML parse of deploy-pages.yml is clean; actionlint 1.7.7 (sha256 verified against the release checksums) exit 0; extracted smoke passes against the built export through a local file-backed fetch (OK for /, /metrics, /verify, the 404 page and 8 discovery files) and exits 1 with the home link finding when the 404 href is reverted to "/". The live site was not rechecked because the fix is not deployed yet; the post-deploy smoke check will verify it after merge.
+
+Stage Summary: the 404 page now links home under the Pages base path, the export anchor audit covers 404.html, and the live smoke check fails unless an unknown path returns the branded 404 page with a home link under the base path.
+
+---
+
+Task ID: 34
 Agent: Vibe Code
 Task: Clear the two Codacy findings on PR #103, security/detect-non-literal-regexp and Biome useQwikValidLexicalScope, in the new subpage social metadata test.
 

@@ -82,6 +82,12 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The branded 404 page's home link now points to `/do-harness-page/` on the
+  Pages export instead of `/`, which left the base path and landed on the bare
+  github.io root. The export anchor audit now resolves `404.html` links too, and
+  the Deploy Pages live smoke check fetches an unknown path and requires the 404
+  page with its home link under the base path (2026-12-25).
+
 - The subpage social metadata export test reads meta tags through a top-level
   helper with static regular expressions instead of a closure arrow building a
   `RegExp` from a template string, clearing the two Codacy findings on the
