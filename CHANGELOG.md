@@ -3,6 +3,21 @@
 Release-please inserts versioned notes above the dated website updates.
 Engineering history lives in [worklog.md](worklog.md).
 
+## [1.1.1](https://github.com/d-o-hub/do-harness-page/compare/v1.1.0...v1.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **audit:** cover /metrics and /verify in the browser audits ([#98](https://github.com/d-o-hub/do-harness-page/issues/98)) ([0f1e945](https://github.com/d-o-hub/do-harness-page/commit/0f1e945f4ba169f092bd91c2268b25e68245f09f))
+* **ci:** refresh behind Dependabot PRs by reopening them ([#96](https://github.com/d-o-hub/do-harness-page/issues/96)) ([c1a2a08](https://github.com/d-o-hub/do-harness-page/commit/c1a2a0848820b572505195fd5cc28d3de041f77f))
+* **ci:** repair Dependabot auto-merge arming, sweep, and triggers ([#93](https://github.com/d-o-hub/do-harness-page/issues/93)) ([8bba1b1](https://github.com/d-o-hub/do-harness-page/commit/8bba1b144b88439cfa6ce1e4be9d12dca6a407eb))
+* **ci:** stabilize the Lighthouse performance gate with median sampling ([#99](https://github.com/d-o-hub/do-harness-page/issues/99)) ([a168912](https://github.com/d-o-hub/do-harness-page/commit/a16891264ad572cd0e7b8e297d3adcdc34f2bd64))
+* **ci:** wait for mergeability to settle before skipping rebase requests ([#95](https://github.com/d-o-hub/do-harness-page/issues/95)) ([98ee26f](https://github.com/d-o-hub/do-harness-page/commit/98ee26f1225df344ddfa1df3f2edb653c7479cda))
+* **pages:** keep the 404 home link under the basePath ([#104](https://github.com/d-o-hub/do-harness-page/issues/104)) ([99c94c8](https://github.com/d-o-hub/do-harness-page/commit/99c94c83890c60a645d10deb22aa3b5bb25c5ea5))
+* **pages:** publish security.txt and verify the live build commit ([#102](https://github.com/d-o-hub/do-harness-page/issues/102)) ([7e09c95](https://github.com/d-o-hub/do-harness-page/commit/7e09c95e72cb5559596c7dc906cb98a85afea536))
+* **seo:** give subpages their own social metadata ([#103](https://github.com/d-o-hub/do-harness-page/issues/103)) ([1800794](https://github.com/d-o-hub/do-harness-page/commit/1800794c2d9ec3a1e0a431866ec77a8828669744))
+* **verify:** match sensor and workflow lists to sources ([#100](https://github.com/d-o-hub/do-harness-page/issues/100)) ([6ca8c22](https://github.com/d-o-hub/do-harness-page/commit/6ca8c22c513bf3d7e9ef297c02b1728025cad81e))
+
 ## [1.1.0](https://github.com/d-o-hub/do-harness-page/compare/v1.0.0...v1.1.0) (2026-12-18)
 
 
