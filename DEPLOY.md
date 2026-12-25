@@ -96,3 +96,26 @@ curl -sI https://<origin>/ | rg 'X-Content-Type|Referrer-Policy|X-Frame'        
 
 Then paste the URL into the Twitter/Slack/LinkedIn composer once and
 confirm the card renders the OG image.
+
+## 6. Release pull request checks
+
+Release-please opens its release pull request with `GITHUB_TOKEN` when the
+`RELEASE_PLEASE_TOKEN` repository secret is absent. That makes the pull
+request author `github-actions[bot]`, and GitHub holds its `pull_request`
+workflow runs in `action_required` until a user with write access approves
+them, so the required CI check never reports and auto-merge waits.
+
+Add a fine-grained personal access token as the `RELEASE_PLEASE_TOKEN`
+repository secret to skip the approval gate:
+
+1. Create a fine-grained token limited to `d-o-hub/do-harness-page` with
+   read and write access to Contents, Pull requests, and Issues.
+2. Save it under Settings, Secrets and variables, Actions as
+   `RELEASE_PLEASE_TOKEN`.
+3. The next push to `main` runs release-please as the token owner; its
+   pull request and updates start CI, do-harness verify, and PR title on
+   their own.
+
+Until the secret is set, approve the held runs from the release pull
+request's Checks tab. The release-please job summary repeats this note
+with the secret name.

@@ -89,7 +89,14 @@ to a replacement through a documented pull request instead.
   `.release-please-manifest.json` — the release train: release-please
   accumulates the conventional squash-merge titles on `main` into a
   release pull request updating package.json and `CHANGELOG.md`.
-  Merging it tags `v<version>` and publishes the GitHub Release.
+  The action authenticates with the `RELEASE_PLEASE_TOKEN` secret when
+  set, a fine-grained personal access token limited to this repository,
+  because GitHub holds the `pull_request` workflow runs of a pull request
+  opened with `GITHUB_TOKEN` in `action_required` until a user approves
+  them, leaving the required CI check missing. Without the secret the
+  action falls back to `GITHUB_TOKEN` and the job summary says the
+  checks will wait for approval. Merging it tags `v<version>` and
+  publishes the GitHub Release.
   Keep the linked Website updates heading below generated versions.
   Only dated bullets in that section supply `feed.xml`.
 - `.github/workflows/pr-title.yml` — conventional PR-title check

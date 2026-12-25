@@ -104,6 +104,13 @@ Engineering history lives in [worklog.md](worklog.md).
   too, and a missing asset keeps the explicit "verify after download" row
   (2026-12-25).
 
+- Release pull requests can now receive the required CI check without manual
+  approval: the release-please workflow authenticates with the
+  `RELEASE_PLEASE_TOKEN` secret when it is set, because GitHub holds the
+  workflow runs of a pull request opened with `GITHUB_TOKEN` in
+  `action_required`. The job summary names the missing secret, and the deploy
+  guide has the setup steps (2026-12-25).
+
 - The branded 404 page's home link now points to `/do-harness-page/` on the
   Pages export instead of `/`, which left the base path and landed on the bare
   github.io root. The export anchor audit now resolves `404.html` links too, and

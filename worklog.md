@@ -1468,6 +1468,23 @@ Stage Summary: both Codacy findings on PR #103 are cleared without changing what
 
 ---
 
+Task ID: 35
+Agent: Buffy (Freebuff)
+Task: Fix why the release pull request (#94) gets no required CI checks so the 1.1.1 release can merge.
+
+Work Log:
+- Root cause: GitHub holds pull_request workflow runs for a pull request opened or updated with GITHUB_TOKEN (author github-actions[bot]) in action_required until a user with write access approves them. The four runs on PR #94 head eb05770 (CI, do-harness verify, PR title, dependabot-automerge) were created 2026-12-25T11:44:23Z and ended completed/action_required with no check runs, so the ruleset required check "lint, typecheck, build pages" never reported and auto-merge waited. The repo has no secrets or variables. A workflow_dispatch design was dropped because GitHub docs state checks from workflow_dispatch runs on a pull request head do not satisfy a ruleset required check; the fix uses a non-bot token instead, per the GITHUB_TOKEN docs and release-please-action README.
+- .github/workflows/release-please.yml: passes token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }} to googleapis/release-please-action, adds a job-summary note when RELEASE_PLEASE_TOKEN is unset, and documents the token requirement in the header.
+- Docs and copy: DEPLOY.md section 6 lists the fine-grained PAT setup (limited to d-o-hub/do-harness-page, Contents/Pull requests/Issues read and write, saved as RELEASE_PLEASE_TOKEN) and the approve-from-Checks-tab fallback; README Deploy links it; AGENTS.md release-please entry and the /verify release-please card describe the token and the approval gate.
+- tests/verify-page.test.ts: pins the token fallback expression, the secret check, and the action_required note in release-please.yml.
+- CHANGELOG.md: Fixed bullet under Website updates dated 2026-12-25.
+- Immediate unblock: approved the held CI run 51779807850 on PR #94 as the repo owner. The run completed success at 12:02:53Z, auto-merge squash-merged PR #94 as 9ede047, and release v1.1.1 published at 12:03:43Z. The branch was rebased on 9ede047 before verification.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; node scripts/repo-target-audit.mjs clean (47 files); BUILD_SHA=0123456789abcdef0123456789abcdef01234567 bun run build:pages exit 0; BUILD_SHA set bun test tests/ 64 pass, 0 fail (new release workflow test passes); actionlint 1.7.7 (sha256 verified) exit 0 on release-please.yml; extracted job-summary script bash -n exit 0. The workflow change runs on the next push to main after merge; adding the secret is a repo owner action and was not performed here.
+
+Stage Summary: release pull requests can run the required CI check without manual approval once the RELEASE_PLEASE_TOKEN secret is set; the unset state is named in the job summary and DEPLOY.md. PR #94 merged and v1.1.1 is released.
+
+---
+
 Task ID: 36
 Agent: Buffy (Freebuff)
 Task: Fix issue #97 by pinning the install command and the page checksum to the resolved release asset, run the checks, and open a PR.
