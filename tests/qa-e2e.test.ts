@@ -177,6 +177,10 @@ describe("scripts/qa-e2e.sh", () => {
     const r = runSweep(fx);
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain("do-harness");
+    expect(r.stderr).toContain(
+      "https://github.com/d-o-hub/do-harness/releases/latest/download/install.sh | sh",
+    );
+    expect(r.stderr).not.toContain("raw.githubusercontent.com");
     expect(log(fx, "bun.log")).toBe("");
     rmSync(fx.dir, { recursive: true, force: true });
   });
