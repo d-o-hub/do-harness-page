@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { createHash } from 'node:crypto'
 import { Nav } from '@/components/site/nav'
 import { Hero } from '@/components/site/hero'
 import { LogoStrip } from '@/components/site/logo-strip'
@@ -12,7 +11,11 @@ import { Faq } from '@/components/site/faq'
 import { Cta } from '@/components/site/cta'
 import { ReleasesStrip } from '@/components/site/releases-strip'
 import { Footer } from '@/components/site/footer'
-import { getReleases } from '@/lib/releases'
+import {
+  getReleases,
+  parseInstallSha256,
+  releaseAssetUrl,
+} from '@/lib/releases'
 
 export const metadata: Metadata = {
   alternates: {
@@ -24,8 +27,6 @@ export const metadata: Metadata = {
 const REPO_API = 'https://api.github.com/repos/d-o-hub/do-harness'
 const REPO_URL = 'https://github.com/d-o-hub/do-harness'
 const MAIN_COMMIT_API = 'https://api.github.com/repos/d-o-hub/do-harness/commits/main'
-const INSTALL_SCRIPT_URL =
-  'https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh'
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -116,27 +117,32 @@ async function getUpstreamMainSha(): Promise<string | null> {
 }
 
 /**
- * SHA-256 of the exact bytes raw.githubusercontent serves for install.sh,
- * the content `curl | sh` executes. Same source as the pipe, same 1h
- * revalidate as the star count. fetchedAt (HH:MM UTC) records when the
- * bytes were hashed, so the row can show the stamp beside the hex. null on
- * any failure: the row degrades to an explicit "verify after download"
- * line instead of a stale or invented hash.
+ * Digest from the resolved release's own install.sh.sha256 asset. One
+ * release resolution (getReleases) drives the version link, the
+ * `curl | sh` command, and this fetch, so the page never advertises one
+ * release beside a checksum of another source. Same 1h revalidate as the
+ * star count. fetchedAt (HH:MM UTC) records when the asset was fetched.
+ * null on any failure, a missing asset, or a malformed body: the row
+ * degrades to an explicit "verify after download" line instead of a stale
+ * or invented hash. A release without installer assets passes null and
+ * never falls back to hashing main.
  */
-async function getInstallScriptChecksum(): Promise<{
+async function getInstallScriptChecksum(
+  tag: string | null,
+): Promise<{
   hash: string
   fetchedAt: string
 } | null> {
+  if (!tag) return null
   try {
-    const res = await fetch(INSTALL_SCRIPT_URL, {
+    const res = await fetch(releaseAssetUrl(tag, 'install.sh.sha256'), {
       next: { revalidate: 3600 },
     })
     if (!res.ok) return null
-    const body = await res.arrayBuffer()
-    const hex = createHash('sha256').update(Buffer.from(body)).digest('hex')
-    if (!/^[0-9a-f]{64}$/.test(hex)) return null
+    const hash = parseInstallSha256(await res.text())
+    if (!hash) return null
     return {
-      hash: hex,
+      hash,
       fetchedAt: new Date().toISOString().slice(11, 16),
     }
   } catch {
@@ -145,14 +151,17 @@ async function getInstallScriptChecksum(): Promise<{
 }
 
 export default async function Home() {
-  const [stars, scriptChecksum, releases, upstreamCommit] =
-    await Promise.all([
-      getStars(),
-      getInstallScriptChecksum(),
-      getReleases(),
-      getUpstreamMainSha(),
-    ])
+  const [stars, releases, upstreamCommit] = await Promise.all([
+    getStars(),
+    getReleases(),
+    getUpstreamMainSha(),
+  ])
   const latestVersion = releases[0]?.tag ?? null
+  // One release resolution drives the install command, the checksum asset,
+  // and data-release-version. A release without installer assets degrades
+  // the shell and checksum rows; it never falls back to hashing main.
+  const installerVersion = releases[0]?.installerAssets ? releases[0].tag : null
+  const scriptChecksum = await getInstallScriptChecksum(installerVersion)
   const structuredData = {
     ...jsonLd,
     ...(latestVersion ? { softwareVersion: latestVersion.slice(1) } : {}),
@@ -180,6 +189,7 @@ export default async function Home() {
         <Install
           scriptChecksum={scriptChecksum}
           latestVersion={latestVersion}
+          installerVersion={installerVersion}
           upstreamCommit={upstreamCommit}
         />
         <Compliance />

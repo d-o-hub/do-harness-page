@@ -17,13 +17,13 @@ install script.
 - [Adoption quickstarts](https://github.com/d-o-hub/do-harness/blob/main/docs/adoption.md)
 - [Skills catalog](https://github.com/d-o-hub/do-harness/blob/main/docs/skills.md)
 - [Compliance mapping](https://github.com/d-o-hub/do-harness/blob/main/docs/compliance.md)
-- [install.sh (read before piping)](https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh)
+- [install.sh (read before piping)](https://github.com/d-o-hub/do-harness/releases/latest/download/install.sh)
 
 ## Install
 
 ```sh
 npx do-harness init
-curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh | sh
+curl -fsSL https://github.com/d-o-hub/do-harness/releases/latest/download/install.sh | sh
 cargo binstall do-harness
 cargo install do-harness --locked
 ```

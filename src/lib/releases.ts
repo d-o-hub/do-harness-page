@@ -5,6 +5,7 @@ export type Release = {
   url: string
   date: string
   features: Feature[]
+  installerAssets: boolean
 }
 
 type ApiRelease = {
@@ -14,11 +15,35 @@ type ApiRelease = {
   body?: unknown
   prerelease?: unknown
   draft?: unknown
+  assets?: unknown
 }
 
 const RELEASES_API =
   'https://api.github.com/repos/d-o-hub/do-harness/releases?per_page=3'
 const TAG_URL_BASE = 'https://github.com/d-o-hub/do-harness/releases/tag/'
+const RELEASE_DOWNLOAD_BASE =
+  'https://github.com/d-o-hub/do-harness/releases/download/'
+
+export function releaseAssetUrl(tag: string, asset: string): string {
+  return `${RELEASE_DOWNLOAD_BASE}${encodeURIComponent(tag)}/${encodeURIComponent(asset)}`
+}
+
+/** The release's install.sh.sha256 is one line: "<64 hex>  install.sh". */
+export function parseInstallSha256(text: string): string | null {
+  const match = /^([0-9a-f]{64})\s+\*?install\.sh\s*$/i.exec(text.trim())
+  return match ? match[1].toLowerCase() : null
+}
+
+export function hasInstallerAssets(assets: unknown): boolean {
+  if (!Array.isArray(assets)) return false
+  const names = new Set<string>()
+  for (const asset of assets) {
+    if (!asset || typeof asset !== 'object') continue
+    const name = (asset as { name?: unknown }).name
+    if (typeof name === 'string') names.add(name)
+  }
+  return names.has('install.sh') && names.has('install.sh.sha256')
+}
 
 function extractFeatureLines(body: string): string[] {
   const afterChanges = body.split('## Changes')[1]
@@ -73,6 +98,7 @@ export async function getReleases(): Promise<Release[]> {
             : `${TAG_URL_BASE}${rel.tag_name}`,
         date: typeof rel.published_at === 'string' ? rel.published_at : '',
         features,
+        installerAssets: hasInstallerAssets(rel.assets),
       })
     }
     return releases.slice(0, 3)

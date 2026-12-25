@@ -1482,3 +1482,21 @@ Work Log:
 - Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; node scripts/repo-target-audit.mjs clean (47 files); BUILD_SHA=0123456789abcdef0123456789abcdef01234567 bun run build:pages exit 0; BUILD_SHA set bun test tests/ 64 pass, 0 fail (new release workflow test passes); actionlint 1.7.7 (sha256 verified) exit 0 on release-please.yml; extracted job-summary script bash -n exit 0. The workflow change runs on the next push to main after merge; adding the secret is a repo owner action and was not performed here.
 
 Stage Summary: release pull requests can run the required CI check without manual approval once the RELEASE_PLEASE_TOKEN secret is set; the unset state is named in the job summary and DEPLOY.md. PR #94 merged and v1.1.1 is released.
+
+---
+
+Task ID: 36
+Agent: Buffy (Freebuff)
+Task: Fix issue #97 by pinning the install command and the page checksum to the resolved release asset, run the checks, and open a PR.
+
+Work Log:
+- src/lib/releases.ts: exports releaseAssetUrl(tag, asset), parseInstallSha256(text), and hasInstallerAssets(assets); Release carries installerAssets when the GitHub release lists both install.sh and install.sh.sha256.
+- src/app/page.tsx: drops createHash and the raw.githubusercontent main URL. getReleases resolves the latest tag once; getInstallScriptChecksum(tag) fetches releases/download/<tag>/install.sh.sha256, parses one strict "<64 hex>  install.sh" line, and keeps fetchedAt (HH:MM UTC). No tag, missing asset, non-200, malformed body, or network error returns null so the checksum row degrades instead of hashing main. Home passes installerVersion (the latest tag only when its release has installer assets) to Install.
+- src/components/site/install.tsx: the shell command and the "Read install.sh before running it." link derive from installerVersion (release asset URL); a missing release or installer asset makes the Shell row link to the releases page and leaves the existing degrade text. The Source row and data-release-version still use latestVersion so the upstream-release check keeps detecting lag.
+- public/llms.txt, public/llms-full.txt: the read link and shell command use https://github.com/d-o-hub/do-harness/releases/latest/download/install.sh. README.md updates the build-time fetch description.
+- tests/releases.test.ts: unit tests for releaseAssetUrl (tag plus asset), parseInstallSha256 (valid, starred, uppercase, wrong file, extra line, malformed), and hasInstallerAssets (both, one, none, non-array). tests/export.test.ts: asserts no raw main installer URL in out/index.html, the shell command and read link use releases/download/<tag>/install.sh when assets exist, and the checksum displays a 64-hex digest or the degrade row.
+- CHANGELOG.md: Fixed bullet under Website updates dated 2026-12-25.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; node scripts/repo-target-audit.mjs clean (47 files); BUILD_SHA=0123456789abcdef0123456789abcdef01234567 bun run build:pages exit 0; out/index.html pins data-release-version v0.13.0, command `curl -fsSL https://github.com/d-o-hub/do-harness/releases/download/v0.13.0/install.sh | sh`, read link to the same asset, checksum 6d0ba39e9954632609663d3d47d6188df5c61050cbd281625ffadbe2f509d811 equal to the live v0.13.0 install.sh.sha256 asset, no raw main installer URL, and no raw main installer URL in out/llms.txt or out/llms-full.txt; BUILD_SHA set, bun test tests/ 68 pass, 0 fail; bun run build exit 0.
+
+Stage Summary: the install command, read link, and displayed SHA-256 now come from the resolved latest release's own assets, with an explicit degrade path when a release lacks them; the checks pass and the PR is open.
+
