@@ -59,7 +59,7 @@ esac
 DO_HARNESS_BIN="${DO_HARNESS_BIN:-do-harness}"
 if [ "$MODE" = "verify" ] && ! command -v "$DO_HARNESS_BIN" > /dev/null 2>&1; then
   echo "qa-e2e.sh: the do-harness CLI ('$DO_HARNESS_BIN') is not on PATH; refusing to run a partial sweep under the full-verification name." >&2
-  echo "  install it: curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh | sh" >&2
+  echo "  install it: curl -fsSL https://github.com/d-o-hub/do-harness/releases/latest/download/install.sh | sh" >&2
   echo "  or: npx do-harness init (see the repo README)" >&2
   echo "  browser-only partial sweep: bash scripts/qa-e2e.sh --browser-only" >&2
   exit 2

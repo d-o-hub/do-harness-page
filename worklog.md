@@ -1516,3 +1516,18 @@ Work Log:
 
 Stage Summary: the home page carries a checksum marker, both Deploy Pages smoke and upstream-release compare it with the release's install.sh.sha256 asset (or the explicit no-assets degrade state), and the checks pass; PR open.
 
+---
+
+Task ID: 38
+Agent: Buffy (Freebuff)
+Task: Fix the stale raw-main installer references in scripts/verify-ssr.sh and scripts/qa-e2e.sh so they match the release-asset install flow, run the checks, and open a PR.
+
+Work Log:
+- scripts/verify-ssr.sh: replaced the pinned raw-main install.sh digest and the "raw script URL present" assertion with release-asset flow checks: the SSR HTML must carry a 64-hex data-install-sha256 marker and the releases/download/<tag>/install.sh URL, and must not carry a raw.githubusercontent.com do-harness URL.
+- scripts/qa-e2e.sh: the missing-CLI diagnostic now points at the latest release asset (releases/latest/download/install.sh) instead of raw main scripts/install.sh.
+- tests/qa-e2e.test.ts: the missing-CLI test pins the release-asset hint and rejects a raw.githubusercontent.com hint.
+- CHANGELOG.md: Fixed bullet under Website updates dated 2026-12-25; this worklog entry.
+- Verification: bash -n on both scripts exit 0; bun run lint exit 0; bunx tsc --noEmit exit 0; bun test tests/ 71 pass, 0 fail; bun run build exit 0; node scripts/repo-target-audit.mjs clean (47 files); git diff --check exit 0; bash scripts/verify-ssr.sh printed server up on 3102 and all five install assertions PASS (release checksum marker, release asset URL, no raw-main URL), while the pre-existing unrelated VACUOUS copy assertions still fail and the rendered detector scan has no Chrome in this VM; the script exits 0.
+
+Stage Summary: the local SSR check and the qa-e2e missing-CLI hint now follow the release-asset install flow, and no raw-main installer references remain in those scripts.
+

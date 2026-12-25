@@ -97,6 +97,11 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The local SSR check script now asserts the release-asset install URL and the
+  `data-install-sha256` marker instead of the old raw-main install checksum,
+  and the `qa-e2e.sh` missing-CLI hint installs from the latest release asset
+  (2026-12-25).
+
 - The home page now carries a `data-install-sha256` marker: the digest from the
   resolved release's `install.sh.sha256` asset, or `unavailable` for the
   degrade row. The Deploy Pages live smoke check and `upstream-release.yml`
