@@ -3,9 +3,10 @@ name: upstream-release
 # Keeps the published page in lockstep with do-harness, the page-side
 # mirror of the upstream auto-release train:
 #
-#   poll: resolve the latest do-harness release tag and the HEAD SHA of
-#         upstream main, compare both against the deployed page itself,
-#         and redeploy through deploy-pages.yml when the page lags either.
+#   poll: resolve the latest do-harness release tag, its installer checksum
+#         (or the no-installer-assets state), and the HEAD SHA of upstream
+#         main, compare all three against the deployed page itself, and
+#         redeploy through deploy-pages.yml when the page lags any of them.
 #
 # The deployed page is the state store. The static export renders the
 # resolved release tag as `data-release-version` and the resolved main
@@ -21,7 +22,12 @@ name: upstream-release
 # marker closes the gap for pushes to upstream main that are not yet a
 # release (docs, install.sh changes, guide edits). Both comparisons are
 # page-side only: no cross-repo credential or upstream workflow change
-# is involved. The cost of that design is polling latency: a push to
+# is involved. The release tag alone would also miss an installer asset
+# that changed without a new tag or a build that could not read it: the
+# page's `data-install-sha256` marker carries the digest from the release's
+# install.sh.sha256 asset, or "unavailable" for the explicit degrade row,
+# and this workflow compares that marker with the release's own assets.
+# The cost of that design is polling latency: a push to
 # upstream main reaches the site within at most one 15-minute cycle. An
 # upstream `repository_dispatch` would make it instant, but needs a
 # token in the upstream repo; if that is ever added, this workflow can
@@ -44,7 +50,8 @@ on:
   schedule:
     # Every 15 minutes, off the quarter-hour marks so it does not queue
     # behind on-the-hour cron fleets. The comparison itself is two API
-    # reads and one page fetch; only a lagging page triggers a build.
+    # reads, one asset read, and one page fetch; only a lagging page
+    # triggers a build.
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
@@ -77,7 +84,7 @@ jobs:
       # dispatch and the run watch that follows it.
       actions: write
     steps:
-      - name: Resolve the latest upstream release tag and main HEAD
+      - name: Resolve the latest upstream release, checksum, and main HEAD
         id: upstream
         env:
           GH_TOKEN: ${{ github.token }}
@@ -85,16 +92,43 @@ jobs:
           set -euo pipefail
           # `releases/latest` is the newest non-draft, non-prerelease release:
           # exactly what "the latest do-harness version" means for the page.
+          # Its assets decide the expected install checksum marker: the digest
+          # from install.sh.sha256 when both installer assets exist, otherwise
+          # "unavailable" (the page's explicit degrade row). A malformed asset
+          # fails the step so a broken upstream asset cannot compare as current.
           # `commits/main` is the current tip of upstream development. A
           # failure here fails the step instead of comparing against a guess.
-          tag="$(gh api "repos/$UPSTREAM_REPO/releases/latest" --jq .tag_name)"
+          release="$(gh api "repos/$UPSTREAM_REPO/releases/latest")"
+          tag="$(printf '%s' "$release" | jq -r '.tag_name // empty')"
           test -n "$tag"
           head="$(gh api "repos/$UPSTREAM_REPO/commits/main" --jq .sha)"
           test "${#head}" -eq 40
+          has_assets="$(printf '%s' "$release" \
+            | jq -r '[.assets[]?.name] | (index("install.sh") != null and index("install.sh.sha256") != null)')"
+          checksum="unavailable"
+          if [ "$has_assets" = "true" ]; then
+            asset_body="$(curl -fsSL --retry 3 --retry-connrefused \
+              --connect-timeout 10 --max-time 60 \
+              "https://github.com/$UPSTREAM_REPO/releases/download/$tag/install.sh.sha256")"
+            asset_body="$(printf '%s' "$asset_body" \
+              | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            shopt -s nocasematch
+            if [[ ! "$asset_body" =~ ^([0-9a-f]{64})[[:space:]]+\*?install\.sh[[:space:]]*$ ]]; then
+              echo "install.sh.sha256 asset for $tag is malformed" >&2
+              exit 1
+            fi
+            checksum="${BASH_REMATCH[1]}"
+            checksum="${checksum,,}"
+            shopt -u nocasematch
+          fi
           printf 'upstream release: %s\n' "$tag"
           printf 'upstream main:    %s\n' "$head"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "head=$head" >> "$GITHUB_OUTPUT"
+          printf 'install checksum: %s\n' "$checksum"
+          {
+            echo "tag=$tag"
+            echo "head=$head"
+            echo "checksum=$checksum"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Compare the deployed page against the upstream state
         id: decide
@@ -103,6 +137,7 @@ jobs:
           FORCE: ${{ inputs.force || 'false' }}
           EXPECTED_TAG: ${{ steps.upstream.outputs.tag }}
           EXPECTED_HEAD: ${{ steps.upstream.outputs.head }}
+          EXPECTED_CHECKSUM: ${{ steps.upstream.outputs.checksum }}
         run: |
           set -euo pipefail
           if [ "$FORCE" = "true" ]; then
@@ -113,7 +148,10 @@ jobs:
           html="$(curl -fsSL --max-time 30 "$PAGE_URL")"
           # Each export marker renders server-side only when the build
           # resolved its value; a quota-exhausted build omits it and reads
-          # as lagging, which is the fail-closed direction.
+          # as lagging, which is the fail-closed direction. The install
+          # checksum marker always renders, as the release digest or
+          # "unavailable" for the degrade row, so a stale digest or an
+          # unexpected degrade row cannot match the release asset.
           deploy=false
           if ! printf '%s' "$html" | grep -qF "data-release-version=\"$EXPECTED_TAG\""; then
             deploy=true
@@ -124,6 +162,11 @@ jobs:
             deploy=true
             printf 'the deployed page lags upstream main: expected marker %s\n' \
               "data-upstream-commit=\"$EXPECTED_HEAD\""
+          fi
+          if ! printf '%s' "$html" | grep -qF "data-install-sha256=\"$EXPECTED_CHECKSUM\""; then
+            deploy=true
+            printf 'the deployed page install checksum does not match the release asset: expected marker %s\n' \
+              "data-install-sha256=\"$EXPECTED_CHECKSUM\""
           fi
           if [ "$deploy" = "false" ]; then
             printf 'the deployed page already serves %s at %s\n' \
@@ -166,6 +209,7 @@ jobs:
         env:
           EXPECTED_TAG: ${{ steps.upstream.outputs.tag }}
           EXPECTED_HEAD: ${{ steps.upstream.outputs.head }}
+          EXPECTED_CHECKSUM: ${{ steps.upstream.outputs.checksum }}
           DEPLOYED: ${{ steps.decide.outputs.deploy }}
           PAGE_URL: ${{ env.PAGE_URL }}
         run: |
@@ -175,6 +219,7 @@ jobs:
             printf '| | |\n|---|---|\n'
             printf '| latest do-harness release | `%s` |\n' "$EXPECTED_TAG"
             printf '| upstream main | `%s` |\n' "${EXPECTED_HEAD:0:7}"
+            printf '| install.sh sha256 | `%s` |\n' "$EXPECTED_CHECKSUM"
             if [ "$DEPLOYED" = "true" ]; then
               printf '| action | redeployed `%s` |\n' "$PAGE_URL"
             else

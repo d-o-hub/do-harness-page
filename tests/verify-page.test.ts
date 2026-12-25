@@ -104,6 +104,24 @@ test('deploy workflow keeps hidden files and checks the build commit', () => {
   expect(workflow).toContain('EXPECTED_SHA: ${{ github.sha }}')
 })
 
+test('live smoke compares the install checksum marker with the release asset', () => {
+  const workflow = readFileSync('.github/workflows/deploy-pages.yml', 'utf8')
+  expect(workflow).toContain(
+    'https://api.github.com/repos/d-o-hub/do-harness/releases/latest',
+  )
+  expect(workflow).toContain('install.sh.sha256')
+  expect(workflow).toContain('data-install-sha256')
+  expect(workflow).toContain("checksum: 'unavailable'")
+})
+
+test('upstream-release compares the install checksum marker with the release asset', () => {
+  const workflow = readFileSync('.github/workflows/upstream-release.yml', 'utf8')
+  expect(workflow).toContain('releases/download/$tag/install.sh.sha256')
+  expect(workflow).toContain('EXPECTED_CHECKSUM')
+  expect(workflow).toContain('data-install-sha256')
+  expect(workflow).toContain('checksum=$checksum')
+})
+
 ;(hasExport ? describe : describe.skip)(
   'verify page stays in sync with its sources',
   () => {

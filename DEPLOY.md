@@ -57,8 +57,13 @@ and publishes it atomically through `actions/deploy-pages`. The Pages
 source is "GitHub Actions" (`build_type: workflow` in the Pages API);
 there is no deploy branch. A manual redeploy is a `workflow_dispatch`
 of that workflow, and `upstream-release.yml` dispatches it on a 15
-minute schedule whenever the rendered release tag or the rendered
-upstream main commit lags what the GitHub API reports.
+minute schedule whenever the rendered release tag, the installer
+checksum marker, or the rendered upstream main commit lags what the
+GitHub API reports. The Deploy Pages live smoke check compares the
+home page's `data-install-sha256` marker with the latest release's
+`install.sh.sha256` asset, or with the explicit `unavailable` degrade
+marker when that release carries no installer assets, so a stale
+digest or an unexpected degrade row fails the deploy.
 The export includes a `.nojekyll` so the `_next/` tree is served
 untouched.
 
@@ -88,7 +93,7 @@ Export-mode differences to know about:
 
 ```sh
 curl -s -o /dev/null -w "%{http_code} %{content_type}\n" https://<origin>/og.png        # 200 image/png
-curl -s https://<origin>/ | rg 'og:image|canonical'                                     # absolute prod URLs
+curl -s https://<origin>/ | rg 'og:image|canonical|data-install-sha256'                 # absolute prod URLs and release checksum marker
 curl -s https://<origin>/robots.txt                                                     # Sitemap: https://<origin>/sitemap.xml
 curl -s https://<origin>/sitemap.xml | rg '<loc>'                                       # https://<origin>
 curl -sI https://<origin>/ | rg 'X-Content-Type|Referrer-Policy|X-Frame'                # security headers (next.config.ts, standalone only)

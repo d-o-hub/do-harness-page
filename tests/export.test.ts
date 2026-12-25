@@ -52,13 +52,16 @@ function metaContent(html: string, key: string): string | undefined {
     expect(html).toContain(`releases/tag/${match[1]}`);
   });
 
-  test("install command and checksum pin the resolved release asset", () => {
+  test("install command, checksum, and marker pin the resolved release asset", () => {
     const html = readOut("index.html");
     expect(html).not.toContain(
       "raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh",
     );
+    const marker = html.match(/\bdata-install-sha256="([^"]*)"/)?.[1];
+    expect(marker).toBeDefined();
     const version = html.match(/data-release-version="([^"]*)"/)?.[1];
     if (!version) {
+      expect(marker).toBe("unavailable");
       expect(html).toContain("sha256 unavailable");
       return;
     }
@@ -66,6 +69,7 @@ function metaContent(html: string, key: string): string | undefined {
     if (!html.includes(`${releaseBase}/install.sh`)) {
       // A release without installer assets links the releases page and shows
       // the explicit degrade row instead of a broken asset URL.
+      expect(marker).toBe("unavailable");
       expect(html).toContain("Open the releases page");
       expect(html).toContain("sha256 unavailable");
       return;
@@ -77,7 +81,9 @@ function metaContent(html: string, key: string): string | undefined {
     )?.[1];
     if (digest) {
       expect(digest).toMatch(/^[0-9a-f]{64}$/);
+      expect(marker).toBe(digest);
     } else {
+      expect(marker).toBe("unavailable");
       expect(html).toContain("sha256 unavailable");
     }
   });
