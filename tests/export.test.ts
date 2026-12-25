@@ -122,9 +122,11 @@ function metaContent(html: string, key: string): string | undefined {
     /* A browser serves these pages extensionless under the basePath, so
        relative hrefs resolve against /do-harness-page/ (the directory of
        /do-harness-page/metrics), never against the file path. A ../ from
-       a subpage escapes to the bare github.io root and 404s. This audit
-       resolves every anchor the way that browser does and requires the
-       target to exist in the exported artifact. */
+       a subpage escapes to the bare github.io root and 404s. Pages serves
+       404.html for unknown paths at any depth, so its home link must
+       carry the basePath. This audit resolves every anchor the way that
+       browser does and requires the target to exist in the exported
+       artifact. */
     const prefix = "/do-harness-page";
     const artifacts = new Set(
       readdirSync("out", { recursive: true }).map((p) => `${p}`),
@@ -135,7 +137,12 @@ function metaContent(html: string, key: string): string | undefined {
       return artifacts.has(rel) || artifacts.has(`${rel}.html`);
     };
     const broken: string[] = [];
-    for (const page of ["index.html", "metrics.html", "verify.html"]) {
+    for (const page of [
+      "index.html",
+      "metrics.html",
+      "verify.html",
+      "404.html",
+    ]) {
       for (const match of readOut(page).matchAll(/<a\s[^>]*href="([^"]+)"/g)) {
         const href = match[1];
         if (href.startsWith("#") || href.startsWith("mailto:")) continue;
@@ -243,9 +250,10 @@ function metaContent(html: string, key: string): string | undefined {
     }
   });
 
-  test("branded 404.html exists", () => {
+  test("branded 404.html exists and links home under the base path", () => {
     const notFound = readOut("404.html");
     expect(notFound).toContain("do-harness");
+    expect(notFound).toContain('href="/do-harness-page/"');
   });
 
   test("web manifest ships with relative urls and the icon set", () => {

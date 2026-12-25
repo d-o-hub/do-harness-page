@@ -177,10 +177,11 @@ jobs:
       # Fetch the public pages and discovery files to prove the live site serves
       # this build: the build-sha marker must match GITHUB_SHA (so a stale
       # artifact cannot pass), the pages need 200 status, route markers,
-      # canonical URLs, and og/twitter URLs on the Pages origin, and the
-      # discovery files must serve with their markers and content types. Pages
-      # can serve the previous artifact briefly, so the check retries with a
-      # bounded wait before failing.
+      # canonical URLs, and og/twitter URLs on the Pages origin, an unknown path
+      # must return the branded 404 page with a home link under the Pages
+      # basePath, and the discovery files must serve with their markers and
+      # content types. Pages can serve the previous artifact briefly, so the
+      # check retries with a bounded wait before failing.
       - name: Smoke-check the live pages
         env:
           PAGE_URL: ${{ steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment.outputs.page_url || vars.PAGE_URL || 'https://d-o-hub.github.io/do-harness-page/' }}
@@ -221,6 +222,13 @@ jobs:
               markers: ['How this site is verified', 'data-workflow="ci.yml"'],
             },
           ]
+
+          const notFound = {
+            path: '/__live-smoke-404__',
+            status: 404,
+            markers: ['Nothing runs here.', 'Back to the home page'],
+            home: `${base}/`,
+          }
 
           const discovery = [
             {
@@ -406,6 +414,61 @@ jobs:
                 if (issue) failures.push(`${url}: ${issue}`)
               }
             }
+            {
+              const url = `${base}${notFound.path}`
+              let res
+              try {
+                res = await fetch(url, {
+                  headers: { 'cache-control': 'no-cache' },
+                  redirect: 'follow',
+                })
+              } catch (error) {
+                failures.push(`${url}: fetch failed (${error.message})`)
+              }
+              if (res) {
+                if (res.status !== notFound.status) {
+                  failures.push(
+                    `${url}: status ${res.status}, expected ${notFound.status}`,
+                  )
+                }
+                const html = await res.text()
+                for (const marker of notFound.markers) {
+                  if (!html.includes(marker)) {
+                    failures.push(`${url}: missing 404 marker ${marker}`)
+                  }
+                }
+                const buildSha = extractAttribute(
+                  html,
+                  /<meta[^>]*\bname="build-sha"[^>]*>/,
+                )
+                if (buildSha !== expectedSha) {
+                  failures.push(
+                    `${url}: build-sha ${buildSha ?? '(missing)'} != ${expectedSha}`,
+                  )
+                }
+                const homeAnchor = [
+                  ...html.matchAll(
+                    /<a\s[^>]*\bhref="([^"]*)"[^>]*>[\s\S]*?<\/a>/g,
+                  ),
+                ].find((match) => match[0].includes('Back to the home page'))
+                if (!homeAnchor) {
+                  failures.push(`${url}: missing home link`)
+                } else {
+                  const href = homeAnchor[1]
+                  let target = null
+                  try {
+                    target = new URL(href, url)
+                  } catch {
+                    failures.push(`${url}: home link href is invalid: ${href}`)
+                  }
+                  if (target && target.href !== notFound.home) {
+                    failures.push(
+                      `${url}: home link ${href} resolves to ${target.href}, expected ${notFound.home}`,
+                    )
+                  }
+                }
+              }
+            }
             for (const asset of discovery) {
               const url = `${base}${asset.path}`
               let res
@@ -448,7 +511,7 @@ jobs:
             failures = await smokeOnce()
             if (failures.length === 0) {
               console.log(
-                `OK: live smoke passed for /, /metrics, /verify and ${discovery.length} discovery files on ${base} at ${expectedSha.slice(0, 7)}`,
+                `OK: live smoke passed for /, /metrics, /verify, the 404 page and ${discovery.length} discovery files on ${base} at ${expectedSha.slice(0, 7)}`,
               )
               process.exit(0)
             }

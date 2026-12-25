@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: 'do-harness: page not found',
 }
 
+/* Pages serves 404.html for unknown paths at any depth, so a relative
+   link would break. Derive the site root from the configured site URL:
+   the Pages export keeps its basePath, the standalone build serves at
+   the origin root. */
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+const homeHref = `${new URL(siteUrl).pathname.replace(/\/+$/, '')}/`
+
 export default function NotFound() {
   return (
     <main className="flex min-h-svh items-center justify-center px-5 py-20">
@@ -25,7 +32,7 @@ export default function NotFound() {
           away, and every install path starts there.
         </p>
         <div className="mt-8">
-          <a href="/" className="btn btn-primary">
+          <a href={homeHref} className="btn btn-primary">
             <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
             Back to the home page
           </a>
