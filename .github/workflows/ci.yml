@@ -55,6 +55,9 @@ jobs:
       - name: Audit product and website labeling (AGENTS.md hard rule 10)
         run: node scripts/repo-target-audit.mjs
 
+      - name: Audit skill metadata (Agent Skills frontmatter)
+        run: node scripts/skills-metadata-audit.mjs
+
       - name: Typecheck (zero errors, whole repo)
         run: bunx tsc --noEmit
 

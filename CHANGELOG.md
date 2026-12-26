@@ -97,6 +97,12 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The three site skills (`site-design`, `site-motion`, `site-verify`) now carry
+  YAML frontmatter with `name` and `description`, so clients can catalog them
+  from metadata alone per the Agent Skills format. A new
+  `scripts/skills-metadata-audit.mjs` sensor validates frontmatter on every
+  skill and runs in CI, pre-commit, and pre-push hooks (2026-12-26).
+
 - The local SSR check script now uses the current exit-code copy in its thesis
   and how-it-works assertions, exits nonzero when an assertion fails, and
   compares the `data-install-sha256` marker with the latest release's
