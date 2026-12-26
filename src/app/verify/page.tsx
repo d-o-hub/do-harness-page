@@ -103,6 +103,7 @@ const GATES: WorkflowDoc[] = [
       'actionlint lints the workflow files (pinned v1.7.7)',
       'eslint with zero warnings allowed',
       'the repo-target audit fails when site copy names this repository outside the verify page (AGENTS.md hard rule 10)',
+      'the skills-metadata audit validates SKILL.md frontmatter on every skill',
       'tsc --noEmit over the whole repo',
       'bun run build:pages produces the static export',
       'bun test smoke-tests the exported artifact',
@@ -193,9 +194,10 @@ const VERIFICATION_SET = [
   'typecheck',
   'test',
   'repo-target',
+  'skills-metadata',
 ]
 
-const FAST_SET = ['lint', 'typecheck', 'test', 'repo-target']
+const FAST_SET = ['lint', 'typecheck', 'test', 'repo-target', 'skills-metadata']
 
 const ALL_SENSORS = [
   'web-ui-tests',
@@ -207,6 +209,7 @@ const ALL_SENSORS = [
   'i18n',
   'seo',
   'repo-target',
+  'skills-metadata',
   'lint',
   'typecheck',
   'test',
