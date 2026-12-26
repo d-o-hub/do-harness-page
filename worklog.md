@@ -1544,3 +1544,23 @@ Work Log:
 
 Stage Summary: the local SSR check now matches the current exit-code copy, exits nonzero on any failed assertion, and rejects a stale data-install-sha256 digest by comparing it with the latest release asset.
 
+
+---
+
+Task ID: 40
+Agent: Vibe Code
+Task: Fix issue #105 by adding YAML frontmatter to the three site skills (site-design, site-motion, site-verify) and adding a metadata audit sensor.
+
+Work Log:
+- .agents/skills/site-design/SKILL.md: prepended YAML frontmatter with name: site-design and a description covering design system, copy rules, and brand-asset regeneration triggers.
+- .agents/skills/site-motion/SKILL.md: prepended YAML frontmatter with name: site-motion and a description covering the animation and diagram system triggers.
+- .agents/skills/site-verify/SKILL.md: prepended YAML frontmatter with name: site-verify and a description covering the verification workflow triggers.
+- scripts/skills-metadata-audit.mjs: new audit script that validates every SKILL.md in .agents/skills/ has YAML frontmatter with a name matching its directory and a non-empty description. Also checks that the three required site skills exist.
+- tests/skills-metadata.test.ts: new test suite covering the committed tree passing, valid frontmatter, missing frontmatter, empty description, name/directory mismatch, missing name, and missing SKILL.md.
+- .github/workflows/ci.yml: added a skills-metadata audit step after the repo-target audit.
+- do-harness.toml: added a skills-metadata sensor and included it in pre-commit, pre-push, verification, and main signal sets.
+- CHANGELOG.md: Fixed bullet under Website updates dated 2026-12-26.
+- Verification: node scripts/skills-metadata-audit.mjs exit 0 (6 skills scanned, clean); bun test tests/skills-metadata.test.ts 7 pass, 0 fail; bun test tests/ 48 pass, 30 skip, 0 fail; bun run lint exit 0; bunx tsc --noEmit exit 0.
+
+Stage Summary: the three site skills listed in AGENTS.md are now discoverable from metadata alone per the Agent Skills format, with a local audit sensor wired into CI and git hooks.
+

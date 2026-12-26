@@ -1,3 +1,8 @@
+---
+name: site-motion
+description: "The animation and diagram system of the landing page. Use when touching any animated component, adding a diagram, or changing timing or easing."
+---
+
 # Skill: site-motion
 
 The animation and diagram system of the landing page. Use when

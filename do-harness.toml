@@ -22,13 +22,13 @@ contract_version = "0.1.1"
 # Pre-push carries the full verification set, matching the CI gate
 # (`bun run qa:e2e` / scripts/qa-e2e.sh, do-harness verify --strict).
 [hooks]
-pre-commit = ["lint", "typecheck", "test", "repo-target"]
-pre-push = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target"]
+pre-commit = ["lint", "typecheck", "test", "repo-target", "skills-metadata"]
+pre-push = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target", "skills-metadata"]
 
 [signal-sets]
 feedback = ["web-ui-tests"]
-verification = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target"]
-main = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target"]
+verification = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target", "skills-metadata"]
+main = ["web-ui-tests", "viewport-ux", "a11y", "console", "e2e", "lint", "typecheck", "test", "repo-target", "skills-metadata"]
 
 # Local deep sweeps, run via `--only` (not in the sets above):
 # visual (screenshot diff, bless baselines with WEB_VISUAL_UPDATE=1),
@@ -91,6 +91,14 @@ when-changed = ["src/**", "public/**", "next.config.*"]
 name = "repo-target"
 argv = ["node", "scripts/repo-target-audit.mjs"]
 when-changed = ["src/**", "public/**"]
+
+# Agent Skills frontmatter: every SKILL.md in .agents/skills/ needs a
+# name matching its directory and a non-empty description so clients can
+# catalog skills from metadata alone.
+[[sensors]]
+name = "skills-metadata"
+argv = ["node", "scripts/skills-metadata-audit.mjs"]
+when-changed = [".agents/skills/**", "AGENTS.md"]
 
 [[sensors]]
 name = "lint"

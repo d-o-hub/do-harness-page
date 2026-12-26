@@ -1,3 +1,8 @@
+---
+name: site-verify
+description: "Verification workflow for this repo: static gates, browser recipes, and known screenshot gotchas. Use after every code change to prove it is done."
+---
+
 # Skill: site-verify
 
 How to prove a change is done on this repo. Run the static gates

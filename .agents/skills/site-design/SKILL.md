@@ -1,3 +1,8 @@
+---
+name: site-design
+description: "Design system, copy rules, and brand-asset regeneration for the do-harness landing page. Use when adding or editing any section, writing copy, touching design tokens, or regenerating the social card."
+---
+
 # Skill: site-design
 
 Design system, copy rules, and brand-asset regeneration for the
