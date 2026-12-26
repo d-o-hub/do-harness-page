@@ -1531,3 +1531,16 @@ Work Log:
 
 Stage Summary: the local SSR check and the qa-e2e missing-CLI hint now follow the release-asset install flow, and no raw-main installer references remain in those scripts.
 
+---
+
+Task ID: 39
+Agent: Buffy (Freebuff)
+Task: Fix the two stale VACUOUS assertions in scripts/verify-ssr.sh, make the script exit nonzero when FAIL is set, and compare the install checksum marker with the latest release's install.sh.sha256 asset so a stale digest fails locally too.
+
+Work Log:
+- scripts/verify-ssr.sh: updated the thesis and how-it-works exit-code assertions to the current copy ("usage or config error · or every selected sensor was unrunnable" and "2 usage/config"). Expanded the checksum marker assertion to accept a 64-hex digest or unavailable, then added a node fetch against releases/latest and releases/download/<tag>/install.sh.sha256 that compares the strict parsed digest with data-install-sha256 and fails on mismatch, malformed asset, fetch error, or an unexpected marker. The script now ends with exit $FAIL.
+- CHANGELOG.md: Fixed bullet under Website updates dated 2026-12-25; this worklog entry.
+- Verification: bash -n scripts/verify-ssr.sh exit 0; bun run lint exit 0; bunx tsc --noEmit exit 0; bun test tests/ 71 pass, 0 fail; bun run build exit 0; node scripts/repo-target-audit.mjs clean (47 files); git diff --check exit 0; bash scripts/verify-ssr.sh on the rebuilt standalone server printed all 18 assertions PASS, FAIL=0, and exited 0 (the desktop detector scan still has no Chrome in this VM); stale-digest fixture: replacing the displayed marker in the standalone build artifacts with 64 zeros made the new check FAIL with the mismatch message and the script exit 1.
+
+Stage Summary: the local SSR check now matches the current exit-code copy, exits nonzero on any failed assertion, and rejects a stale data-install-sha256 digest by comparing it with the latest release asset.
+

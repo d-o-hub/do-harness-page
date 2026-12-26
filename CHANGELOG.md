@@ -97,6 +97,11 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
+- The local SSR check script now uses the current exit-code copy in its thesis
+  and how-it-works assertions, exits nonzero when an assertion fails, and
+  compares the `data-install-sha256` marker with the latest release's
+  `install.sh.sha256` asset so a stale digest fails locally (2026-12-25).
+
 - The local SSR check script now asserts the release-asset install URL and the
   `data-install-sha256` marker instead of the old raw-main install checksum,
   and the `qa-e2e.sh` missing-CLI hint installs from the latest release asset
