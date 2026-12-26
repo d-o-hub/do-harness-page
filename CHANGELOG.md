@@ -3,6 +3,18 @@
 Release-please inserts versioned notes above the dated website updates.
 Engineering history lives in [worklog.md](worklog.md).
 
+## [1.1.2](https://github.com/d-o-hub/do-harness-page/compare/v1.1.1...v1.1.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **release:** unblock release PR checks with a release token ([#106](https://github.com/d-o-hub/do-harness-page/issues/106)) ([861ddfe](https://github.com/d-o-hub/do-harness-page/commit/861ddfef8c1e81af07faf3943166c5356c923515))
+* **scripts:** refresh verify-ssr checks and exit on failure ([#111](https://github.com/d-o-hub/do-harness-page/issues/111)) ([56cbb72](https://github.com/d-o-hub/do-harness-page/commit/56cbb72173f184202c1a010677003cbdcb0a1afc))
+* **scripts:** use release-asset installer flow in QA scripts ([#110](https://github.com/d-o-hub/do-harness-page/issues/110)) ([7c733c8](https://github.com/d-o-hub/do-harness-page/commit/7c733c8c405ebf2432a5a7a64f872396206ece65))
+* **site:** pin install command and checksum to release asset ([#108](https://github.com/d-o-hub/do-harness-page/issues/108)) ([34ffd02](https://github.com/d-o-hub/do-harness-page/commit/34ffd02d32aa53b61db017659e0a1b8ac68d10ed)), closes [#97](https://github.com/d-o-hub/do-harness-page/issues/97)
+* **site:** verify install checksum marker against release asset ([#109](https://github.com/d-o-hub/do-harness-page/issues/109)) ([a2663d8](https://github.com/d-o-hub/do-harness-page/commit/a2663d85f1e9bd6158e1e4605ad44f857ff385b7))
+* **skills:** make the three site skills listed in AGENTS.md discoverable ([#112](https://github.com/d-o-hub/do-harness-page/issues/112)) ([8d7fcbf](https://github.com/d-o-hub/do-harness-page/commit/8d7fcbf78987f624824dc735d96e43a7b12d55af))
+
 ## [1.1.1](https://github.com/d-o-hub/do-harness-page/compare/v1.1.0...v1.1.1) (2026-12-25)
 
 
