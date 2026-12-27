@@ -157,8 +157,13 @@ async function runSuite(browserName) {
         const text = (await snippet.textContent()) ?? "";
         assert.ok(text.includes(marker), `${provider} ${format} missing ${marker}`);
         assert.ok(text.includes(`--format ${format}`), `${provider} ${format} verify flag missing`);
+        const assetUrl = text.match(/https:\/\/\S+/)?.[0];
+        assert.ok(assetUrl, `${provider} ${format} has no install URL`);
+        const asset = new URL(assetUrl);
+        assert.equal(asset.hostname, "github.com", `${provider} ${format} install URL host`);
         assert.ok(
-          text.includes("--version") && !text.includes("raw.githubusercontent.com"),
+          asset.pathname.startsWith("/d-o-hub/do-harness/releases/download/") &&
+            text.includes("--version"),
           `${provider} ${format} is not pinned to a release asset`,
         );
       }
@@ -196,6 +201,9 @@ async function runSuite(browserName) {
 
     await check(`${browserName}: visibility-gated animations advance when in view`, async () => {
       await page.setViewportSize({ width: 1440, height: 900 });
+      // Bring the loop diagram back on screen: earlier steps leave the page
+      // scrolled into Install, where the visibility gate stops the clock.
+      await page.locator('[aria-pressed]').first().scrollIntoViewIfNeeded();
       await page.waitForTimeout(2600);
       const first = await page.evaluate(() => {
         const el = document.querySelector('[aria-pressed="true"]');

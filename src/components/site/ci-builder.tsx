@@ -92,7 +92,9 @@ export function CiBuilder({
                 </div>
               </div>
               <pre
+                role="region"
                 aria-label={`${providerLabel} ${formatLabel} CI snippet`}
+                tabIndex={0}
                 className="cmd mt-1 max-w-full whitespace-pre-wrap break-words p-3.5 text-[12px] leading-[1.6]"
               >
                 <code data-copy-text>{snippet}</code>

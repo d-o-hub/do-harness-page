@@ -24,7 +24,9 @@ export function ChoiceGroup<T extends string>({
               name={name}
               value={option.value}
               checked={value === option.value}
-              onChange={() => onChange(option.value)}
+              onChange={() => {
+                onChange(option.value)
+              }}
               className="peer sr-only"
             />
             <span className="flex h-11 cursor-pointer items-center justify-center rounded-md border border-border bg-background px-2 text-center font-mono text-[12px] text-muted-foreground transition-colors duration-150 peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:ring-2 peer-focus-visible:ring-signal peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-card motion-reduce:transition-none">
