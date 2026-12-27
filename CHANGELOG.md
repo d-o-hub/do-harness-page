@@ -113,11 +113,11 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ### Fixed
 
-- The CI snippet `pre` is a focusable named region, and the viewport text audit
-  now checks focus-visibility bounds after scrolling a tab stop into view, so
-  a tab stop in a shorter side column is not reported as offscreen. The e2e
-  flow scrolls the loop diagram into view before checking that it advances and
-  checks the CI install URL by parsing its host and release path (2026-12-27).
+- The viewport text audit now checks focus-visibility bounds after scrolling
+  a tab stop into view, so a tab stop in a shorter side column is not reported
+  as offscreen. The e2e flow scrolls the loop diagram into view before
+  checking that it advances and checks the CI install URL by parsing its host
+  and release path (2026-12-27).
 
 - The three site skills (`site-design`, `site-motion`, `site-verify`) now carry
   YAML frontmatter with `name` and `description`, so clients can catalog them
