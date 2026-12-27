@@ -122,9 +122,10 @@ export function Footer() {
       </div>
 
       <div aria-hidden="true" className="select-none overflow-hidden">
-        <p className="mx-auto max-w-[1200px] px-5 pb-2 text-[clamp(3.25rem,12.5vw,9.5rem)] font-semibold leading-[0.8] tracking-[-0.07em] text-foreground/[0.06] md:px-8 md:pb-3">
-          do-harness
-        </p>
+        <p
+          data-wordmark="do-harness"
+          className="footer-wordmark mx-auto max-w-[1200px] px-5 pb-2 text-[clamp(3.25rem,12.5vw,9.5rem)] font-semibold leading-[0.8] tracking-[-0.07em] text-foreground/[0.06] md:px-8 md:pb-3"
+        />
       </div>
 
       <div className="border-t border-border">

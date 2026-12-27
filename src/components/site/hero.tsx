@@ -38,7 +38,7 @@ export function Hero() {
             >
               <span className="block">Agents that</span>
               <span className="block">
-                <span className="text-signal-ink">prove</span> their work.
+                <span className="inline-block text-signal-ink">prove</span> their work.
               </span>
             </h1>
 

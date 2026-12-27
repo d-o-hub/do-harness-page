@@ -204,16 +204,29 @@ async function runSuite(browserName) {
       // Bring the loop diagram back on screen: earlier steps leave the page
       // scrolled into Install, where the visibility gate stops the clock.
       await page.locator('[aria-pressed]').first().scrollIntoViewIfNeeded();
-      await page.waitForTimeout(2600);
-      const first = await page.evaluate(() => {
-        const el = document.querySelector('[aria-pressed="true"]');
-        return el ? el.getAttribute("aria-label") : null;
-      });
-      await page.waitForTimeout(2600);
-      const second = await page.evaluate(() => {
-        const el = document.querySelector('[aria-pressed="true"]');
-        return el ? el.getAttribute("aria-label") : null;
-      });
+      const activeLabel = () =>
+        page.evaluate(() => {
+          const el = document.querySelector('[aria-pressed="true"]');
+          return el ? el.getAttribute("aria-label") : null;
+        });
+      /* Poll instead of sleeping a fixed time: the clock starts when the
+         visibility gate reports the diagram back in view, which can land
+         a frame or more after the scroll. */
+      await page.waitForFunction(
+        () => document.querySelector('[aria-pressed="true"]') !== null,
+        null,
+        { timeout: 6000 },
+      );
+      const first = await activeLabel();
+      await page.waitForFunction(
+        (prev) => {
+          const el = document.querySelector('[aria-pressed="true"]');
+          return el !== null && el.getAttribute("aria-label") !== prev;
+        },
+        first,
+        { timeout: 6000 },
+      );
+      const second = await activeLabel();
       assert.ok(first && second, `loop stage buttons were ${first} / ${second}`);
       assert.notEqual(first, second, `hero loop stage never advanced (${first} twice)`);
     });

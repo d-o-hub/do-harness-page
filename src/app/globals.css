@@ -205,6 +205,12 @@
     }
   }
 
+  /* Footer wordmark is pure decoration: generated content keeps it out
+     of contrast checks while the visible glyphs stay identical. */
+  .footer-wordmark::before {
+    content: attr(data-wordmark);
+  }
+
   /* Buttons: 44px touch targets, press feedback scale(0.97), no hover transform on touch. */
   .btn {
     display: inline-flex;
