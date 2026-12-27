@@ -128,10 +128,10 @@ export function RedTerminal() {
       ref={containerRef}
       role="img"
       aria-label="Terminal replay: three failing verifies strike out the test sensor, it halts, the fix lands, verify exits 0 GREEN."
-      className="overflow-hidden rounded-xl border border-border bg-card"
+      className="panel overflow-hidden"
     >
       {/* Window chrome */}
-      <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
+      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <span className="size-2 rounded-full bg-muted-foreground/25" aria-hidden="true" />
         <span className="size-2 rounded-full bg-muted-foreground/25" aria-hidden="true" />
         <span className="size-2 rounded-full bg-muted-foreground/25" aria-hidden="true" />

@@ -60,7 +60,7 @@ export function InitTree() {
       ref={containerRef}
       role="img"
       aria-label="do-harness init scaffolds do-harness.toml, AGENTS.md, USE_RESTRICTIONS.md, plans/invariants.json, .agents/skills/ with the harness and skill-creator skills, and the libSQL state at .do-harness/agent_state.db."
-      className="rounded-xl border border-dashed border-border bg-card/60 px-5 py-4"
+      className="rounded-lg border border-dashed border-border bg-muted/35 px-5 py-4"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <code className="font-mono text-[13px] text-foreground">

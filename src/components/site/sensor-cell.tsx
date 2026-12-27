@@ -48,20 +48,23 @@ export function SensorCell() {
   return (
     <div
       ref={containerRef}
-      className="flex h-full flex-col rounded-xl border border-border bg-card p-5"
+      className="panel flex h-full flex-col p-5 sm:p-6"
     >
-      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-        verify · sensor suite
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          verify · sensor suite
+        </p>
+        <span className="font-mono text-[11px] text-muted-foreground">01</span>
+      </div>
 
-      <ul className="mt-4 flex-1 space-y-2.5" aria-label="sensor results">
+      <ul className="mt-5 flex flex-1 flex-col justify-center gap-4" aria-label="sensor results">
         {SENSORS.map((name, i) => {
           const passed = Boolean(reduce) || tick >= (i + 1) * TICKS_PER_SENSOR
           const running = !reduce && !passed && tick >= i * TICKS_PER_SENSOR
           return (
             <li
               key={name}
-              className="flex items-center justify-between font-mono text-[12.5px]"
+              className="flex items-center justify-between font-mono text-[13px]"
             >
               <span
                 className={`transition-colors duration-300 ${

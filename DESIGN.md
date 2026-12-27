@@ -3,8 +3,12 @@
 Design tokens for the do-harness landing page. The source of truth
 is `src/app/globals.css`; this document is the readable mirror. Change
 both in the same commit. The theme is called **"instrument report"**:
-off-white paper, ink text, mono data, and one semantic signal green
-tied to the product's own verdict colors.
+warm off-white paper with a ruled grid, ink text, mono data, Swiss
+editorial running heads, hairline instrument panels, and one semantic
+signal green tied to the product's own verdict colors. Layout ideas
+from Refero Styles (Vercel's typeset terminal, OpenAI's lab notebook,
+Notion's paper cards, Cursor's editorial columns, Raycast's floating
+nav) are adapted to this token set and its shape lock.
 
 Scope: this website serves humans and agents evaluating
 **do-harness** (the CLI at `d-o-hub/do-harness`). The
@@ -57,6 +61,16 @@ to the signal green; pure gray would look dead on this palette.
 | `--signal-ink` | `oklch(0.4 0.095 152)` | `oklch(0.79 0.11 152)` | Signal-colored text |
 | `--signal-tint` | `oklch(0.952 0.024 152)` | `oklch(0.26 0.032 152)` | Signal washes, chips, active edges |
 
+### Elevation tokens
+
+Shadow colors are tokens too. `.panel`, `.cmd-deck`, `.cell:hover`, and
+`.nav-shell` read these variables instead of inline shadow values.
+
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--shadow-panel` | `0 1px 0 oklch(1 0 0 / 0.82) inset, 0 1px 2px oklch(0.22 0.02 155 / 0.05), 0 22px 44px -32px oklch(0.22 0.02 155 / 0.26)` | `0 1px 0 oklch(1 0 0 / 0.05) inset, 0 1px 0 oklch(0 0 0 / 0.4), 0 24px 48px -30px oklch(0 0 0 / 0.72)` | `.panel`, `.cmd-deck`, `.cell:hover` |
+| `--shadow-nav` | `0 1px 0 oklch(1 0 0 / 0.75) inset, 0 10px 28px -20px oklch(0.22 0.02 155 / 0.32)` | `0 1px 0 oklch(1 0 0 / 0.05) inset, 0 12px 32px -18px oklch(0 0 0 / 0.8)` | Floating `.nav-shell` |
+
 ### Semantic rules
 
 - `--signal` is the color of `exit 0 · GREEN`, the product's own
@@ -72,6 +86,11 @@ to the signal green; pure gray would look dead on this palette.
   (4.8:1) and stays the right choice for ✗ marks and exit 1.
 - `--primary` is ink, not green. The primary button is black on paper
   (paper on dark), which keeps green exclusive to verdicts.
+- Inverted surfaces use `bg-foreground text-background` (the bento
+  compliance cell). Children on that surface use `text-background` or
+  `text-background/70` to `text-background/80`, never `muted-foreground`,
+  because the muted tokens belong to the page scheme, not the inverted
+  card.
 
 ## 3. Typography
 
@@ -88,19 +107,21 @@ glyph set).
 
 | Role | Size | Tracking | Notes |
 | --- | --- | --- | --- |
-| Hero display | `clamp(2.75rem, 7vw, 4.5rem)` | `-0.025em` | `leading` ~1.05 |
-| CTA display | `clamp(2.25rem, 4.5vw, 3.5rem)` | `-0.025em` | `leading` 1.08, closing statement |
-| Section heading | `clamp(1.9rem, 3.4vw, 2.9rem)` | `-0.02em` | thesis, how, bento, install, compliance |
-| Card heading | `text-3xl` / `md:text-4xl` | `-0.02em` | 404 page |
-| Lead / body | `text-lg`, `leading-relaxed` | default | `text-muted-foreground` for prose |
-| Kicker | mono `text-[12px]`, `uppercase` | `0.14em` | Labels diagrams only, max two per region |
-| Mini kicker | mono `text-[11px]`, `uppercase` | `0.14em` | Cell-level labels inside diagram panels (11px is the legibility floor) |
-| Mono annotation | mono `text-[12px]`, `leading-relaxed` | default | Multi-line notes that read as prose, e.g. the how-it-works "enforced at" footer |
-| Mono data | mono `text-[13px]` | default | Terminal lines, cmd rows |
+| Hero display | `clamp(2.75rem, 7.6vw, 5.25rem)` | `-0.045em` | `font-medium`, `leading` 0.98, line broken into two spans |
+| CTA display | `clamp(2.5rem, 4.8vw, 4rem)` | `-0.045em` | `font-medium`, `leading` 1, closing statement |
+| Section heading | `clamp(2rem, 3.4vw, 2.9rem)` | `-0.035em` | `font-medium`, `leading` 1.05, `SectionHeader` |
+| Footer wordmark | `clamp(3.25rem, 12.5vw, 9.5rem)` | `-0.07em` | `font-semibold`, `leading` 0.8, foreground at 6%, decorative `aria-hidden` |
+| Card heading | `text-[17px]` / `text-xl` / `text-3xl` | `-0.02em` | Stage, bento, CTA, and 404 headings |
+| Lead / body | `text-[17px]` to `text-lg`, `leading-relaxed` | default | `text-muted-foreground` for prose; section leads are 17px |
+| Kicker / running head | mono `text-[11px]`, `uppercase` | `0.14em` | SectionHeader labeled rule, compatibility caption, diagram labels; 11px floor, max two per region |
+| Mini kicker | mono `text-[11px]`, `uppercase` | `0.14em` | Cell-level labels inside diagram panels (same 11px floor) |
+| Mono annotation | mono `text-[11.5px]` to `text-[12px]`, `leading-relaxed` | default | Multi-line notes that read as prose, e.g. the how-it-works "enforced at" footer |
+| Mono data | mono `text-[13px]` | default | Terminal lines, cmd rows, node labels |
 | Flow label | mono `text-[11px]` | `0.01em` | `.flow-label`, masks the line it interrupts |
 
-Headings are always `font-semibold` with `text-balance`; body
-paragraphs get `text-pretty`.
+Display and section headings use `font-medium` with `text-balance`;
+card titles use `font-medium` or `font-semibold`. Body paragraphs get
+`text-pretty`.
 
 ## 4. Shape
 
@@ -111,24 +132,31 @@ paragraphs get `text-pretty`.
 | `--radius-sm` | 8px | `.cmd` rows (via `calc(--radius - 4px)`) |
 | `--radius-md` | 10px | Buttons, `.icon-btn` (via `calc(--radius - 2px)`) |
 | `--radius-lg` | 12px | `rounded-lg`, cards |
-| `--radius-xl` | 16px | `rounded-xl` panels |
+| `--radius-xl` | 12px (Tailwind default) | `rounded-xl`; the old 16px override is removed so both names hit the shape lock |
 | pill | `9999px` | `.chip`, verdict chips, the `.flow-dot` |
 
-Cards and images are `rounded-lg` or `rounded-xl` (12 or 16px),
-buttons 10px, chips full pill. Elevation is `shadow-sm` only; the
-palette carries depth, shadows do not.
+Cards, panels, images, and the floating nav are 12px (`--radius`),
+buttons and stage nodes are 10px, chips are full pill. `.panel` owns
+the hairline plus `--shadow-panel` treatment; `.cell` adds the hover
+lift; `.nav-shell` uses `--shadow-nav`. No card uses 16px.
 
 ## 5. Spacing and layout
 
 | Convention | Value |
 | --- | --- |
 | Container | `max-w-[1200px]`, `px-5 md:px-8` |
-| Section rhythm | `py-20 md:py-28` |
-| Grid gutters | `gap-12`, `lg:gap-8` on 12-column grids |
-| Anchor offset | `scroll-mt-24` on every `aria-labelledby` section (clears the sticky nav) |
+| Section rhythm | `border-t border-border` and `py-20 md:py-28` |
+| Section running head | `SectionHeader`: `01` + hairline + label row, then a 12-column title (7) and lead (5) |
+| Grid gutters | `gap-8` on 12-column grids, `gap-3` in the bento, `gap-px` in the compatibility ledger |
+| Hero field | `.hero-grid`: centered 72px ruled grid (48px below 640px), masked out before the section edge |
+| Compatibility ledger | Caption row, then a 4-up cell grid (2-up at `sm`, 1-up on mobile) separated by 1px `--border` gaps |
+| Bento | 4 columns: sensor cell 1x2, cells 2/1/2/1, compliance cell inverted with `bg-foreground text-background` |
+| FAQ | Accordion offset to columns 5 to 12, `max-w-[46rem]` |
+| Floating nav | `sticky top-0 z-40 px-3 pt-3 md:px-5 md:pt-4`; `.nav-shell` is `h-16` at `max-w-[1200px]` |
+| Anchor offset | `scroll-mt-24` on every `aria-labelledby` section (clears the 80px floating nav) |
 | Page frame | `min-h-svh flex flex-col`, footer pushed naturally |
-| Touch targets | 44px minimum (`.btn`, `.icon-btn` are `h-11`; the how-it-works stage badges stay 24px visually and reach 44px through an `after:-inset-2.5` hit-slop — no visible geometry change) |
-| Mobile nav | Persistent `Install` text link (mono 13px, `h-11`, `md:hidden`) beside the icons, so the primary action is one tap away without opening the burger |
+| Touch targets | 44px minimum (`.btn`, `.icon-btn`, nav links, footer links `min-h-11`; how-it-works stage badges stay 24px visually and reach 44px through an `after:-inset-2.5` hit-slop) |
+| Mobile nav | Under 768px: brand, GitHub, theme, menu. The menu carries Install; the top-bar `Install do-harness` button shows from `lg` |
 
 ## 6. Z-index scale
 
@@ -221,13 +249,16 @@ Defined in `globals.css` under `@layer components`:
 
 | Class | Spec |
 | --- | --- |
+| `.panel` | Hairline `--border`, `--radius` 12px, `--card` fill, `--shadow-panel`; base for instrument panels |
+| `.nav-shell` | Hairline `--border`, 12px radius, 86% background + 20px backdrop blur, `--shadow-nav`; owns the floating nav and mobile dropdown |
+| `.hero-grid` | Ruled paper field behind the hero: border-colored 1px lines on 72px (48px mobile) cells, masked toward the bottom, 0.55 opacity |
 | `.btn` | `h-11`, `px-5`, radius 10px, `text-[15px] font-medium`, gap 0.5rem, `scale(0.97)` on press |
 | `.btn-primary` | ink fill, paper text; hover mixes 86% primary with background (hover-capable pointers only) |
 | `.btn-secondary` | paper fill, hairline border; hover: muted fill, border darkened 26% toward foreground |
 | `.icon-btn` | 44px square, radius 10px, muted hover wash |
 | `.chip` | 28px pill, hairline border, mono 12px. Every chip instance is `h-7`; there is no 24px chip variant |
 | `.chip-tinted` | signal-tint fill, signal-ink text, no border |
-| `.cell` | bento feature card lift: border mixes 30% toward foreground plus the `.cmd-deck` shadow on hover (hover-capable pointers only); color/shadow transition, no transform |
+| `.cell` | card lift lock: 12px radius, border mixes 30% toward foreground plus `--shadow-panel` on hover (hover-capable pointers only); color/shadow transition, no transform |
 | `.cmd` | mono 13px command row, muted fill, hairline border, radius 8px |
 | `.flow-line` / `.flow-arrow` | diagram connectors at 34% muted-foreground |
 | `.faq-answer` | FAQ answer body; `display: none` while its `<details>` is closed (closed content must leave no layout boxes) |
@@ -235,8 +266,8 @@ Defined in `globals.css` under `@layer components`:
 | `.flow-signal` | modifier: the loop-back edge renders in signal colors |
 | `.flow-dot-*` | 7px signal dot with a 3px background halo, travels an edge once per activation; the span is an invisible transform-animated wrapper, the dot is `::after` |
 | `.spin-continuous-9` / `-24` | linear infinite `rotate(360deg)`; badge gated on `stage >= 0`, verdict ring always on; both `motion-reduce:animate-none` |
-| `.nav-link` | desktop nav section link; a 2px foreground hairline scales in from the left under the link the scroll observer marks `aria-current` (150ms, transform only, `transition: none` under reduced motion) |
-| `.scroll-progress` | sticky-nav 2px foreground hairline; CSS root scroll progress, hidden without JS, scroll-timeline support, or when reduced motion is requested |
+| `.nav-link` | desktop nav section link (`h-11`, `px-3`); a 2px foreground hairline at `inset-inline: 0.75rem`, `bottom: 0.5rem` scales in from the left under the link the scroll observer marks `aria-current` (150ms, transform only, `transition: none` under reduced motion) |
+| `.scroll-progress` | floating-nav 2px foreground hairline at `inset-inline: 0.75rem`, `bottom: 0`, pill ends; CSS root scroll progress, hidden without JS, scroll-timeline support, or when reduced motion is requested |
 
 Hover transforms exist only behind `@media (hover: hover) and
 (pointer: fine)`.
@@ -273,7 +304,9 @@ Interaction feedback beyond the classes:
 ## 10. Dark theme parity
 
 Every visual change is verified in both themes before it ships; a
-token edit that only looks right in light is not done. `layout.tsx`
+token edit that only looks right in light is not done. Both elevation
+tokens have dark values, and the inverted bento cell flips to a light
+card with dark text through `bg-foreground text-background`. `layout.tsx`
 declares `themeColor` per scheme: `#f8faf7` light, `#0c100d` dark —
 the exact sRGB conversions of `oklch(0.982 0.004 130)` and
 `oklch(0.168 0.01 155)`, so the browser chrome tint equals the page

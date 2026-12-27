@@ -1,11 +1,15 @@
 import { ArrowUpRight } from 'lucide-react'
 import { releaseAssetUrl } from '@/lib/releases'
 import { Reveal } from './reveal'
+import { SectionHeader } from './section-header'
 import { CopyButton } from './copy-button'
 import { SetupBuilder } from './setup-builder'
 import { CiBuilder } from './ci-builder'
 
 const REPO_URL = 'https://github.com/d-o-hub/do-harness'
+
+const LINK_CLASS =
+  'font-medium text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-foreground'
 
 type InstallMethod = {
   label: string
@@ -84,64 +88,74 @@ export function Install({
     >
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
         <Reveal>
-          <h2
+          <SectionHeader
+            index="04"
+            label="Install paths"
             id="install-heading"
-            className="max-w-[24ch] text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
-          >
-            Install
-          </h2>
-          <p className="mt-5 max-w-[60ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
-            Prebuilt binaries for Linux, macOS, and Windows. The installer
-            checks the SHA-256 checksum before anything lands on PATH.{' '}
-            <a
-              href={installScriptHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-            >
-              Read install.sh before running it.
-            </a>
-          </p>
-          {latestVersion && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Latest release:{' '}
-              <a
-                href={`${REPO_URL}/releases/tag/${latestVersion}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-              >
-                {latestVersion}
-              </a>
-            </p>
-          )}
-          {upstreamCommit && (
-            <p
-              className="mt-3 text-sm text-muted-foreground"
-              data-upstream-commit={upstreamCommit}
-            >
-              Latest main:{' '}
-              <a
-                href={`${REPO_URL}/commit/${upstreamCommit}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-              >
-                {upstreamCommit.slice(0, 7)}
-              </a>
-            </p>
-          )}
+            title="Install"
+            lead={
+              <>
+                <p>
+                  Prebuilt binaries for Linux, macOS, and Windows. The installer
+                  checks the SHA-256 checksum before anything lands on PATH.{' '}
+                  <a
+                    href={installScriptHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={LINK_CLASS}
+                  >
+                    Read install.sh before running it.
+                  </a>
+                </p>
+                {latestVersion && (
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    Latest release:{' '}
+                    <a
+                      href={`${REPO_URL}/releases/tag/${latestVersion}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`font-mono text-[13px] ${LINK_CLASS}`}
+                    >
+                      {latestVersion}
+                    </a>
+                  </p>
+                )}
+                {upstreamCommit && (
+                  <p
+                    className="mt-2 text-sm text-muted-foreground"
+                    data-upstream-commit={upstreamCommit}
+                  >
+                    Latest main:{' '}
+                    <a
+                      href={`${REPO_URL}/commit/${upstreamCommit}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`font-mono text-[13px] ${LINK_CLASS}`}
+                    >
+                      {upstreamCommit.slice(0, 7)}
+                    </a>
+                  </p>
+                )}
+              </>
+            }
+          />
         </Reveal>
 
-        <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-12 grid grid-cols-1 gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
             <div className="divide-y divide-border border-y border-border">
               {methods.map((m, i) => (
                 <Reveal key={m.label} delay={Math.min(i * 0.05, 0.2)}>
-                  <div className="py-6">
-                    <div className="flex flex-col gap-0.5 md:flex-row md:items-baseline md:justify-between md:gap-6">
+                  <div className="grid gap-3 py-6 md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-6">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
                       <h3 className="text-[15px] font-medium">{m.label}</h3>
-                      <p className="text-pretty text-sm text-muted-foreground">
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-muted-foreground">
                         {m.label === 'Source' && latestVersion ? (
                           <>
                             Compile{' '}
@@ -150,7 +164,7 @@ export function Install({
                               target="_blank"
                               rel="noopener noreferrer"
                               data-release-version={latestVersion}
-                              className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                              className={LINK_CLASS}
                             >
                               {latestVersion}
                             </a>{' '}
@@ -160,76 +174,78 @@ export function Install({
                           m.desc
                         )}
                       </p>
-                    </div>
-                    {m.href ? (
-                      <div className="cmd mt-3 flex items-center gap-1.5 py-2 pl-3.5 pr-3.5">
-                        <a
-                          href={m.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-6 items-center gap-1 font-mono text-sm font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+
+                      {m.href ? (
+                        <div className="cmd mt-3 flex items-center gap-1.5 py-2 pl-3.5 pr-3.5">
+                          <a
+                            href={m.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex min-h-6 items-center gap-1 font-mono text-sm ${LINK_CLASS}`}
+                          >
+                            {m.linkLabel}
+                            <ArrowUpRight
+                              className="size-4"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </div>
+                      ) : (
+                        <div
+                          className="cmd mt-3 flex items-center gap-1 py-2 pl-3.5 pr-1.5"
+                          data-copy-row
                         >
-                          {m.linkLabel}
-                          <ArrowUpRight
-                            className="size-4"
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
-                        </a>
-                      </div>
-                    ) : (
-                      <div
-                        className="cmd mt-3 flex items-center gap-1 py-2 pl-3.5 pr-1.5"
-                        data-copy-row
-                      >
-                        <code
-                          data-copy-text
-                          className="min-w-0 flex-1 break-words text-foreground"
-                        >
-                          {m.cmd}
-                        </code>
-                        <CopyButton
-                          command={m.cmd ?? ''}
-                          label={`Copy ${m.label} command`}
-                        />
-                      </div>
-                    )}
-                    {m.label === 'Shell' && scriptChecksum !== null && (
-                      <div
-                        className="mt-2"
-                        data-copy-row
-                        data-install-sha256={scriptChecksum.hash}
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                            install.sh &middot; sha256 &middot; fetched{' '}
-                            {scriptChecksum.fetchedAt} UTC
-                          </span>
+                          <code
+                            data-copy-text
+                            className="min-w-0 flex-1 break-words text-foreground"
+                          >
+                            {m.cmd}
+                          </code>
                           <CopyButton
-                            command={scriptChecksum.hash}
-                            label="Copy install.sh checksum"
+                            command={m.cmd ?? ''}
+                            label={`Copy ${m.label} command`}
                           />
                         </div>
-                        <code
-                          data-copy-text
-                          className="mt-1 block break-all font-mono text-[12.5px] leading-relaxed text-foreground"
+                      )}
+
+                      {m.label === 'Shell' && scriptChecksum !== null && (
+                        <div
+                          className="mt-2"
+                          data-copy-row
+                          data-install-sha256={scriptChecksum.hash}
                         >
-                          {scriptChecksum.hash}
-                        </code>
-                      </div>
-                    )}
-                    {m.label === 'Shell' && scriptChecksum === null && (
-                      <div className="mt-2" data-install-sha256="unavailable">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                          install.sh &middot; sha256 unavailable
-                        </span>
-                        <p className="mt-1 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
-                          checksum fetch failed &middot; verify with{' '}
-                          <code className="text-foreground">shasum -a 256</code> after
-                          download
-                        </p>
-                      </div>
-                    )}
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                              install.sh &middot; sha256 &middot; fetched{' '}
+                              {scriptChecksum.fetchedAt} UTC
+                            </span>
+                            <CopyButton
+                              command={scriptChecksum.hash}
+                              label="Copy install.sh checksum"
+                            />
+                          </div>
+                          <code
+                            data-copy-text
+                            className="mt-1 block break-all font-mono text-[12.5px] leading-relaxed text-foreground"
+                          >
+                            {scriptChecksum.hash}
+                          </code>
+                        </div>
+                      )}
+                      {m.label === 'Shell' && scriptChecksum === null && (
+                        <div className="mt-2" data-install-sha256="unavailable">
+                          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                            install.sh &middot; sha256 unavailable
+                          </span>
+                          <p className="mt-1 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
+                            checksum fetch failed &middot; verify with{' '}
+                            <code className="text-foreground">shasum -a 256</code> after
+                            download
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </Reveal>
               ))}

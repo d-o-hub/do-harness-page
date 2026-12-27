@@ -4,6 +4,7 @@ import { ArrowUp, ArrowUpRight, RotateCw } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { Reveal } from './reveal'
 import { InitTree } from './init-tree'
+import { SectionHeader } from './section-header'
 import { useInteractiveLoop } from './use-loop-stage'
 
 /* ----------------------------------------------------------------
@@ -184,11 +185,19 @@ function StageCard({
   return (
     <div
       onMouseEnter={onPin}
-      className={`flex h-full flex-col rounded-xl border bg-card p-6 transition-colors duration-500 ${
-        active ? 'border-signal/40 bg-signal-tint/20' : 'border-border'
+      className={`cell relative flex h-full flex-col overflow-hidden border p-6 ${
+        active ? 'border-signal/40 bg-signal-tint/20' : 'border-border bg-card'
       }`}
     >
-      <div className="flex items-center gap-3">
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute right-5 top-4 select-none font-mono text-4xl font-medium leading-none tracking-[-0.04em] ${
+          active ? 'text-signal-ink/20' : 'text-foreground/[0.06]'
+        }`}
+      >
+        {n}
+      </span>
+      <div className="relative flex items-center gap-3">
         <button
           type="button"
           onClick={onPin}
@@ -205,7 +214,9 @@ function StageCard({
           {kicker}
         </span>
       </div>
-      <h3 className="mt-4 text-[17px] font-semibold tracking-tight">{title}</h3>
+      <h3 className="relative mt-4 pr-10 text-[17px] font-semibold tracking-[-0.015em]">
+        {title}
+      </h3>
       <dl className="mt-3 flex-1">
         <dt className="font-mono text-[13px] leading-relaxed text-foreground">
           {term}
@@ -220,11 +231,21 @@ function StageCard({
 }
 
 const ENFORCED_AT = (
-  <div className="mt-5 border-t border-border pt-4 font-mono text-[12px] leading-relaxed text-muted-foreground">
-    enforced at <span className="text-foreground">pre-commit</span> ·{' '}
-    <span className="text-foreground">commit-msg</span> ·{' '}
-    <span className="text-foreground">pre-push</span> ·{' '}
-    <span className="text-foreground">CI --strict</span>
+  <div className="mt-5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 border-t border-border pt-4 font-mono text-[11.5px] leading-relaxed text-muted-foreground">
+    <span className="mr-1">enforced at</span>
+    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+      <span className="text-foreground">pre-commit</span>
+      <span aria-hidden="true">·</span>
+    </span>
+    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+      <span className="text-foreground">commit-msg</span>
+      <span aria-hidden="true">·</span>
+    </span>
+    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+      <span className="text-foreground">pre-push</span>
+      <span aria-hidden="true">·</span>
+    </span>
+    <span className="whitespace-nowrap text-foreground">CI --strict</span>
   </div>
 )
 
@@ -251,22 +272,24 @@ export function HowItWorks() {
         className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28"
       >
         <Reveal>
-          <h2
+          <SectionHeader
+            index="02"
+            label="The loop"
             id="how-heading"
-            className="max-w-[24ch] text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
-          >
-            One contract, read in two directions.
-          </h2>
-          <p className="mt-5 max-w-[56ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
-            Feedforward guides shape what the agent writes. Feedback sensors
-            decide whether the result is done.
-          </p>
+            title="One contract, read in two directions."
+            lead={
+              <p>
+                Feedforward guides shape what the agent writes. Feedback
+                sensors decide whether the result is done.
+              </p>
+            }
+          />
         </Reveal>
 
         <Reveal delay={0.08}>
           {/* Entry point: the one-time scaffold, kept visually apart from
               the loop. The tree assembles itself; facts per the README. */}
-          <div className="mt-10">
+          <div className="mt-10 lg:mt-12">
             <InitTree />
           </div>
 
@@ -342,7 +365,7 @@ export function HowItWorks() {
 
             {/* Mobile loop-back strip. */}
             <div
-              className={`mt-4 flex items-center gap-3 rounded-xl border border-dashed bg-signal-tint px-5 py-4 transition-colors duration-500 lg:hidden ${
+              className={`mt-4 flex items-center gap-3 rounded-lg border border-dashed bg-signal-tint px-5 py-4 transition-colors duration-500 lg:hidden ${
                 stage === 3 ? 'border-signal/60' : 'border-signal/40'
               }`}
             >

@@ -48,7 +48,7 @@ function Node({
       onClick={onPin}
       aria-label={`Stage ${n} ${label}`}
       aria-pressed={active}
-      className={`flex flex-col items-start gap-0.5 rounded-lg border px-3 py-2.5 text-left transition-colors duration-500 ${
+      className={`flex flex-col items-start gap-1 rounded-md border px-3 py-2.5 text-left transition-colors duration-500 ${
         active ? 'border-signal/50 bg-signal-tint' : 'border-border bg-background'
       }`}
     >
@@ -141,58 +141,70 @@ export function LoopPanel() {
   const caption = stage >= 0 ? CAPTIONS[stage] : IDLE_CAPTION
 
   return (
-    <div
-      ref={containerRef}
-      className="rounded-xl border border-border bg-card p-5 sm:p-6"
-    >
-      {/* The ring: 01 guides -> 02 agent -> 03 sensors -> 04 state -> back. */}
-      <div
-        className="grid grid-cols-[minmax(0,1fr)_5.5rem_minmax(0,1fr)] items-stretch"
-        title={`Hover or click a stage to pin it; the loop resumes after ${RESUME_MS / 1000}s.`}
-      >
-        <Node {...NODES[0]} active={stage === 0} onPin={() => pin(0)} />
-        <div className="flex items-center px-1.5">
-          <EdgeX active={stage === 0} />
-        </div>
-        <Node {...NODES[1]} active={stage === 1} onPin={() => pin(1)} />
-
-        <div className="flex min-h-14 justify-center py-1">
-          <EdgeY reverse active={stage === 3} />
-        </div>
-        <div className="flex items-center justify-center">
-          {/* CSS rotation: starts with the loop, stops under reduced
-              motion via the motion-reduce utility. */}
-          <div
-            className={`flex size-10 items-center justify-center rounded-full border border-border bg-background ${
-              stage >= 0 ? 'spin-continuous-9' : ''
-            } motion-reduce:animate-none`}
-          >
-            <RotateCw className="size-4 text-signal" aria-hidden="true" />
-          </div>
-        </div>
-        <div className="flex min-h-14 justify-center py-1">
-          <EdgeY active={stage === 1} />
-        </div>
-
-        <Node {...NODES[3]} active={stage === 3} onPin={() => pin(3)} />
-        <div className="flex items-center px-1.5">
-          <EdgeX reverse active={stage === 2} />
-        </div>
-        <Node {...NODES[2]} active={stage === 2} onPin={() => pin(2)} />
+    <div ref={containerRef} className="panel overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          harness loop
+        </span>
+        <span className="inline-flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+          <span
+            className={`size-1.5 rounded-full ${stage >= 0 ? 'bg-signal' : 'bg-border'}`}
+            aria-hidden="true"
+          />
+          {stage >= 0 ? 'live' : 'ready'}
+        </span>
       </div>
 
-      {/* The explanation line, bound to the active stage. */}
-      <div className="mt-5 flex min-h-6 items-center gap-2.5 border-t border-border pt-4">
-        <span
-          className="size-1.5 shrink-0 rounded-full bg-signal"
-          aria-hidden="true"
-        />
-        <p
-          key={caption}
-          className="animate-in fade-in duration-300 motion-reduce:animate-none font-mono text-[12px] leading-snug text-muted-foreground"
+      <div className="p-5 sm:p-6">
+        {/* The ring: 01 guides -> 02 agent -> 03 sensors -> 04 state -> back. */}
+        <div
+          className="grid grid-cols-[minmax(0,1fr)_5.5rem_minmax(0,1fr)] items-stretch"
+          title={`Hover or click a stage to pin it; the loop resumes after ${RESUME_MS / 1000}s.`}
         >
-          {caption}
-        </p>
+          <Node {...NODES[0]} active={stage === 0} onPin={() => pin(0)} />
+          <div className="flex items-center px-1.5">
+            <EdgeX active={stage === 0} />
+          </div>
+          <Node {...NODES[1]} active={stage === 1} onPin={() => pin(1)} />
+
+          <div className="flex min-h-14 justify-center py-1">
+            <EdgeY reverse active={stage === 3} />
+          </div>
+          <div className="flex items-center justify-center">
+            {/* CSS rotation: starts with the loop, stops under reduced
+                motion via the motion-reduce utility. */}
+            <div
+              className={`flex size-10 items-center justify-center rounded-full border border-border bg-background ${
+                stage >= 0 ? 'spin-continuous-9' : ''
+              } motion-reduce:animate-none`}
+            >
+              <RotateCw className="size-4 text-signal" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="flex min-h-14 justify-center py-1">
+            <EdgeY active={stage === 1} />
+          </div>
+
+          <Node {...NODES[3]} active={stage === 3} onPin={() => pin(3)} />
+          <div className="flex items-center px-1.5">
+            <EdgeX reverse active={stage === 2} />
+          </div>
+          <Node {...NODES[2]} active={stage === 2} onPin={() => pin(2)} />
+        </div>
+
+        {/* The explanation line, bound to the active stage. */}
+        <div className="mt-5 flex min-h-6 items-center gap-2.5 border-t border-border pt-4">
+          <span
+            className="size-1.5 shrink-0 rounded-full bg-signal"
+            aria-hidden="true"
+          />
+          <p
+            key={caption}
+            className="animate-in fade-in duration-300 motion-reduce:animate-none font-mono text-[12px] leading-snug text-muted-foreground"
+          >
+            {caption}
+          </p>
+        </div>
       </div>
     </div>
   )

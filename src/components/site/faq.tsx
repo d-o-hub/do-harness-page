@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { Reveal } from './reveal'
+import { SectionHeader } from './section-header'
 
 /* Every answer must stay checkable against the upstream repo and the
    page itself (PRODUCT.md principle 1): no benchmark numbers, no
@@ -50,42 +51,46 @@ export function Faq() {
       className="scroll-mt-24 border-t border-border"
     >
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
-        <Reveal className="mx-auto max-w-[46rem]">
-          <h2
+        <Reveal>
+          <SectionHeader
+            index="06"
+            label="Before you run"
             id="faq-heading"
-            className="text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
-          >
-            Questions
-          </h2>
-
-          <div className="mt-8 space-y-3">
-            {FAQS.map((f) => (
-              <details
-                key={f.q}
-                className="group rounded-lg border border-border bg-card px-5 py-4"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-[15px] font-medium text-foreground">
-                    {f.q}
-                  </h3>
-                  <ChevronDown
-                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                </summary>
-                <p className="faq-answer mt-3 text-pretty text-[15px] leading-relaxed text-muted-foreground">
-                  {f.a}
-                </p>
-              </details>
-            ))}
-          </div>
-
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+            title="Questions"
           />
         </Reveal>
+
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 lg:gap-8">
+          <Reveal delay={0.06} className="lg:col-span-8 lg:col-start-5">
+            <div className="max-w-[46rem] space-y-3">
+              {FAQS.map((f) => (
+                <details
+                  key={f.q}
+                  className="group rounded-lg border border-border bg-card px-5 py-4 transition-colors duration-150 hover:border-foreground/20 motion-reduce:transition-none"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                    <h3 className="text-[15px] font-medium text-foreground">
+                      {f.q}
+                    </h3>
+                    <ChevronDown
+                      className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="faq-answer mt-3 text-pretty text-[15px] leading-relaxed text-muted-foreground">
+                    {f.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+            />
+          </Reveal>
+        </div>
       </div>
     </section>
   )

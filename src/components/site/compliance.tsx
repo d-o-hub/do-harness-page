@@ -1,4 +1,6 @@
+import { ArrowUpRight } from 'lucide-react'
 import { Reveal } from './reveal'
+import { SectionHeader } from './section-header'
 
 const COMPLIANCE_URL =
   'https://github.com/d-o-hub/do-harness/blob/main/docs/compliance.md'
@@ -29,55 +31,76 @@ export function Compliance() {
     <section
       id="compliance"
       aria-labelledby="compliance-heading"
-      className="scroll-mt-24 border-t border-border bg-secondary/40"
+      className="scroll-mt-24 border-t border-border"
     >
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
-        <Reveal className="mx-auto max-w-[46rem]">
-          <h2
+        <Reveal>
+          <SectionHeader
+            index="05"
+            label="Compliance mapping"
             id="compliance-heading"
-            className="text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
-          >
-            Built for regulated loops
-          </h2>
-          <div className="mt-7 max-w-[65ch] space-y-5 text-pretty text-[17px] leading-relaxed text-muted-foreground">
-            <p>
-              do-harness enforces deterministic, computational controls over
-              the agent development loop: build-time verification sensors,
-              workflow gates, tamper-evident logs, and machine-readable
-              evidence artifacts. It claims build-loop assurance, not runtime
-              policy.
-            </p>
-            <p>
+            title="Built for regulated loops"
+            lead={
+              <p>
+                do-harness enforces deterministic, computational controls over
+                the agent development loop: build-time verification sensors,
+                workflow gates, tamper-evident logs, and machine-readable
+                evidence artifacts. It claims build-loop assurance, not runtime
+                policy.
+              </p>
+            }
+          />
+        </Reveal>
+
+        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-8">
+          <Reveal className="lg:col-span-7">
+            <p className="max-w-[65ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
               The green path is dogfooded rather than assumed. CI runs init and
               verify on every push, and the test suite drives the real binary
               on fresh workspaces, asserting the pack goes green, then red once
               the crate is removed.
             </p>
-          </div>
+          </Reveal>
 
-          <ul className="mt-8 flex flex-wrap gap-2" aria-label="Compliance frameworks">
-            {FRAMEWORKS.map((f) => (
-              <li key={f.label}>
-                <a
-                  href={f.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="chip"
-                >
-                  {f.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <p className="mt-6 text-pretty text-sm text-muted-foreground">
-            Run{' '}
-            <code className="font-mono text-[13px] text-foreground">
-              do-harness compliance
-            </code>{' '}
-            to print the full mapping.
-          </p>
-        </Reveal>
+          <Reveal delay={0.08} className="lg:col-span-4 lg:col-start-9">
+            <div className="panel p-5 sm:p-6">
+              <h3 className="text-sm font-medium">Mapped frameworks</h3>
+              <ul className="mt-3 divide-y divide-border" aria-label="Compliance frameworks">
+                {FRAMEWORKS.map((f, i) => (
+                  <li key={f.label}>
+                    <a
+                      href={f.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-11 items-center justify-between gap-4 py-3 text-sm text-foreground"
+                    >
+                      <span className="flex items-baseline gap-3">
+                        <span className="font-mono text-[11px] text-muted-foreground">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-pretty underline-offset-4 group-hover:underline">
+                          {f.label}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 border-t border-border pt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
+                Run{' '}
+                <code className="font-mono text-[13px] text-foreground">
+                  do-harness compliance
+                </code>{' '}
+                to print the full mapping.
+              </p>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   )

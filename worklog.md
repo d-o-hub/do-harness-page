@@ -1597,3 +1597,44 @@ Work Log:
 - Verification: the fixture and diffs were extracted from the report and applied to a fresh copy of upstream integrations/web-ui at f8fb425 (git apply --check and apply exit 0 for both; the extracted fixture matches scripts/web-ui/fixtures/focus-columns.html); the patched page-probe.mjs is byte-identical to scripts/web-ui/lib/page-probe.mjs; the patched upstream web-ui suite passes (node --test audit.test.mjs audit.browser.test.mjs: 27 pass, 0 fail). The report contains no em or en dashes.
 
 Stage Summary: a minimal upstream bug report draft for the do-harness web-ui pack focus-visibility bug is in upstream-report-web-ui-focus-visibility.md, with the focus-columns fixture, the post-scroll rect patch, and the regression test; the draft and this entry are committed on a branch for review.
+
+---
+
+Task ID: 43
+Agent: Buffy (Freebuff)
+Task: Read Refero Styles and refresh the do-harness marketing site with editorial instrument-report layout ideas.
+
+Work Log:
+- Read the Refero Styles index and the Vercel, OpenAI, Raycast, Notion, Cursor, and Superhuman style pages. Kept the existing instrument-report palette and copy facts; blended hairline editorial restraint, a terminal-led hero, ruled-paper warmth, asymmetric columns, a floating glass nav, and large whisper-weight headings into the current token system.
+- src/app/globals.css: added --shadow-panel and --shadow-nav for light and dark, plus .panel (12px card with hairline and elevation), .nav-shell (floating glass nav), and .hero-grid (ruled-paper field). .cmd-deck and .cell hover now read --shadow-panel. Removed the --radius-xl 16px override so Tailwind's default 12px rounded-xl matches the shape lock. Scroll-progress and nav-link underlines adjusted for the floating shell.
+- src/components/site/section-header.tsx (new): numbered running head (index, hairline rule, label) over a 12-column title and lead; reused by thesis, how-it-works, bento, install, compliance, faq, and cta (01 The contract through 07 First run).
+- nav.tsx: floating glass pill header with a bracket BrandMark, scroll progress inside the shell, 44px desktop links, lg+ Install button, and a glass mobile dropdown with full-width 44px rows. Brand is shrink-0 whitespace-nowrap and the sm-only Install link is hidden below 640px, fixing brand wrapping at 390 and page overflow at 320.
+- hero.tsx: .hero-grid replaces the green radial, metadata rail, larger medium-weight headline with a controlled line break, command deck above the action buttons. loop-panel.tsx: instrument panel header with live/ready status and 10px node buttons. logo-strip.tsx: hairline compatibility ledger grid with no tinted band.
+- thesis.tsx, verdict-explainer.tsx, red-terminal.tsx: SectionHeader plus 7/4 editorial columns, exit-codes panel, hairline terminal row, and panel verdict explainer. how-it-works.tsx: .cell stage cards with ghost watermark numerals and flex-wrap token groups for enforced-at. init-tree.tsx: dashed rounded-lg tree block.
+- bento.tsx, sensor-cell.tsx: SectionHeader, numbered .cell cards, SensorCell in slot 01, and the compliance card inverted with bg-foreground text-background and a $ do-harness compliance footer instead of a green tint.
+- install.tsx, setup-builder.tsx, ci-builder.tsx: SectionHeader, spec-table method rows, and panel builders; Latest release, Latest main, checksum, copy, and pack links stay intact. compliance.tsx, faq.tsx, releases-strip.tsx: lead plus mapped-frameworks panel, FAQ offset to columns 5 to 12, releases rule with 44px All releases link.
+- cta.tsx, verdict-panel.tsx: manual 07 / First run rule, larger medium-weight closing heading, command deck, panel verdict with header, ring/check, green chip, and verify command. footer.tsx: Project, Documentation, and Site columns, 44px link rows, and a large decorative do-harness watermark.
+- Docs: DESIGN.md and .agents/skills/site-design/SKILL.md updated for shadow tokens, shape lock, typography, layout primitives, and component classes. CHANGELOG.md: Changed bullet under Website updates dated 2026-12-27. The next-dev auto-generated block appended to AGENTS.md was reverted as unrelated.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun test tests/ 89 pass, 0 fail (490 expect calls); bun run build exit 0; node scripts/seo-audit.mjs clean; node scripts/repo-target-audit.mjs clean (52 files); node scripts/skills-metadata-audit.mjs clean (6 skills); no new em or en dashes.
+- Cloud browser against the production standalone server on port 3004: scrollWidth equals clientWidth at 1440, 1024, 768, 390, and 320 with zero overflowing elements; brand measures 85x24 at 390 and 320 with no wrap; mobile menu opens, navigates to #how, and closes; loop advances to Stage 02 agent; hero copy shows Copied; setup builder switches to the Python pack with four steps; CI builder switches to gitlab:junit; FAQ opens; theme cycles system to light to dark and back to system, and dark survives a reload; document.images is 0; under reduced motion all 33 reveals are shown, the loop stays static for 2.9s, and scroll behavior is auto. Light, dark, mobile hero, mobile menu, and full-page desktop screenshots inspected. No page errors; the preview proxy logs only its known 403 for /manifest.webmanifest.
+- Local scripts/e2e.mjs was not run because this VM's Playwright browser is missing system libraries (libglib-2.0.so.0 and peers); the flow suite stays in CI and the cloud browser pass covers the same flows.
+
+Stage Summary: the marketing site now carries the editorial instrument-report refresh across every section in light, dark, and mobile, with docs, changelog, and this worklog entry updated; lint, typecheck, static export, 89 tests, standalone build, SEO audit, and cloud browser checks pass, and the changes are uncommitted.
+
+---
+
+Task ID: 44
+Agent: Buffy (Freebuff)
+Task: Review the Refero redesign with fresh eyes, simplify what is unnecessary, run the checks, commit, and open a pull request.
+
+Work Log:
+- nav.tsx: removed the duplicate sm-only Install text link from the floating bar; under 768px Install stays in the mobile menu, and the top-bar Install do-harness button stays on lg and up. DESIGN.md now records that. This drops the earlier sm-to-md Install link note.
+- bento.tsx: typed CELLS as Cell[] and read cell.inverted and cell.footer directly instead of runtime "in" checks.
+- section-header.tsx: removed the unused className prop.
+- install.tsx: extracted the shared LINK_CLASS for the five install links.
+- how-it-works.tsx: removed the redundant rounded-lg on StageCard because .cell already sets 12px.
+- Checks: bun run lint, bunx tsc --noEmit, bun run build:pages, bun test tests/ (89 pass, 0 fail, 489 expects), bun run build, node scripts/seo-audit.mjs, node scripts/repo-target-audit.mjs, node scripts/skills-metadata-audit.mjs, and git diff --check all exit 0. The first test run had one failure because the leftover preview server on port 3004 held the port the QA fixture uses; stopped that server and the rerun passed.
+- Rebuilt the standalone server on port 3004 and rechecked the production page in the cloud browser: scrollWidth equals clientWidth at 1440, 1024, 768, 640, 390, and 320. At 640 the top bar shows brand, GitHub, theme, and menu with Install in the menu. At 768 the desktop links show. Bento cells keep 12px corners and the inverted compliance card, stage cards measure 12px, document.images is 0, and there are no page errors. Viewed the bento and 640 nav screenshots, then removed the temporary .preview folder.
+- Committed the redesign and review pass, pushed the branch, and opened the pull request for review.
+
+Stage Summary: the Refero redesign is simplified and verified; the changes are committed on the branch and a pull request is open for review.
