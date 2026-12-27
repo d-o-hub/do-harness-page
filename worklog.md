@@ -1564,3 +1564,21 @@ Work Log:
 
 Stage Summary: the three site skills listed in AGENTS.md are now discoverable from metadata alone per the Agent Skills format, with a local audit sensor wired into CI and git hooks.
 
+---
+
+Task ID: 41
+Agent: Buffy (Freebuff)
+Task: Build the stack-aware setup builder for the Install section covering all six packs and the CI snippets, update the pack list to name all six packs from the upstream README and adoption guide, and run the checks.
+
+Work Log:
+- src/lib/setup.ts: new pure data module with the six pack definitions (rust, node, python, go, web, generic), pack-specific summary and guidance notes, per-pack setup steps, and CI snippet builders. Facts checked against upstream README and docs/adoption.md at main: pack sensor lists, init auto-detection markers, web setup --yes and exit 2 behavior, WEB_AUDIT_ROUTES strict SKIP failure, generic VACUOUS, hooks, doctor, and strict local verify.
+- src/components/site/choice-group.tsx, setup-builder.tsx, ci-builder.tsx: native hidden radio groups with visible labels and peer focus rings; the setup builder switches the init language, adds do-harness setup web only for web, and shows explicit Web and Generic notes. The CI card spans the full Install grid width, offers GitHub Actions or GitLab CI with JSON or JUnit, pins the resolved release asset via releaseAssetUrl and --version, sets CI=true and DO_HARNESS_REQUIRE_TOOLS=1, and wraps the snippet with no horizontal scrolling.
+- src/components/site/install.tsx: removed the old Wire it in card; renders SetupBuilder beside the install methods and CiBuilder below them.
+- src/components/site/bento.tsx, public/llms-full.txt: pack list now names and links all six packs with data-pack-link attributes; Generic VACUOUS caveat added to llms-full.
+- tests/setup-builder.test.ts (9 tests) and tests/export.test.ts: cover all six packs, the web-only setup step, shared steps, explicit Web/Generic states, all four CI variants, the SSR builder, and the six-pack list and llms-full copy. scripts/e2e.mjs: new setup builder browser flow; AGENTS.md e2e map line kept in sync. CHANGELOG.md: Added bullet under Website updates dated 2026-12-27.
+- Verification: bun run lint exit 0 (0 warnings); bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun test tests/ 89 pass, 0 fail; bun run build exit 0; node --check scripts/e2e.mjs exit 0; node scripts/repo-target-audit.mjs clean (51 files); git diff --check exit 0. Preview tab on the production standalone server checked all six packs, all four CI variants, keyboard radio switching, copy feedback and clipboard (snippet matched after normalizing the preview browser's CRLF line endings), zero page errors, and scrollWidth <= clientWidth at 1440/1024/768/390/320. Light, dark, and mobile screenshots inspected. Local Playwright browser launch is blocked by the VM missing libglib-2.0.so.0, so scripts/e2e.mjs itself could not run here; the preview proxy logged a 403 for /manifest.webmanifest while the local server returns 200.
+
+Stage Summary: the Install section now has a stack-aware setup builder for all six packs plus a full-width CI snippet builder for GitHub Actions and GitLab CI in JSON and JUnit form, the pack list and llms-full.txt name all six packs, and the static checks, tests, builds, and cloud browser checks pass.
+
+Addendum to Task 41 (review pass): a fresh-eyes review led to a simplification pass. src/lib/setup.ts is now the single registry for the six pack links and CI option labels; bento.tsx derives its chips from SETUP_PACKS, ci-builder.tsx drops its duplicate label maps, ChoiceGroup is generic over the option value type so the casts are gone, pack options are hoisted, the Web and Generic caveats appear once in the pack detail instead of repeating at the final step, the Web note now says the audit sensors SKIP (web-ui-tests runs unconfigured), and the guide link meets the 44px touch target. scripts/e2e.mjs now checks all six packs, all four CI variants, and the degraded no-asset notice. Repeated verification: lint, tsc, build:pages, 89 tests, build, e2e syntax check, repo-target audit, and git diff --check all exit 0; the preview browser pass covered all six packs and four CI variants, measured the guide link at 44px on mobile and desktop, found no overflow at 1440/1024/768/390/320, and checked the dark theme with no page errors.
+

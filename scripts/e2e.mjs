@@ -123,6 +123,47 @@ async function runSuite(browserName) {
       });
     }
 
+    await check(`${browserName}: setup builder switches packs and CI snippets`, async () => {
+      await page.locator("#install").scrollIntoViewIfNeeded();
+      for (const pack of ["rust", "node", "python", "go", "web", "generic"]) {
+        await page.locator(`label:has(input[name="setup-pack"][value="${pack}"])`).click();
+        const steps = page.locator("[data-setup-steps]", { hasText: `do-harness init --language ${pack}` });
+        await steps.waitFor();
+        if (pack === "web") {
+          assert.ok((await steps.textContent())?.includes("do-harness setup web"), "web setup step missing");
+        }
+        if (pack === "generic") {
+          const builderText = await page.locator("[data-setup-builder]").textContent();
+          assert.ok(builderText?.includes("VACUOUS"), "generic VACUOUS warning missing");
+        }
+      }
+
+      if ((await page.locator("[data-ci-snippet]").count()) === 0) {
+        const ciText = await page.locator("[data-ci-builder]").textContent();
+        assert.ok(ciText?.includes("No release installer asset"), "CI builder has no snippet and no degraded notice");
+        return;
+      }
+
+      for (const [provider, format, marker] of [
+        ["github", "json", "run: do-harness verify --set verification --format json --strict"],
+        ["github", "junit", "actions/upload-artifact@v4"],
+        ["gitlab", "json", "verify:\n  script:"],
+        ["gitlab", "junit", "junit: junit.xml"],
+      ]) {
+        await page.locator(`label:has(input[name="setup-ci-provider"][value="${provider}"])`).click();
+        await page.locator(`label:has(input[name="setup-ci-format"][value="${format}"])`).click();
+        const snippet = page.locator(`[data-ci-snippet="${provider}:${format}"]`);
+        await snippet.waitFor();
+        const text = (await snippet.textContent()) ?? "";
+        assert.ok(text.includes(marker), `${provider} ${format} missing ${marker}`);
+        assert.ok(text.includes(`--format ${format}`), `${provider} ${format} verify flag missing`);
+        assert.ok(
+          text.includes("--version") && !text.includes("raw.githubusercontent.com"),
+          `${provider} ${format} is not pinned to a release asset`,
+        );
+      }
+    });
+
     await check(`${browserName}: no horizontal overflow at 1440 / 1024 / 768 / 390 / 320`, async () => {
       for (const width of [1440, 1024, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 900 });

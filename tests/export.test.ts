@@ -114,6 +114,30 @@ function metaContent(html: string, key: string): string | undefined {
     expect(html).toContain("a vacuous pass, not evidence");
   });
 
+  test("pack list names all six packs with adoption links", () => {
+    const html = readOut("index.html");
+    for (const pack of ["rust", "node", "python", "go", "web", "generic"]) {
+      expect(html).toContain(`data-pack-link="${pack}"`);
+    }
+    expect(html).toContain("docs/adoption.md#python");
+    expect(html).toContain("docs/adoption.md#go");
+  });
+
+  test("setup builder ships all six packs and CI choices", () => {
+    const html = readOut("index.html");
+    expect(html).toContain("data-setup-builder");
+    expect(html).toContain("Set up your repo");
+    const packInputs = [
+      ...html.matchAll(/<input[^>]*name="setup-pack"[^>]*>/g),
+    ].map((match) => match[0].match(/\bvalue="([^"]+)"/)?.[1]);
+    expect(packInputs).toEqual(["rust", "node", "python", "go", "web", "generic"]);
+    expect(html).toContain("do-harness init --language rust");
+    expect(html).toContain("GitHub Actions");
+    expect(html).toContain("GitLab CI");
+    expect(html).toContain("JUnit");
+    expect(html).toContain("data-ci-builder");
+  });
+
   test("upstream releases strip surfaces do-harness features", () => {
     const html = readOut("index.html");
     if (!html.includes("All releases")) return;
@@ -262,6 +286,7 @@ function metaContent(html: string, key: string): string | undefined {
     expect(full).not.toContain("2 VACUOUS");
     expect(full).toContain("agent_state.db");
     expect(full).toContain("NIST AI RMF 1.0");
+    expect(full).toContain("Language packs: rust, node, python, go, web, generic.");
   });
 
   test("security.txt is published under .well-known", () => {

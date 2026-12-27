@@ -54,10 +54,11 @@ The stages are enforced at pre-commit, commit-msg, pre-push, and CI
 state store into the repository. Existing files are left untouched unless
 you pass --force.
 
-- Language packs: rust, node, web, generic. Each pack selects the sensors
-  that fit the stack. The web pack adds axe accessibility, console noise,
-  performance, visual diff, and i18n sensors on top of Playwright and
-  Lighthouse.
+- Language packs: rust, node, python, go, web, generic. Each pack selects
+  the sensors that fit the stack. The web pack adds axe accessibility,
+  console noise, performance, visual diff, and i18n sensors on top of
+  Playwright and Lighthouse. The generic pack ships zero sensors: its pass
+  is VACUOUS, not evidence, until you add [[sensors]] entries.
 - Git hooks: pre-commit, commit-msg, pre-push. A fast sensor set on commit,
   the full suite on push.
 - Evidence and metrics: verify --record writes each sensor result into

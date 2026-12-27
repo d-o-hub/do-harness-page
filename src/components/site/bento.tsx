@@ -1,35 +1,6 @@
+import { SETUP_PACKS } from '@/lib/setup'
 import { Reveal } from './reveal'
 import { SensorCell } from './sensor-cell'
-
-const ADOPTION_URL =
-  'https://github.com/d-o-hub/do-harness/blob/main/docs/adoption.md'
-
-/* Anchors resolve against the upstream adoption guide headings at main:
-   Cross-stack command recipes (Rust, Node/TypeScript), Web pack
-   configuration, and the hand-declared sensor contract generic packs
-   start from. */
-const PACK_LINKS = [
-  {
-    label: 'rust',
-    href: `${ADOPTION_URL}#rust`,
-    title: 'Rust pack recipes',
-  },
-  {
-    label: 'node',
-    href: `${ADOPTION_URL}#nodetypescript`,
-    title: 'Node and TypeScript pack recipes',
-  },
-  {
-    label: 'web',
-    href: `${ADOPTION_URL}#web-pack-configuration`,
-    title: 'Web pack configuration',
-  },
-  {
-    label: 'generic',
-    href: `${ADOPTION_URL}#configure-sensors-for-your-stack`,
-    title: 'Hand-declared sensor configuration',
-  },
-]
 
 const CELLS = [
   {
@@ -37,23 +8,26 @@ const CELLS = [
     body: (
       <>
         <div className="flex flex-wrap gap-2">
-          {PACK_LINKS.map((p) => (
+          {SETUP_PACKS.map((pack) => (
             <a
-              key={p.label}
-              href={p.href}
+              key={pack.id}
+              href={pack.guideHref}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${p.title} in the adoption guide`}
+              aria-label={`${pack.guideLabel} in the adoption guide`}
+              data-pack-link={pack.id}
               className="chip"
             >
-              {p.label}
+              {pack.id}
             </a>
           ))}
         </div>
         <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-          Each pack selects the sensors that fit the stack. The web pack adds
-          axe accessibility, console noise, performance, visual diff, and i18n
-          sensors on top of Playwright and Lighthouse.
+          Six packs cover Rust, Node/TypeScript, Python, Go, Web UI audits,
+          and generic hand-declared sensors. Each pack selects the sensors
+          that fit the stack. The web pack adds axe accessibility, console
+          noise, performance, visual diff, and i18n sensors on top of
+          Playwright and Lighthouse.
         </p>
       </>
     ),
