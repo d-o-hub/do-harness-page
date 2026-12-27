@@ -109,6 +109,12 @@ test("browser: rendered fixtures cover clean, overlap, contrast, and baseline is
     assert.deepEqual(clean.schemes, DEFAULT_SCHEME_MATRIX);
     assert.equal(clean.cells.length, matrix.length * DEFAULT_SCHEME_MATRIX.length);
 
+    // A tab stop in a shorter side column must not read as offscreen after
+    // the previous stop scrolled the page past it.
+    const columnsUrl = route(fixtureServer.baseUrl, "focus-columns.html");
+    const columns = await auditMatrix(page, { routes: [columnsUrl], matrix: [matrix[1]] });
+    assert.equal(columns.findingCount, 0, JSON.stringify(columns, null, 2));
+
     const overlap = await auditMatrix(page, {
       routes: [overlapUrl],
       matrix,

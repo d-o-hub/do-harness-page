@@ -2,6 +2,8 @@ import { ArrowUpRight } from 'lucide-react'
 import { releaseAssetUrl } from '@/lib/releases'
 import { Reveal } from './reveal'
 import { CopyButton } from './copy-button'
+import { SetupBuilder } from './setup-builder'
+import { CiBuilder } from './ci-builder'
 
 const REPO_URL = 'https://github.com/d-o-hub/do-harness'
 
@@ -40,24 +42,6 @@ const METHODS: InstallMethod[] = [
     cmd: 'cargo install do-harness --locked',
   },
 ]
-
-const WIRE_STEPS = [
-  {
-    cmd: 'do-harness init',
-    note: 'Detects the pack, writes the contract, runs a first verification.',
-  },
-  {
-    cmd: 'do-harness hook install',
-    note: 'Gates commits and pushes through the sensors.',
-  },
-  {
-    cmd: 'do-harness verify --set verification --changed --strict',
-    note: 'The suite a change has to pass before it counts as done.',
-  },
-]
-
-const CI_CMD =
-  'do-harness verify --format json --evidence .do-harness/evidence.json --strict'
 
 export function Install({
   scriptChecksum,
@@ -252,36 +236,12 @@ export function Install({
             </div>
           </div>
 
-          <Reveal delay={0.1} className="lg:col-span-5">
-            <div className="rounded-xl border border-border bg-card p-6">
-              <h3 className="text-sm font-medium">Wire it in</h3>
-              <ol className="mt-5 space-y-5">
-                {WIRE_STEPS.map((s) => (
-                  <li key={s.cmd}>
-                    <div className="cmd overflow-x-auto px-3.5 py-2.5">
-                      <code className="break-words text-foreground">{s.cmd}</code>
-                    </div>
-                    <p className="mt-1.5 text-pretty text-sm leading-relaxed text-muted-foreground">
-                      {s.note}
-                    </p>
-                  </li>
-                ))}
-              </ol>
+          <Reveal delay={0.1} className="min-w-0 lg:col-span-5">
+            <SetupBuilder />
+          </Reveal>
 
-              <div className="mt-7 border-t border-border pt-6">
-                <h4 className="text-sm font-medium">In CI</h4>
-                <div className="cmd mt-3 overflow-x-auto px-3.5 py-2.5">
-                  <code className="break-words text-foreground">{CI_CMD}</code>
-                </div>
-                <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">
-                  Exit 0 passes, 1 fails, 2 means usage or config error, or
-                  nothing runnable. A run that selects zero sensors exits 0 but
-                  is flagged <code className="text-foreground">vacuous</code> in
-                  the JSON report, it is not verification evidence. No build
-                  step required.
-                </p>
-              </div>
-            </div>
+          <Reveal className="min-w-0 lg:col-span-12">
+            <CiBuilder installerVersion={installerVersion} />
           </Reveal>
         </div>
       </div>

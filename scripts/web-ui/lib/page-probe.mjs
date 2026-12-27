@@ -365,9 +365,11 @@ export function pageProbe(options = {}) {
       const focusedRect = rectOf(el);
       el.focus({ preventScroll: true });
       const top = document.elementsFromPoint(focusedRect.x + focusedRect.width / 2, focusedRect.y + focusedRect.height / 2)[0];
+      /* Bounds come from the post-scroll rect: a tab stop in a shorter side
+         column can sit above the viewport before its own scrollIntoView. */
       const visibleAfterFocus =
-        rect.y >= 0 &&
-        rect.x >= 0 &&
+        focusedRect.y >= 0 &&
+        focusedRect.x >= 0 &&
         style.visibility !== "hidden" &&
         style.opacity !== "0" &&
         top !== undefined &&

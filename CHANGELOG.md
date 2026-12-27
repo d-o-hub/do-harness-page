@@ -107,7 +107,17 @@ Engineering history lives in [worklog.md](worklog.md).
 
 ## [Website updates](https://d-o-hub.github.io/do-harness-page/feed.xml)
 
+### Added
+
+- The Install section now has a stack-aware setup builder for all six language packs (`rust`, `node`, `python`, `go`, `web`, `generic`). It shows the matching `init --language` step, the web pack follow-up, hooks, diagnostics, a local strict verify step, and pinned GitHub Actions or GitLab CI snippets in JSON or JUnit form. The language-pack list now names all six packs, and `llms-full.txt` matches (2026-12-27).
+
 ### Fixed
+
+- The viewport text audit now checks focus-visibility bounds after scrolling
+  a tab stop into view, so a tab stop in a shorter side column is not reported
+  as offscreen. The e2e flow scrolls the loop diagram into view before
+  checking that it advances and checks the CI install URL by parsing its host
+  and release path (2026-12-27).
 
 - The three site skills (`site-design`, `site-motion`, `site-verify`) now carry
   YAML frontmatter with `name` and `description`, so clients can catalog them
