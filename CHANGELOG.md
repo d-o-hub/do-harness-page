@@ -3,6 +3,14 @@
 Release-please inserts versioned notes above the dated website updates.
 Engineering history lives in [worklog.md](worklog.md).
 
+## [1.2.0](https://github.com/d-o-hub/do-harness-page/compare/v1.1.2...v1.2.0) (2026-12-28)
+
+
+### Features
+
+* **site:** add stack-aware setup builder for all six packs ([#118](https://github.com/d-o-hub/do-harness-page/issues/118)) ([7079eab](https://github.com/d-o-hub/do-harness-page/commit/7079eab8c7ca04d863fe08a2fe2e99c153179a24))
+* **site:** refresh homepage with editorial instrument-report layout ([#121](https://github.com/d-o-hub/do-harness-page/issues/121)) ([9c1c27d](https://github.com/d-o-hub/do-harness-page/commit/9c1c27dbd64133ef774f4abc98c86685d4b2ea95))
+
 ## [1.1.2](https://github.com/d-o-hub/do-harness-page/compare/v1.1.1...v1.1.2) (2026-12-26)
 
 
