@@ -16,7 +16,7 @@ export function SetupBuilder() {
 
   return (
     <div
-      className="min-w-0 rounded-xl border border-border bg-card p-5 md:p-6"
+      className="panel min-w-0 p-5 md:p-6"
       data-setup-builder
     >
       <h3 className="text-sm font-medium">Set up your repo</h3>

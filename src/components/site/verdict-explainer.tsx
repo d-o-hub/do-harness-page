@@ -152,7 +152,7 @@ export function VerdictExplainer() {
   return (
     <div
       id="verdict-explainer"
-      className="scroll-mt-24 rounded-xl border border-border bg-card p-5 md:p-8"
+      className="panel scroll-mt-24 p-5 md:p-8"
     >
       <h3 className="text-base font-semibold tracking-[-0.01em]">
         Toggle sensors, read the verdict
@@ -205,7 +205,7 @@ export function VerdictExplainer() {
         <div>
           <div
             aria-live="polite"
-            className="rounded-xl border border-border bg-background p-4"
+            className="rounded-lg border border-border bg-background p-4"
           >
             <span className={`inline-flex items-center ${CHIP_CLASS[verdict.tone]}`}>
               {verdict.exit}

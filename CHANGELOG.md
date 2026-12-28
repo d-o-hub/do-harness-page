@@ -111,6 +111,10 @@ Engineering history lives in [worklog.md](worklog.md).
 
 - The Install section now has a stack-aware setup builder for all six language packs (`rust`, `node`, `python`, `go`, `web`, `generic`). It shows the matching `init --language` step, the web pack follow-up, hooks, diagnostics, a local strict verify step, and pinned GitHub Actions or GitLab CI snippets in JSON or JUnit form. The language-pack list now names all six packs, and `llms-full.txt` matches (2026-12-27).
 
+### Changed
+
+- The homepage now uses an editorial "instrument report" layout: a floating glass navigation bar, a ruled-paper hero with the install command above the buttons, numbered section headers, a four-cell compatibility ledger, hairline instrument panels with 12px card corners, an inverted compliance card, ledger-style install rows, and a large typographic footer wordmark. Signal green stays limited to verdict states (2026-12-27).
+
 ### Fixed
 
 - The viewport text audit now checks focus-visibility bounds after scrolling

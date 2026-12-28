@@ -1,5 +1,6 @@
 import { RedTerminal } from './red-terminal'
 import { Reveal } from './reveal'
+import { SectionHeader } from './section-header'
 import { VerdictExplainer } from './verdict-explainer'
 
 const EXIT_CODES = [
@@ -15,17 +16,24 @@ const EXIT_CODES = [
  */
 export function Thesis() {
   return (
-    <section aria-labelledby="thesis-heading" className="scroll-mt-24">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12 lg:gap-8">
-        <Reveal className="lg:col-span-7">
-          <h2
+    <section aria-labelledby="thesis-heading" className="scroll-mt-24 border-t border-border">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
+        <Reveal className="lg:col-span-12">
+          <SectionHeader
+            index="01"
+            label="The contract"
             id="thesis-heading"
-            className="max-w-[20ch] text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
-          >
-            Agents don&rsquo;t fail at writing code. They fail at proving
-            it&rsquo;s done.
-          </h2>
-          <div className="mt-7 max-w-[65ch] space-y-5 text-pretty text-[17px] leading-relaxed text-muted-foreground">
+            title={
+              <>
+                Agents don&rsquo;t fail at writing code. They fail at proving
+                it&rsquo;s done.
+              </>
+            }
+          />
+        </Reveal>
+
+        <Reveal className="lg:col-span-7">
+          <div className="max-w-[65ch] space-y-5 text-pretty text-[17px] leading-relaxed text-muted-foreground">
             <p>
               A chat message that says done is a claim. do-harness turns it
               into evidence: the agent reads guides before it codes, then runs
@@ -42,22 +50,26 @@ export function Thesis() {
         </Reveal>
 
         <Reveal delay={0.1} className="lg:col-span-4 lg:col-start-9">
-          <div
-            id="exit-codes"
-            className="scroll-mt-24 rounded-xl border border-border bg-card p-6"
-          >
-            <h3 className="text-sm font-medium">Exit codes</h3>
-            <dl className="mt-4 divide-y divide-border">
+          <div id="exit-codes" className="panel scroll-mt-24 p-5 sm:p-6">
+            <h3 className="border-b border-border pb-4 text-sm font-medium">
+              Exit codes
+            </h3>
+            <dl className="divide-y divide-border">
               {EXIT_CODES.map((e) => (
-                <div key={e.code} className="flex items-baseline gap-4 py-3">
-                  <dt className={`w-6 shrink-0 font-mono text-sm ${e.tone}`}>
+                <div
+                  key={e.code}
+                  className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-3 py-3.5"
+                >
+                  <dt className={`font-mono text-xl font-medium leading-none ${e.tone}`}>
                     {e.code}
                   </dt>
-                  <dd className="text-pretty text-sm text-muted-foreground">{e.label}</dd>
+                  <dd className="text-pretty text-sm leading-relaxed text-muted-foreground">
+                    {e.label}
+                  </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-5 border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">
+            <p className="border-t border-border pt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
               <code className="font-mono text-[13px] text-foreground">init</code>{' '}
               reports GREEN, INCOMPLETE, RED, or VACUOUS, and exits non-zero
               on RED. A verify run with zero sensors exits 0 without running
@@ -69,7 +81,7 @@ export function Thesis() {
         {/* What a RED looks like, replayed. The terminal carries the
             story; one short paragraph anchors it. */}
         <Reveal delay={0.08} className="lg:col-span-12">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="grid grid-cols-1 items-center gap-8 border-t border-border pt-10 lg:grid-cols-12 lg:gap-8 lg:pt-12">
             <div className="lg:col-span-4">
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 what red looks like

@@ -29,7 +29,7 @@ export function CiBuilder({
 
   return (
     <div
-      className="min-w-0 rounded-xl border border-border bg-card p-5 md:p-6"
+      className="panel min-w-0 p-5 md:p-6"
       data-ci-builder
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">

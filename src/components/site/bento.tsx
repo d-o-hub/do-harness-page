@@ -1,9 +1,21 @@
+import type { ReactNode } from 'react'
 import { SETUP_PACKS } from '@/lib/setup'
 import { Reveal } from './reveal'
+import { SectionHeader } from './section-header'
 import { SensorCell } from './sensor-cell'
 
-const CELLS = [
+type Cell = {
+  index: string
+  title: string
+  body: ReactNode
+  className: string
+  inverted?: boolean
+  footer?: string
+}
+
+const CELLS: Cell[] = [
   {
+    index: '02',
     title: 'Language packs',
     body: (
       <>
@@ -22,7 +34,7 @@ const CELLS = [
             </a>
           ))}
         </div>
-        <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+        <p className="mt-4 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">
           Six packs cover Rust, Node/TypeScript, Python, Go, Web UI audits,
           and generic hand-declared sensors. Each pack selects the sensors
           that fit the stack. The web pack adds axe accessibility, console
@@ -34,6 +46,7 @@ const CELLS = [
     className: 'md:col-span-2',
   },
   {
+    index: '03',
     title: 'Git hooks',
     body: (
       <p className="text-[15px] leading-relaxed text-muted-foreground">
@@ -46,16 +59,20 @@ const CELLS = [
     className: 'md:col-span-1',
   },
   {
+    index: '04',
     title: 'Compliance mapping',
     body: (
-      <p className="text-[15px] leading-relaxed text-signal-ink">
+      <p className="max-w-[48ch] text-[15px] leading-relaxed text-background">
         One command prints the mapping to OWASP Agentic Top 10 (2026), NIST AI
         RMF 1.0, the EU AI Act, and SOC 2.
       </p>
     ),
-    className: 'md:col-span-2 bg-signal-tint border-transparent',
+    className: 'md:col-span-2',
+    inverted: true,
+    footer: 'do-harness compliance',
   },
   {
+    index: '05',
     title: 'Evidence and metrics',
     body: (
       <p className="text-[15px] leading-relaxed text-muted-foreground">
@@ -91,20 +108,22 @@ export function Bento() {
     >
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
         <Reveal>
-          <h2
+          <SectionHeader
+            index="03"
+            label="The scaffold"
             id="harness-heading"
-            className="max-w-[24ch] text-balance text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em]"
-          >
-            What init scaffolds
-          </h2>
-          <p className="mt-5 max-w-[60ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
-            One command writes the contract, the skills, the sensors, and the
-            state store into your repository. Existing files are left untouched
-            unless you pass --force.
-          </p>
+            title="What init scaffolds"
+            lead={
+              <p>
+                One command writes the contract, the skills, the sensors, and
+                the state store into your repository. Existing files are left
+                untouched unless you pass --force.
+              </p>
+            }
+          />
         </Reveal>
 
-        <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div className="mt-12 grid grid-cols-1 gap-3 md:grid-cols-4">
           <Reveal className="md:col-span-1 md:row-span-2">
             <SensorCell />
           </Reveal>
@@ -115,9 +134,35 @@ export function Bento() {
               delay={Math.min(i * 0.05, 0.25)}
               className={cell.className}
             >
-              <div className="cell h-full rounded-xl border border-border bg-card p-6">
-                <h3 className="text-sm font-medium">{cell.title}</h3>
-                <div className="mt-4">{cell.body}</div>
+              <div
+                className={`cell flex h-full flex-col border p-5 sm:p-6 ${
+                  cell.inverted
+                    ? 'border-foreground bg-foreground text-background'
+                    : 'border-border bg-card'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`font-mono text-[11px] ${
+                      cell.inverted ? 'text-background/70' : 'text-muted-foreground'
+                    }`}
+                  >
+                    {cell.index}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`h-px w-4 ${
+                      cell.inverted ? 'bg-background/30' : 'bg-border'
+                    }`}
+                  />
+                  <h3 className="text-sm font-medium">{cell.title}</h3>
+                </div>
+                <div className="mt-4 flex-1">{cell.body}</div>
+                {cell.footer ? (
+                  <p className="mt-6 whitespace-nowrap border-t border-background/20 pt-4 font-mono text-[12px] text-background/80">
+                    $ {cell.footer}
+                  </p>
+                ) : null}
               </div>
             </Reveal>
           ))}

@@ -22,10 +22,15 @@ verify page, so never add `do-harness-page` to rendered copy.
 
 ## Theme: "instrument report"
 
-Light-first engineering-instrument language: off-white paper, ink
-text, one signal green tied to the product's verdict colors. All
-colors are OKLCH CSS variables defined in `src/app/globals.css`
-(`:root` light, `.dark` dark). Never hardcode a hex — use tokens.
+Light-first engineering-instrument language: warm off-white paper,
+ink text, one signal green tied to the product's verdict colors. The
+layout is Swiss editorial: a floating glass nav, a ruled-paper hero,
+numbered section running heads, hairline instrument panels, a
+four-cell compatibility ledger, an inverted compliance card, and a
+large typographic footer wordmark. All colors are OKLCH CSS variables
+defined in `src/app/globals.css` (`:root` light, `.dark` dark). Never
+hardcode a hex; use tokens. Shadow values come from `--shadow-panel`
+and `--shadow-nav`, never inline.
 
 **The complete token reference lives in `DESIGN.md`** (repo root):
 full light+dark color tables, typography scale with measured usage,
@@ -46,15 +51,26 @@ fast-moving subset.
 | `--signal-ink` | 0.4 0.095 152 | Signal-colored text |
 | `--signal-tint` | 0.952 0.024 152 | Signal washes, chips, active edges |
 | `--destructive` | 0.577 0.245 27 | Failure states only (RED, ✗, halt) |
+| `--shadow-panel` | shadow token | `.panel`, `.cmd-deck`, `.cell:hover`; dark value in `.dark` |
+| `--shadow-nav` | shadow token | Floating `.nav-shell`; dark value in `.dark` |
 
 - `--signal` is **semantic**: it is the color of `exit 0 · GREEN`.
   Never use it decoratively (no green buttons-for-contrast, no green
-  links). `--destructive` appears only for failure.
-- Shape lock: cards/images `--radius` (12px), buttons 10px, chips
+  links, no green decorative band). `--destructive` appears only for
+  failure. Inverted surfaces use `bg-foreground text-background`, not
+  green.
+- Shape lock: cards, panels, images, and `.nav-shell` 12px
+  (`--radius`); buttons, stage nodes, and radio options 10px; chips
   full-pill. Z-index scale 40 (nav) / 50 (overlay) / 60 (toast).
 - Fonts: Space Grotesk (`--font-sans`) for display + body,
-  JetBrains Mono (`--font-mono`) for all data, commands, verdicts,
-  kickers. Both load via `next/font` in `layout.tsx`.
+  JetBrains Mono (`--font-mono`) for data, commands, verdicts, labels,
+  and running heads. Display and section headings are `font-medium`;
+  hero tracking is `-0.045em`, section tracking `-0.035em`. Both load
+  via `next/font` in `layout.tsx`.
+- Layout primitives: `SectionHeader` (numbered running head + title +
+  optional lead) for numbered sections; `.panel` for instrument
+  panels; `.hero-grid` for the ruled-paper hero; `.cell` for hover
+  cards; `/components/site/section-header.tsx` for chapter headers.
 - Motion tokens: `--ease-out-strong` cubic-bezier(0.23,1,0.32,1),
   `--ease-swing`. Easing is never `ease-in`.
 
