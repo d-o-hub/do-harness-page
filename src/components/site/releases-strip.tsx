@@ -28,25 +28,22 @@ export function ReleasesStrip({ releases }: { releases: Release[] }) {
   return (
     <section aria-labelledby="releases-heading" className="border-t border-border">
       <div className="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-16">
-        <div className="flex items-center gap-3 font-mono text-[11px] uppercase leading-none tracking-[0.14em] text-muted-foreground">
-          <span className="text-foreground">releases</span>
-          <span aria-hidden="true" className="h-px flex-1 bg-border" />
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <h2
+            id="releases-heading"
+            className="text-balance text-xl font-medium tracking-[-0.02em]"
+          >
+            {"What's new in do-harness"}
+          </h2>
           <a
             href={ALL_RELEASES_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center tracking-[0.14em] transition-colors duration-150 hover:text-foreground"
+            className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-150 hover:text-foreground"
           >
             All releases
           </a>
         </div>
-
-        <h2
-          id="releases-heading"
-          className="mt-1 text-balance text-xl font-medium tracking-[-0.02em]"
-        >
-          {"What's new in do-harness"}
-        </h2>
 
         <ul className="mt-6 divide-y divide-border border-y border-border">
           {releases.map((release, index) => (

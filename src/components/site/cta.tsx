@@ -11,15 +11,9 @@ export function Cta() {
     <section aria-labelledby="cta-heading" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12 lg:gap-8">
         <Reveal className="lg:col-span-7">
-          <div className="flex items-center gap-3 font-mono text-[11px] uppercase leading-none tracking-[0.14em] text-muted-foreground">
-            <span className="text-foreground">07</span>
-            <span aria-hidden="true" className="h-px flex-1 bg-border" />
-            <span>First run</span>
-          </div>
-
           <h2
             id="cta-heading"
-            className="mt-7 max-w-[12ch] text-balance text-[clamp(2.5rem,4.8vw,4rem)] font-medium leading-[1] tracking-[-0.045em]"
+            className="max-w-[12ch] text-balance text-[clamp(2.5rem,4.8vw,4rem)] font-medium leading-[1] tracking-[-0.045em]"
           >
             Run init. Read the verdict.
           </h2>

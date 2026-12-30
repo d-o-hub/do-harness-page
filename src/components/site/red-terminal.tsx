@@ -135,7 +135,7 @@ export function RedTerminal() {
         <span className="size-2 rounded-full bg-muted-foreground/25" aria-hidden="true" />
         <span className="size-2 rounded-full bg-muted-foreground/25" aria-hidden="true" />
         <span className="size-2 rounded-full bg-muted-foreground/25" aria-hidden="true" />
-        <span className="ml-2 font-mono text-[11px] text-muted-foreground">
+        <span className="ml-2 font-mono text-xs text-muted-foreground">
           do-harness · verify --record
         </span>
       </div>

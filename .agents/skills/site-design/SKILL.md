@@ -25,9 +25,8 @@ verify page, so never add `do-harness-page` to rendered copy.
 Light-first engineering-instrument language: warm off-white paper,
 ink text, one signal green tied to the product's verdict colors. The
 layout is Swiss editorial: a floating glass nav, a soft-wash hero,
-numbered section running heads, hairline instrument panels, a
-four-cell compatibility ledger, an inverted compliance card, and a
-large typographic footer wordmark. All colors are OKLCH CSS variables
+hairline instrument panels, a four-cell compatibility ledger, an
+inverted compliance card, and a large typographic footer wordmark. All colors are OKLCH CSS variables
 defined in `src/app/globals.css` (`:root` light, `.dark` dark). Never
 hardcode a hex; use tokens. Shadow values come from `--shadow-panel`
 and `--shadow-nav`, never inline.
@@ -63,14 +62,15 @@ fast-moving subset.
   (`--radius`); buttons, stage nodes, and radio options 10px; chips
   full-pill. Z-index scale 40 (nav) / 50 (overlay) / 60 (toast).
 - Fonts: Schibsted Grotesk (`--font-sans`) for display + body,
-  JetBrains Mono (`--font-mono`) for data, commands, verdicts, labels,
-  and running heads. Display and section headings are `font-medium`;
+  JetBrains Mono (`--font-mono`) for data, commands, verdicts, and
+  labels. Display and section headings are `font-medium`;
   hero tracking is `-0.045em`, section tracking `-0.035em`. Both load
   via `next/font` in `layout.tsx`.
-- Layout primitives: `SectionHeader` (numbered running head + title +
-  optional lead) for numbered sections; `.panel` for instrument
-  panels; `.hero-field` for the hero's neutral wash; `.cell` for hover
-  cards; `/components/site/section-header.tsx` for chapter headers.
+- Layout primitives: `SectionHeader` (title + optional lead; no
+  kicker label above the heading); `.panel` for instrument panels;
+  `.hero-field` for the hero's neutral wash; `.cell` for hover cards;
+  `.skip-link` for the fixed-size skip link;
+  `/components/site/section-header.tsx` for chapter headers.
 - Motion tokens: `--ease-out-strong` cubic-bezier(0.23,1,0.32,1),
   `--ease-swing`. Easing is never `ease-in`.
 

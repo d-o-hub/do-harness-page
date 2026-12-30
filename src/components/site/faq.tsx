@@ -53,8 +53,6 @@ export function Faq() {
       <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-28">
         <Reveal>
           <SectionHeader
-            index="06"
-            label="Before you run"
             id="faq-heading"
             title="Questions"
           />

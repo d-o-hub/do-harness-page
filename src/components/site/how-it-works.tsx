@@ -189,14 +189,6 @@ function StageCard({
         active ? 'border-signal/40 bg-signal-tint/20' : 'border-border bg-card'
       }`}
     >
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute right-5 top-4 select-none font-mono text-4xl font-medium leading-none tracking-[-0.04em] ${
-          active ? 'text-signal-ink/20' : 'text-foreground/[0.06]'
-        }`}
-      >
-        {n}
-      </span>
       <div className="relative flex items-center gap-3">
         <button
           type="button"
@@ -214,7 +206,7 @@ function StageCard({
           {kicker}
         </span>
       </div>
-      <h3 className="relative mt-4 pr-10 text-[17px] font-semibold tracking-[-0.015em]">
+      <h3 className="relative mt-4 text-[17px] font-semibold tracking-[-0.015em]">
         {title}
       </h3>
       <dl className="mt-3 flex-1">
@@ -273,8 +265,6 @@ export function HowItWorks() {
       >
         <Reveal>
           <SectionHeader
-            index="02"
-            label="The loop"
             id="how-heading"
             title="One contract, read in two directions."
             lead={

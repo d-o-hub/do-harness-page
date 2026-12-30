@@ -175,6 +175,35 @@
     backdrop-filter: blur(20px);
   }
 
+  /* Skip link: same box at rest and on focus; only the transform moves it
+     into view, so focusing it never shifts layout. */
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: 0.75rem;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-nav);
+    white-space: nowrap;
+    /* Clip for assistive and audit tooling that treats clip-hidden
+       controls as hidden until focused; the transform parks the box
+       above the viewport as a second guard. */
+    clip-path: inset(50%);
+    transform: translateY(calc(-100% - 1.5rem));
+  }
+  .skip-link:focus {
+    clip-path: none;
+    transform: translateY(0);
+  }
+
   /* Soft paper wash behind the hero: one neutral radial fade, no grid. */
   .hero-field {
     background-image: radial-gradient(
