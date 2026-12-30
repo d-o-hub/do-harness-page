@@ -91,7 +91,7 @@ type WorkflowDoc = {
   file: string
   name: string
   trigger: string
-  steps: string[]
+  details: string[]
 }
 
 const GATES: WorkflowDoc[] = [
@@ -99,7 +99,7 @@ const GATES: WorkflowDoc[] = [
     file: 'ci.yml',
     name: 'CI',
     trigger: 'pull requests, pushes to main, and manual dispatch',
-    steps: [
+    details: [
       'actionlint lints the workflow files (pinned v1.7.7)',
       'eslint with zero warnings allowed',
       'the repo-target audit fails when site copy names this repository outside the verify page (AGENTS.md hard rule 10)',
@@ -113,7 +113,7 @@ const GATES: WorkflowDoc[] = [
     file: 'verify.yml',
     name: 'do-harness verify',
     trigger: 'pull requests, pushes to main, and manual dispatch',
-    steps: [
+    details: [
       'installs the latest do-harness release and prints the resolved version',
       'builds the standalone bundle',
       'runs the e2e sweep twice, once per browser (chromium, firefox)',
@@ -127,7 +127,7 @@ const GATES: WorkflowDoc[] = [
     name: 'Deploy Pages',
     trigger:
       'pushes to main, manual dispatch, and dispatches from upstream-release; pull requests are covered by the other gates',
-    steps: [
+    details: [
       'runs do-harness metrics pr against the do-harness repository and records the snapshot on the metrics-history branch, which the next build restores',
       'runs the static export with a GITHUB_TOKEN lift for the API fetches',
       'uploads the export as the github-pages artifact',
@@ -142,7 +142,7 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     file: 'pr-title.yml',
     name: 'PR title',
     trigger: 'pull requests on open, edit, reopen, and new commits',
-    steps: [
+    details: [
       'checks the title against the conventional types: feat, fix, docs, test, build, ci, chore, refactor, perf',
       'requires a subject, because a squash merge makes the title the commit message the release derivation reads',
     ],
@@ -152,7 +152,7 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     name: 'auto-release',
     trigger:
       'a successful do-harness verify run on main, plus manual dispatch',
-    steps: [
+    details: [
       'starts only after the strict main gate is green for the exact current main commit',
       'derives the next version from conventional commits with do-harness release next and applies the batch threshold (three release-worthy commits; manual dispatch can force)',
       'applies the version to package.json with do-harness release prepare and opens a chore(release): v<version> pull request on release/v<version>',
@@ -163,7 +163,7 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     file: 'release.yml',
     name: 'release',
     trigger: 'pushes of v*.*.* tags',
-    steps: [
+    details: [
       'asserts the tag matches the package.json version and points at a commit on main',
       'publishes the GitHub Release with generated notes; the site itself deploys separately on every push to main',
     ],
@@ -172,7 +172,7 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     file: 'upstream-release.yml',
     name: 'upstream-release',
     trigger: 'every 15 minutes, plus manual dispatch',
-    steps: [
+    details: [
       'reads the latest do-harness release tag, the install.sh.sha256 digest or the no-installer-assets state, and the head of upstream main',
       'compares all three against the release, checksum, and main markers on the deployed page',
       'dispatches Deploy Pages when the page lags any value, then watches that run to its exit code',
@@ -184,7 +184,7 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     name: 'dependabot-automerge',
     trigger:
       'Dependabot pull requests, pushes to main, a 15-minute schedule, and manual dispatch',
-    steps: [
+    details: [
       'arms squash auto-merge on new Dependabot pull requests',
       'a sweep refreshes pull requests that are behind main or in conflict by closing and reopening them, then re-arms auto-merge',
       'squash-merges a pull request directly when it is already mergeable',
@@ -289,7 +289,7 @@ function WorkflowCard({ workflow }: { workflow: WorkflowDoc }) {
         {workflow.trigger}
       </p>
       <ul className="mt-3 space-y-2">
-        {workflow.steps.map((step) => (
+        {workflow.details.map((step) => (
           <li
             key={step}
             className="text-[13px] leading-relaxed text-muted-foreground"
