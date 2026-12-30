@@ -192,9 +192,15 @@
     font-size: 0.875rem;
     font-weight: 500;
     box-shadow: var(--shadow-nav);
+    white-space: nowrap;
+    /* Clip for assistive and audit tooling that treats clip-hidden
+       controls as hidden until focused; the transform parks the box
+       above the viewport as a second guard. */
+    clip-path: inset(50%);
     transform: translateY(calc(-100% - 1.5rem));
   }
   .skip-link:focus {
+    clip-path: none;
     transform: translateY(0);
   }
 

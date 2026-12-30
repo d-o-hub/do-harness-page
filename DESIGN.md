@@ -251,7 +251,7 @@ Defined in `globals.css` under `@layer components`:
 | --- | --- |
 | `.panel` | Hairline `--border`, `--radius` 12px, `--card` fill, `--shadow-panel`; base for instrument panels |
 | `.nav-shell` | Hairline `--border`, 12px radius, 86% background + 20px backdrop blur, `--shadow-nav`; owns the floating nav and mobile dropdown |
-| `.skip-link` | Fixed top-left skip link, 44px tall, radius 10px, `0 1rem` padding, paper fill, `--shadow-nav`; parked above the viewport with `translateY` and moved into view on `:focus` with the same box size in both states |
+| `.skip-link` | Fixed top-left skip link, 44px tall, radius 10px, `0 1rem` padding, paper fill, `--shadow-nav`; hidden at rest with `clip-path: inset(50%)` and parked above the viewport with `translateY`, then revealed on `:focus` with the same box size in both states |
 | `.hero-field` | Soft neutral wash behind the hero: one radial gradient of `--muted` at 82% top right, fading to transparent at 70%; no grid lines and no mask |
 | `.btn` | `h-11`, `px-5`, radius 10px, `text-[15px] font-medium`, gap 0.5rem, `scale(0.97)` on press |
 | `.btn-primary` | ink fill, paper text; hover mixes 86% primary with background (hover-capable pointers only) |
