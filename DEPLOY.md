@@ -102,25 +102,29 @@ curl -sI https://<origin>/ | rg 'X-Content-Type|Referrer-Policy|X-Frame'        
 Then paste the URL into the Twitter/Slack/LinkedIn composer once and
 confirm the card renders the OG image.
 
-## 6. Release pull request checks
+## 6. Releases
 
-Release-please opens its release pull request with `GITHUB_TOKEN` when the
-`RELEASE_PLEASE_TOKEN` repository secret is absent. That makes the pull
-request author `github-actions[bot]`, and GitHub holds its `pull_request`
-workflow runs in `action_required` until a user with write access approves
-them, so the required CI check never reports and auto-merge waits.
+Releases follow the same approach as the do-harness repository.
+`.github/workflows/auto-release.yml` runs after a successful
+`do-harness verify` run on `main`, derives the next version from the
+conventional squash-merge commits (batch threshold: three release-worthy
+commits; manual dispatch can force), applies it to `package.json` with
+`do-harness release prepare`, and opens a pull request titled
+`chore(release): v<version>` on `release/v<version>`.
 
-Add a fine-grained personal access token as the `RELEASE_PLEASE_TOKEN`
-repository secret to skip the approval gate:
+The pull request is authored by `github-actions[bot]`, so GitHub holds
+its `pull_request` workflow runs in `action_required`. No release token
+secret is needed: approve the held runs from the pull request's Checks
+tab, then merge the pull request when the checks pass. After the merge,
+tag the merge commit and push the tag:
 
-1. Create a fine-grained token limited to `d-o-hub/do-harness-page` with
-   read and write access to Contents, Pull requests, and Issues.
-2. Save it under Settings, Secrets and variables, Actions as
-   `RELEASE_PLEASE_TOKEN`.
-3. The next push to `main` runs release-please as the token owner; its
-   pull request and updates start CI, do-harness verify, and PR title on
-   their own.
+```sh
+git tag v<version>
+git push origin v<version>
+```
 
-Until the secret is set, approve the held runs from the release pull
-request's Checks tab. The release-please job summary repeats this note
-with the secret name.
+`.github/workflows/release.yml` checks that the tag matches
+`package.json` and points at a commit on `main`, then publishes the
+GitHub Release with generated notes. The site itself deploys on every
+push to `main` through `deploy-pages.yml`; the tag does not deploy.
+`plans/release-workflow.md` holds the release runbook.

@@ -86,13 +86,31 @@ const tomlSource = readFileSync('do-harness.toml', 'utf8')
 const tomlLists = readTomlLists(tomlSource)
 const allSensors = readSensorNames(tomlSource)
 
-test('release workflow uses the release token and falls back to GITHUB_TOKEN', () => {
-  const workflow = readFileSync('.github/workflows/release-please.yml', 'utf8')
+test('release-please is gone', () => {
+  expect(existsSync('.github/workflows/release-please.yml')).toBe(false)
+  expect(existsSync('release-please-config.json')).toBe(false)
+  expect(existsSync('.release-please-manifest.json')).toBe(false)
+})
+
+test('auto-release derives with the do-harness CLI and needs no token secret', () => {
+  const workflow = readFileSync('.github/workflows/auto-release.yml', 'utf8')
+  expect(workflow).toContain('workflows: ["do-harness verify"]')
+  expect(workflow).toContain('bash scripts/install-cli.sh')
+  expect(workflow).toContain('do-harness release next --format json')
+  expect(workflow).toContain('do-harness release eligible')
+  expect(workflow).toContain('do-harness release prepare')
+  expect(workflow).toContain('chore(release): v${NEXT}')
+  expect(workflow).not.toContain('RELEASE_PLEASE_TOKEN')
+})
+
+test('release workflow checks the tag against package.json and main', () => {
+  const workflow = readFileSync('.github/workflows/release.yml', 'utf8')
+  expect(workflow).toContain('v*.*.*')
+  expect(workflow).toContain("require('./package.json').version")
+  expect(workflow).toContain('git merge-base --is-ancestor')
   expect(workflow).toContain(
-    'token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}',
+    'gh release create "${GITHUB_REF_NAME}" --generate-notes --verify-tag',
   )
-  expect(workflow).toContain("secrets.RELEASE_PLEASE_TOKEN != ''")
-  expect(workflow).toContain('action_required')
 })
 
 test('deploy workflow keeps hidden files and checks the build commit', () => {
@@ -156,11 +174,12 @@ test('upstream-release compares the install checksum marker with the release ass
       const expected = readWorkflowFiles()
       const rendered = readPageWorkflows(html)
       expect(Object.keys(expected)).toEqual([
+        'auto-release.yml',
         'ci.yml',
         'dependabot-automerge.yml',
         'deploy-pages.yml',
         'pr-title.yml',
-        'release-please.yml',
+        'release.yml',
         'upstream-release.yml',
         'verify.yml',
       ])

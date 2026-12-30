@@ -5,7 +5,7 @@ import { socialMetadata } from '@/lib/social'
 
 const TITLE = 'How this site is verified'
 const DESCRIPTION =
-  'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus four supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.'
+  'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus five supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -144,19 +144,28 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     trigger: 'pull requests on open, edit, reopen, and new commits',
     steps: [
       'checks the title against the conventional types: feat, fix, docs, test, build, ci, chore, refactor, perf',
-      'requires a subject, because a squash merge makes the title the commit message that release-please reads',
-      'lets release pull requests pass through the autorelease: pending label',
+      'requires a subject, because a squash merge makes the title the commit message the release derivation reads',
     ],
   },
   {
-    file: 'release-please.yml',
-    name: 'release-please',
-    trigger: 'pushes to main',
+    file: 'auto-release.yml',
+    name: 'auto-release',
+    trigger:
+      'a successful do-harness verify run on main, plus manual dispatch',
     steps: [
-      'maintains the release pull request from conventional titles on main',
-      'the release pull request updates package.json, the manifest, and CHANGELOG.md',
-      'runs with the optional RELEASE_PLEASE_TOKEN secret, because GitHub holds the workflow runs of a pull request opened with GITHUB_TOKEN for manual approval',
-      'merging it tags the commit and publishes its notes on GitHub',
+      'starts only after the strict main gate is green for the exact current main commit',
+      'derives the next version from conventional commits with do-harness release next and applies the batch threshold (three release-worthy commits; manual dispatch can force)',
+      'applies the version to package.json with do-harness release prepare and opens a chore(release): v<version> pull request on release/v<version>',
+      'GitHub holds that bot-authored pull request runs in action_required, so a maintainer approves the held runs and merges it; no release token secret is needed',
+    ],
+  },
+  {
+    file: 'release.yml',
+    name: 'release',
+    trigger: 'pushes of v*.*.* tags',
+    steps: [
+      'asserts the tag matches the package.json version and points at a commit on main',
+      'publishes the GitHub Release with generated notes; the site itself deploys separately on every push to main',
     ],
   },
   {
@@ -338,8 +347,8 @@ export default async function VerifyPage() {
           </h1>
           <p className="mt-5 max-w-[70ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
             This repository runs do-harness on itself. The same CLI the
-            page advertises gates every change here: seven GitHub Actions
-            workflows (three gates and four supporting workflows) and the
+            page advertises gates every change here: eight GitHub Actions
+            workflows (three gates and five supporting workflows) and the
             do-harness sensor sets in{' '}
             <code className="font-mono text-[13px] text-foreground">
               do-harness.toml
@@ -426,8 +435,8 @@ export default async function VerifyPage() {
             Supporting workflows
           </h2>
           <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            Four more workflows keep pull requests, releases, upstream sync,
-            and dependency updates moving. All seven workflow files live in{' '}
+            Five more workflows keep pull requests, releases, upstream sync,
+            and dependency updates moving. All eight workflow files live in{' '}
             <code className="font-mono text-[13px] text-foreground">
               .github/workflows
             </code>

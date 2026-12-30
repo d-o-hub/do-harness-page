@@ -85,23 +85,26 @@ to a replacement through a documented pull request instead.
   unchanged page. The
   job name is unchanged from its ci.yml days so branch-protection
   required checks keep matching.
-- `.github/workflows/release-please.yml` + `release-please-config.json` +
-  `.release-please-manifest.json` — the release train: release-please
-  accumulates the conventional squash-merge titles on `main` into a
-  release pull request updating package.json and `CHANGELOG.md`.
-  The action authenticates with the `RELEASE_PLEASE_TOKEN` secret when
-  set, a fine-grained personal access token limited to this repository,
-  because GitHub holds the `pull_request` workflow runs of a pull request
-  opened with `GITHUB_TOKEN` in `action_required` until a user approves
-  them, leaving the required CI check missing. Without the secret the
-  action falls back to `GITHUB_TOKEN` and the job summary says the
-  checks will wait for approval. Merging it tags `v<version>` and
-  publishes the GitHub Release.
-  Keep the linked Website updates heading below generated versions.
-  Only dated bullets in that section supply `feed.xml`.
+- `.github/workflows/auto-release.yml` + `.github/workflows/release.yml`
+  + `plans/release-workflow.md` — the release train, the same approach
+  as the do-harness repository: after a successful `do-harness verify`
+  run on `main`, auto-release derives the next version from the
+  conventional squash-merge titles with `do-harness release next` and
+  `release eligible` (batch threshold: three release-worthy commits; a
+  manual dispatch can force), applies it to `package.json` with
+  `release prepare` (the `[release]` table in `do-harness.toml` declares
+  the target), and opens a `chore(release): v<version>` pull request on
+  `release/v<version>`. GitHub holds the pull request runs of a
+  bot-authored pull request in `action_required`, so a maintainer
+  approves the held runs and merges the proposal; no token secret is
+  needed. Pushing the `v<version>` tag runs `release.yml`, which checks
+  the tag against `package.json` and `main` and publishes the GitHub
+  Release with generated notes. `CHANGELOG.md` stays the hand-curated
+  feed source; only dated bullets under `Website updates` supply
+  `feed.xml`.
 - `.github/workflows/pr-title.yml` — conventional PR-title check
-  (squash merges make the title the commit release-please reads; the
-  local do-harness commitlint hooks cover the commits themselves).
+  (squash merges make the title the commit the release derivation reads;
+  the local do-harness commitlint hooks cover the commits themselves).
 - `scripts/generate-icons.mjs` + `public/icon-*.png`,
   `public/maskable-512.png`, `src/app/apple-icon.png` — the platform
   icon set, rendered from the `icon.svg` geometry by a dependency-free
