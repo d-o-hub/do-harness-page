@@ -3,7 +3,7 @@
 Design tokens for the do-harness landing page. The source of truth
 is `src/app/globals.css`; this document is the readable mirror. Change
 both in the same commit. The theme is called **"instrument report"**:
-warm off-white paper with a ruled grid, ink text, mono data, Swiss
+warm off-white paper with a soft neutral wash, ink text, mono data, Swiss
 editorial running heads, hairline instrument panels, and one semantic
 signal green tied to the product's own verdict colors. Layout ideas
 from Refero Styles (Vercel's typeset terminal, OpenAI's lab notebook,
@@ -147,7 +147,7 @@ lift; `.nav-shell` uses `--shadow-nav`. No card uses 16px.
 | Section rhythm | `border-t border-border` and `py-20 md:py-28` |
 | Section running head | `SectionHeader`: `01` + hairline + label row, then a 12-column title (7) and lead (5) |
 | Grid gutters | `gap-8` on 12-column grids, `gap-3` in the bento, `gap-px` in the compatibility ledger |
-| Hero field | `.hero-grid`: centered 72px ruled grid (48px below 640px), masked out before the section edge |
+| Hero field | `.hero-field`: one soft neutral radial wash at the top right, fading to transparent; no grid |
 | Compatibility ledger | Caption row, then a 4-up cell grid (2-up at `sm`, 1-up on mobile) separated by 1px `--border` gaps |
 | Bento | 4 columns: sensor cell 1x2, cells 2/1/2/1, compliance cell inverted with `bg-foreground text-background` |
 | FAQ | Accordion offset to columns 5 to 12, `max-w-[46rem]` |
@@ -250,7 +250,7 @@ Defined in `globals.css` under `@layer components`:
 | --- | --- |
 | `.panel` | Hairline `--border`, `--radius` 12px, `--card` fill, `--shadow-panel`; base for instrument panels |
 | `.nav-shell` | Hairline `--border`, 12px radius, 86% background + 20px backdrop blur, `--shadow-nav`; owns the floating nav and mobile dropdown |
-| `.hero-grid` | Ruled paper field behind the hero: border-colored 1px lines on 72px (48px mobile) cells, masked toward the bottom, 0.55 opacity |
+| `.hero-field` | Soft neutral wash behind the hero: one radial gradient of `--muted` at 82% top right, fading to transparent at 70%; no grid lines and no mask |
 | `.btn` | `h-11`, `px-5`, radius 10px, `text-[15px] font-medium`, gap 0.5rem, `scale(0.97)` on press |
 | `.btn-primary` | ink fill, paper text; hover mixes 86% primary with background (hover-capable pointers only) |
 | `.btn-secondary` | paper fill, hairline border; hover: muted fill, border darkened 26% toward foreground |

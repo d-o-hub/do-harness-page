@@ -1656,3 +1656,17 @@ Work Log:
 Stage Summary: the site uses Schibsted Grotesk, which is not on the overused-font list; detect on src/ and the static export both exit 0.
 
 Addendum to Task 45 (OG render): rendered public/og.png from scripts/og.html at 1200x630 with headless Chromium (Playwright browser with Ubuntu font libraries extracted to /tmp/pwlibs and Google Fonts served locally). Schibsted Grotesk 700 and JetBrains Mono 400/500 loaded before the screenshot; viewport and document measured 1200x630. The mono subline was 8px too wide at 23px and wrapped onto two lines, so scripts/og.html now sets it to 22px with white-space nowrap. The new PNG is 85 KB (under the 150 KB limit) and the subline sits on one line.
+
+---
+
+Task ID: 46
+Agent: Buffy (Freebuff)
+Task: Fix the codex-grid-background advisory at src/app/globals.css:179, then re-run impeccable detect on src/ and the built export.
+
+Work Log:
+- The advisory pointed at .hero-grid: a decorative two-axis ruled grid built from two hairline linear-gradient layers tiled by background-size 72px (48px below 640px), masked toward the bottom. The rule reserves grid overlays for canvas, map, blueprint, or measurement surfaces; the hero wash is decorative.
+- src/app/globals.css: replaced .hero-grid with .hero-field, one neutral radial-gradient wash (68rem x 34rem at 82% -14%, color-mix of --muted at 82% fading to transparent at 70%). The two linear-gradient layers, background-size, background-position, mask, opacity, and the 640px media query are gone. No signal color is used; the wash is neutral in both themes.
+- src/components/site/hero.tsx: the background div uses .hero-field. DESIGN.md and .agents/skills/site-design/SKILL.md now describe the soft neutral wash instead of a ruled grid. Historical worklog and CHANGELOG entries stay unchanged.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun run build exit 0; bun test tests/ 89 pass, 0 fail, 489 expects; impeccable@4.13.22 detect src/ exit 0 with 0 anti-patterns and 0 advisories; impeccable@4.13.22 detect out/ exit 0 with 0 anti-patterns (it still warns that the basePath stylesheet cannot be read, so element and color rules are partial). Viewed the built hero at 1440x900 in light and dark with headless Chromium: the soft wash sits top right, no grid, Schibsted Grotesk renders, zero console errors, scrollWidth equals innerWidth (1440).
+
+Stage Summary: .hero-field replaces the ruled grid at the hero background, and impeccable detect now reports zero findings and zero advisories on src/ and the static export.

@@ -20,7 +20,7 @@ export function Hero() {
       aria-labelledby="hero-heading"
       className="relative overflow-hidden border-b border-border"
     >
-      <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="hero-field pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-[1200px] px-5 pb-14 pt-10 md:px-8 md:pb-20 md:pt-16 lg:pb-24 lg:pt-20">
         <p className="enter flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted-foreground">
           <span className="text-foreground">compiled CLI</span>
