@@ -3,6 +3,15 @@
 Release-please inserts versioned notes above the dated website updates.
 Engineering history lives in [worklog.md](worklog.md).
 
+## [1.2.1](https://github.com/d-o-hub/do-harness-page/compare/v1.2.0...v1.2.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **site:** clear remaining rendered-page detect findings ([628be5d](https://github.com/d-o-hub/do-harness-page/commit/628be5dca4345845daf2ca2d6396e6fb18f662cc))
+* **site:** replace overused Space Grotesk with Schibsted Grotesk ([#122](https://github.com/d-o-hub/do-harness-page/issues/122)) ([34ca57d](https://github.com/d-o-hub/do-harness-page/commit/34ca57d17a8a90fd794da252126f89574b16c014))
+* **site:** resolve rendered-page detect findings ([7adeaaa](https://github.com/d-o-hub/do-harness-page/commit/7adeaaae6a7dd9a16e3c5c4bc446a8b2fd182f3b))
+
 ## [1.2.0](https://github.com/d-o-hub/do-harness-page/compare/v1.1.2...v1.2.0) (2026-12-28)
 
 
