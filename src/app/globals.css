@@ -26,7 +26,7 @@
   --color-signal: var(--signal);
   --color-signal-ink: var(--signal-ink);
   --color-signal-tint: var(--signal-tint);
-  --font-sans: var(--font-sg), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-schibsted), "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jb), "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -127,7 +127,6 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: "ss01" on;
   }
   :focus-visible {
     outline: 2px solid var(--signal);
@@ -176,33 +175,13 @@
     backdrop-filter: blur(20px);
   }
 
-  /* Ruled paper field behind the hero. Pure CSS, token-colored, masked out. */
-  .hero-grid {
-    background-image:
-      linear-gradient(
-        to right,
-        color-mix(in oklab, var(--border) 62%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--border) 62%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 72px 72px;
-    background-position: center top;
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      oklch(0 0 0 / 0.9),
-      transparent 90%
+  /* Soft paper wash behind the hero: one neutral radial fade, no grid. */
+  .hero-field {
+    background-image: radial-gradient(
+      68rem 34rem at 82% -14%,
+      color-mix(in oklab, var(--muted) 82%, transparent),
+      transparent 70%
     );
-    mask-image: linear-gradient(to bottom, oklch(0 0 0 / 0.9), transparent 90%);
-    opacity: 0.55;
-  }
-  @media (max-width: 640px) {
-    .hero-grid {
-      background-size: 48px 48px;
-    }
   }
 
   /* Footer wordmark is pure decoration: generated content keeps it out

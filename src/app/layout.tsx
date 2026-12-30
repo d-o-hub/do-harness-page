@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from 'next'
-import { Space_Grotesk, JetBrains_Mono } from 'next/font/google'
+import { Schibsted_Grotesk, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/site/theme-provider'
 import { socialMetadata } from '@/lib/social'
 
-const spaceGrotesk = Space_Grotesk({
-  variable: '--font-sg',
+const schibstedGrotesk = Schibsted_Grotesk({
+  variable: '--font-schibsted',
   subsets: ['latin'],
   display: 'swap',
 })
@@ -65,7 +65,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans`}
+        className={`${schibstedGrotesk.variable} ${jetbrainsMono.variable} font-sans`}
       >
         <script
           dangerouslySetInnerHTML={{
