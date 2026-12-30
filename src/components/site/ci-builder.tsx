@@ -78,11 +78,11 @@ export function CiBuilder({
               data-ci-snippet={`${provider}:${format}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground">
                   {providerLabel} &middot; {formatLabel}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     pinned to {installerVersion}
                   </span>
                   <CopyButton

@@ -4,7 +4,7 @@ Design tokens for the do-harness landing page. The source of truth
 is `src/app/globals.css`; this document is the readable mirror. Change
 both in the same commit. The theme is called **"instrument report"**:
 warm off-white paper with a soft neutral wash, ink text, mono data, Swiss
-editorial running heads, hairline instrument panels, and one semantic
+editorial headings, hairline instrument panels, and one semantic
 signal green tied to the product's own verdict colors. Layout ideas
 from Refero Styles (Vercel's typeset terminal, OpenAI's lab notebook,
 Notion's paper cards, Cursor's editorial columns, Raycast's floating
@@ -112,7 +112,7 @@ uses each family's default glyphs.
 | Footer wordmark | `clamp(3.25rem, 12.5vw, 9.5rem)` | `-0.07em` | `font-semibold`, `leading` 0.8, foreground at 6%, decorative `aria-hidden` |
 | Card heading | `text-[17px]` / `text-xl` / `text-3xl` | `-0.02em` | Stage, bento, CTA, and 404 headings |
 | Lead / body | `text-[17px]` to `text-lg`, `leading-relaxed` | default | `text-muted-foreground` for prose; section leads are 17px |
-| Kicker / running head | mono `text-[11px]`, `uppercase` | `0.14em` | SectionHeader labeled rule, compatibility caption, diagram labels; 11px floor, max two per region |
+| Kicker label | mono `text-[11px]`, `uppercase` | `0.14em` | Compatibility caption, diagram labels, mini kickers; 11px floor, max two per region |
 | Mini kicker | mono `text-[11px]`, `uppercase` | `0.14em` | Cell-level labels inside diagram panels (same 11px floor) |
 | Mono annotation | mono `text-[11.5px]` to `text-[12px]`, `leading-relaxed` | default | Multi-line notes that read as prose, e.g. the how-it-works "enforced at" footer |
 | Mono data | mono `text-[13px]` | default | Terminal lines, cmd rows, node labels |
@@ -120,7 +120,8 @@ uses each family's default glyphs.
 
 Display and section headings use `font-medium` with `text-balance`;
 card titles use `font-medium` or `font-semibold`. Body paragraphs get
-`text-pretty`.
+`text-pretty`. Body-copy mono labels use 12px (`text-xs`) or larger;
+11px is reserved for uppercase tracked labels and diagram chrome.
 
 ## 4. Shape
 
@@ -145,7 +146,7 @@ lift; `.nav-shell` uses `--shadow-nav`. No card uses 16px.
 | --- | --- |
 | Container | `max-w-[1200px]`, `px-5 md:px-8` |
 | Section rhythm | `border-t border-border` and `py-20 md:py-28` |
-| Section running head | `SectionHeader`: `01` + hairline + label row, then a 12-column title (7) and lead (5) |
+| Section header | `SectionHeader`: 12-column title (7) and optional lead (5); no kicker label above the heading |
 | Grid gutters | `gap-8` on 12-column grids, `gap-3` in the bento, `gap-px` in the compatibility ledger |
 | Hero field | `.hero-field`: one soft neutral radial wash at the top right, fading to transparent; no grid |
 | Compatibility ledger | Caption row, then a 4-up cell grid (2-up at `sm`, 1-up on mobile) separated by 1px `--border` gaps |
@@ -250,6 +251,7 @@ Defined in `globals.css` under `@layer components`:
 | --- | --- |
 | `.panel` | Hairline `--border`, `--radius` 12px, `--card` fill, `--shadow-panel`; base for instrument panels |
 | `.nav-shell` | Hairline `--border`, 12px radius, 86% background + 20px backdrop blur, `--shadow-nav`; owns the floating nav and mobile dropdown |
+| `.skip-link` | Fixed top-left skip link, 44px tall, radius 10px, `0 1rem` padding, paper fill, `--shadow-nav`; parked above the viewport with `translateY` and moved into view on `:focus` with the same box size in both states |
 | `.hero-field` | Soft neutral wash behind the hero: one radial gradient of `--muted` at 82% top right, fading to transparent at 70%; no grid lines and no mask |
 | `.btn` | `h-11`, `px-5`, radius 10px, `text-[15px] font-medium`, gap 0.5rem, `scale(0.97)` on press |
 | `.btn-primary` | ink fill, paper text; hover mixes 86% primary with background (hover-capable pointers only) |

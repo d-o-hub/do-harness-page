@@ -20,8 +20,6 @@ export function Thesis() {
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
         <Reveal className="lg:col-span-12">
           <SectionHeader
-            index="01"
-            label="The contract"
             id="thesis-heading"
             title={
               <>

@@ -327,10 +327,7 @@ export default async function VerifyPage() {
   const latestRuns = await Promise.all(GATES.map((g) => getLatestRun(g.file)))
   return (
     <div className="flex min-h-svh flex-col">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-sm"
-      >
+      <a href="#main" className="skip-link">
         Skip to content
       </a>
       <Nav stars={null} showSections={false} homeHref="./" />
