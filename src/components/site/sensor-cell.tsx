@@ -81,7 +81,7 @@ export function SensorCell() {
                 />
               ) : running ? (
                 <span
-                  className="size-2 animate-pulse rounded-full bg-signal motion-reduce:animate-none"
+                  className="size-2 rounded-full bg-signal"
                   aria-hidden="true"
                 />
               ) : (

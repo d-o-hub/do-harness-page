@@ -580,7 +580,7 @@ export default async function MetricsPage() {
             })}
           </div>
 
-          <p className="mt-10 border-t border-border pt-5 text-[13px] text-muted-foreground">
+          <p className="mt-10 border-t border-border pt-5 text-pretty text-[13px] text-muted-foreground">
             Snapshot taken {snapshot}. Wall clock durations include queue time;
             the runs API exposes started and updated timestamps only. Source:
             the GitHub REST API for {REPO}

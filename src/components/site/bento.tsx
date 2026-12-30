@@ -34,7 +34,7 @@ const CELLS: Cell[] = [
             </a>
           ))}
         </div>
-        <p className="mt-4 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">
+        <p className="mt-4 max-w-[62ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
           Six packs cover Rust, Node/TypeScript, Python, Go, Web UI audits,
           and generic hand-declared sensors. Each pack selects the sensors
           that fit the stack. The web pack adds axe accessibility, console

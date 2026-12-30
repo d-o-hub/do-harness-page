@@ -276,7 +276,7 @@ function WorkflowCard({ workflow }: { workflow: WorkflowDoc }) {
       >
         {workflow.name}
       </a>
-      <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+      <p className="mt-2 text-pretty text-[13px] leading-relaxed text-muted-foreground">
         {workflow.trigger}
       </p>
       <ul className="mt-3 space-y-2">
@@ -304,7 +304,7 @@ function SensorListCard({ list }: { list: SensorList }) {
         </span>
       </div>
       {list.note ? (
-        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-pretty text-[13px] leading-relaxed text-muted-foreground">
           {list.note}
         </p>
       ) : null}
@@ -359,7 +359,7 @@ export default async function VerifyPage() {
           <h2 className="mt-14 text-lg font-semibold tracking-[-0.01em]">
             Latest runs
           </h2>
-          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-[60ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
             The most recent completed run of each gate, fetched at build
             time from the{' '}
             <a
@@ -470,7 +470,7 @@ export default async function VerifyPage() {
           <h3 className="mt-8 text-[15px] font-semibold tracking-[-0.01em]">
             Sensors outside the signal sets
           </h3>
-          <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-[60ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
             These sensors are in do-harness.toml but in none of the three
             signal sets. perf runs in CI on every sweep through QA_PERF=1: a
             route that breaches a budget is sampled twice more and judged by
