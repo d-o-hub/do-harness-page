@@ -62,7 +62,7 @@ fast-moving subset.
 - Shape lock: cards, panels, images, and `.nav-shell` 12px
   (`--radius`); buttons, stage nodes, and radio options 10px; chips
   full-pill. Z-index scale 40 (nav) / 50 (overlay) / 60 (toast).
-- Fonts: Space Grotesk (`--font-sans`) for display + body,
+- Fonts: Schibsted Grotesk (`--font-sans`) for display + body,
   JetBrains Mono (`--font-mono`) for data, commands, verdicts, labels,
   and running heads. Display and section headings are `font-medium`;
   hero tracking is `-0.045em`, section tracking `-0.035em`. Both load
@@ -96,7 +96,7 @@ fast-moving subset.
 ## Regenerating the OG image
 
 `public/og.png` (1200×630) is rendered from `scripts/og.html`, which
-hardcodes the light-theme token values and pulls Space Grotesk /
+hardcodes the light-theme token values and pulls Schibsted Grotesk /
 JetBrains Mono from Google Fonts.
 
 1. Edit `scripts/og.html` (headline, subline, loop stages, chips).

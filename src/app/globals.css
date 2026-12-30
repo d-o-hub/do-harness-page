@@ -26,7 +26,7 @@
   --color-signal: var(--signal);
   --color-signal-ink: var(--signal-ink);
   --color-signal-tint: var(--signal-tint);
-  --font-sans: var(--font-sg), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-schibsted), "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jb), "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -127,7 +127,6 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: "ss01" on;
   }
   :focus-visible {
     outline: 2px solid var(--signal);

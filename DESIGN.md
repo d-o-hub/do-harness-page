@@ -96,12 +96,11 @@ Shadow colors are tokens too. `.panel`, `.cmd-deck`, `.cell:hover`, and
 
 | Family | Variable | Stack | Used for |
 | --- | --- | --- | --- |
-| Space Grotesk | `--font-sg` | `--font-sans` | Display, body, UI |
+| Schibsted Grotesk | `--font-schibsted` | `--font-sans` | Display, body, UI |
 | JetBrains Mono | `--font-jb` | `--font-mono` | Commands, data, verdicts, kickers |
 
 Both load via `next/font` in `layout.tsx` with `display: swap`. Body
-enables `font-feature-settings: "ss01"` (Space Grotesk's alternate
-glyph set).
+uses each family's default glyphs.
 
 ### Scale (measured usage, not aspirations)
 
