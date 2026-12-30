@@ -159,3 +159,12 @@ E2E_BASE_URL = "http://127.0.0.1:3000"
 WEB_AUDIT_BASE_URL = "http://127.0.0.1:3000"
 WEB_AUDIT_ROUTES = "/,/metrics,/verify"
 
+# Release automation (`.github/workflows/auto-release.yml`, run by
+# `do-harness release next|eligible|prepare`): the files a release
+# version is written into. The site publishes no npm package and
+# bun.lock carries no version, so there is no lockfile step.
+[release]
+
+[[release.targets]]
+path = "package.json"
+kind = "json-version"

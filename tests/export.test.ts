@@ -370,7 +370,7 @@ function metaContent(html: string, key: string): string | undefined {
         file: "verify.html",
         title: "How this site is verified",
         description:
-          "The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus four supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.",
+          "The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus five supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.",
         url: `${PAGES_ORIGIN}/verify`,
       },
     ];

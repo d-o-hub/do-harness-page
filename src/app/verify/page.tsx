@@ -5,7 +5,7 @@ import { socialMetadata } from '@/lib/social'
 
 const TITLE = 'How this site is verified'
 const DESCRIPTION =
-  'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus four supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.'
+  'The gates this repository runs on every change: CI checks, the do-harness verification sweep, and the Pages deploy, plus five supporting workflows, the sensor sets in do-harness.toml, and the most recent completed run per gate.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -91,7 +91,7 @@ type WorkflowDoc = {
   file: string
   name: string
   trigger: string
-  steps: string[]
+  details: string[]
 }
 
 const GATES: WorkflowDoc[] = [
@@ -99,7 +99,7 @@ const GATES: WorkflowDoc[] = [
     file: 'ci.yml',
     name: 'CI',
     trigger: 'pull requests, pushes to main, and manual dispatch',
-    steps: [
+    details: [
       'actionlint lints the workflow files (pinned v1.7.7)',
       'eslint with zero warnings allowed',
       'the repo-target audit fails when site copy names this repository outside the verify page (AGENTS.md hard rule 10)',
@@ -113,7 +113,7 @@ const GATES: WorkflowDoc[] = [
     file: 'verify.yml',
     name: 'do-harness verify',
     trigger: 'pull requests, pushes to main, and manual dispatch',
-    steps: [
+    details: [
       'installs the latest do-harness release and prints the resolved version',
       'builds the standalone bundle',
       'runs the e2e sweep twice, once per browser (chromium, firefox)',
@@ -127,7 +127,7 @@ const GATES: WorkflowDoc[] = [
     name: 'Deploy Pages',
     trigger:
       'pushes to main, manual dispatch, and dispatches from upstream-release; pull requests are covered by the other gates',
-    steps: [
+    details: [
       'runs do-harness metrics pr against the do-harness repository and records the snapshot on the metrics-history branch, which the next build restores',
       'runs the static export with a GITHUB_TOKEN lift for the API fetches',
       'uploads the export as the github-pages artifact',
@@ -142,28 +142,37 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     file: 'pr-title.yml',
     name: 'PR title',
     trigger: 'pull requests on open, edit, reopen, and new commits',
-    steps: [
+    details: [
       'checks the title against the conventional types: feat, fix, docs, test, build, ci, chore, refactor, perf',
-      'requires a subject, because a squash merge makes the title the commit message that release-please reads',
-      'lets release pull requests pass through the autorelease: pending label',
+      'requires a subject, because a squash merge makes the title the commit message the release derivation reads',
     ],
   },
   {
-    file: 'release-please.yml',
-    name: 'release-please',
-    trigger: 'pushes to main',
-    steps: [
-      'maintains the release pull request from conventional titles on main',
-      'the release pull request updates package.json, the manifest, and CHANGELOG.md',
-      'runs with the optional RELEASE_PLEASE_TOKEN secret, because GitHub holds the workflow runs of a pull request opened with GITHUB_TOKEN for manual approval',
-      'merging it tags the commit and publishes its notes on GitHub',
+    file: 'auto-release.yml',
+    name: 'auto-release',
+    trigger:
+      'a successful do-harness verify run on main, plus manual dispatch',
+    details: [
+      'starts only after the strict main gate is green for the exact current main commit',
+      'derives the next version from conventional commits with do-harness release next and applies the batch threshold (three release-worthy commits; manual dispatch can force)',
+      'applies the version to package.json with do-harness release prepare and opens a chore(release) pull request for vX.Y.Z on release/vX.Y.Z',
+      'GitHub holds that bot-authored pull request runs in action_required, so a maintainer approves the held runs and merges it; no release token secret is needed',
+    ],
+  },
+  {
+    file: 'release.yml',
+    name: 'release',
+    trigger: 'pushes of v*.*.* tags',
+    details: [
+      'asserts the tag matches the package.json version and points at a commit on main',
+      'publishes the GitHub Release with generated notes; the site itself deploys separately on every push to main',
     ],
   },
   {
     file: 'upstream-release.yml',
     name: 'upstream-release',
     trigger: 'every 15 minutes, plus manual dispatch',
-    steps: [
+    details: [
       'reads the latest do-harness release tag, the install.sh.sha256 digest or the no-installer-assets state, and the head of upstream main',
       'compares all three against the release, checksum, and main markers on the deployed page',
       'dispatches Deploy Pages when the page lags any value, then watches that run to its exit code',
@@ -175,7 +184,7 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     name: 'dependabot-automerge',
     trigger:
       'Dependabot pull requests, pushes to main, a 15-minute schedule, and manual dispatch',
-    steps: [
+    details: [
       'arms squash auto-merge on new Dependabot pull requests',
       'a sweep refreshes pull requests that are behind main or in conflict by closing and reopening them, then re-arms auto-merge',
       'squash-merges a pull request directly when it is already mergeable',
@@ -280,7 +289,7 @@ function WorkflowCard({ workflow }: { workflow: WorkflowDoc }) {
         {workflow.trigger}
       </p>
       <ul className="mt-3 space-y-2">
-        {workflow.steps.map((step) => (
+        {workflow.details.map((step) => (
           <li
             key={step}
             className="text-[13px] leading-relaxed text-muted-foreground"
@@ -338,8 +347,8 @@ export default async function VerifyPage() {
           </h1>
           <p className="mt-5 max-w-[70ch] text-pretty text-[17px] leading-relaxed text-muted-foreground">
             This repository runs do-harness on itself. The same CLI the
-            page advertises gates every change here: seven GitHub Actions
-            workflows (three gates and four supporting workflows) and the
+            page advertises gates every change here: eight GitHub Actions
+            workflows (three gates and five supporting workflows) and the
             do-harness sensor sets in{' '}
             <code className="font-mono text-[13px] text-foreground">
               do-harness.toml
@@ -426,8 +435,8 @@ export default async function VerifyPage() {
             Supporting workflows
           </h2>
           <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            Four more workflows keep pull requests, releases, upstream sync,
-            and dependency updates moving. All seven workflow files live in{' '}
+            Five more workflows keep pull requests, releases, upstream sync,
+            and dependency updates moving. All eight workflow files live in{' '}
             <code className="font-mono text-[13px] text-foreground">
               .github/workflows
             </code>

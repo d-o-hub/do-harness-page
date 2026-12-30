@@ -1,10 +1,11 @@
 # Squash merges make the pull request title the commit message that lands
 # on main, so the convention has to be enforced on the title, not the
 # branch's commits (local do-harness commitlint hooks already cover the
-# commits themselves). release-please reads these titles to group the
-# changelog and compute the next version, so a nonconventional title does
-# not fail loudly: it silently drops out of the release notes. This check
-# makes it fail the PR instead.
+# commits themselves). The release derivation (`do-harness release next`
+# in auto-release.yml) reads these titles to compute the next version,
+# so a nonconventional title does not fail loudly: it silently drops out
+# of the release notes and the bump. This check makes it fail the PR
+# instead.
 
 name: PR title
 
@@ -35,7 +36,3 @@ jobs:
             refactor
             perf
           requireSubject: true
-          # The release pull request release-please opens is titled
-          # "chore(main): release 1.0.0" and must pass this check.
-          ignoreLabels: |
-            autorelease: pending

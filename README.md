@@ -45,13 +45,17 @@ design records; keep both in sync with the page.
 
 - GitHub Pages: automatic on every push to `main`; `DEPLOY.md` holds the
   checklist and the post-deploy verification.
-- Releases: release-please accumulates merged conventional PR titles into
-  a release pull request; merging it tags `v<version>`, bumps
-  `package.json`, and publishes the GitHub Release. Release notes go
-  into [CHANGELOG.md](CHANGELOG.md). Add dated site updates under
-  Website updates for the Atom feed. Release pull requests need the
-  optional `RELEASE_PLEASE_TOKEN` repository secret for automatic CI;
-  see [DEPLOY.md](DEPLOY.md) section 6.
+- Releases: `.github/workflows/auto-release.yml` follows the do-harness
+  repository's release train. After a green `do-harness verify` run on
+  `main`, it derives the next version from merged conventional PR titles
+  with `do-harness release next`, opens a reviewed release pull request
+  on `release/v<version>` that bumps `package.json`, and a maintainer
+  approves the held runs and merges it. Pushing the matching `v<version>`
+  tag runs `.github/workflows/release.yml` and publishes the GitHub
+  Release with generated notes. No release token secret is needed.
+  `CHANGELOG.md` stays the hand-curated record; dated site updates under
+  Website updates supply the Atom feed. See [DEPLOY.md](DEPLOY.md)
+  section 6.
 - Standalone server: `bun run build && bun run start`. Works on any
   Node 18+ runtime; bun is not required to serve.
 

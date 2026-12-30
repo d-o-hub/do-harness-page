@@ -1,0 +1,172 @@
+# Release proposals are derived by `do-harness release` from the
+# conventional squash-merge commits on main, the same policy the
+# do-harness repository uses: only a successful strict main gate
+# (`do-harness verify`) starts a run, the exact verified commit must
+# still be the main tip, the derived version is applied with
+# `release prepare`, and the pull request is opened on
+# `release/v<version>` by github-actions[bot].
+#
+# GitHub holds the `pull_request` workflow runs of a bot-authored pull
+# request in `action_required` until a user with write access approves
+# them, so a maintainer approves the held runs on the release pull
+# request and merges it. No extra token secret is needed. Merging lands
+# the version on main; pushing the matching `v<version>` tag then runs
+# release.yml, which publishes the GitHub Release.
+#
+# A manual `workflow_dispatch` forces a proposal below the batch
+# threshold; the exact main commit must still have a successful
+# `verify.yml` run.
+
+name: auto-release
+
+on:
+  workflow_run:
+    workflows: ["do-harness verify"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Open the proposal even when the batch threshold is not met
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # One non-canceling run per verified commit: a manual dispatch for the
+  # same SHA joins its workflow_run, while a newer SHA fails fast on the
+  # main-tip assertion instead of queueing behind an obsolete derivation.
+  group: auto-release-${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    name: propose the next release
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main') ||
+      github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    steps:
+      - name: Check out the history the derivation walks
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Install do-harness
+        run: bash scripts/install-cli.sh
+        env:
+          DO_HARNESS_VERSION: ${{ vars.DO_HARNESS_VERSION }}
+
+      - name: Assert the verified main commit is still current
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EXPECTED_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          actual="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          test -n "$actual"
+          if [ "$actual" != "$EXPECTED_SHA" ]; then
+            echo "main advanced after the gate; the newer commit will trigger its own run" >&2
+            exit 1
+          fi
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            green="$(gh run list --workflow verify.yml --commit "$EXPECTED_SHA" --limit 20 --json conclusion --jq 'any(.[]; .conclusion == "success")')"
+            if [ "$green" != true ]; then
+              echo "no successful verify.yml run exists for $EXPECTED_SHA" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Derive the next version
+        id: derive
+        env:
+          FORCE_RELEASE: ${{ inputs.force || 'false' }}
+        run: |
+          set -eu
+          report="$(do-harness release next --format json)"
+          printf '%s\n' "$report"
+          for field in bump next basis commits release_worthy; do
+            value="$(printf '%s' "$report" | jq -r --arg key "$field" '.[$key]')"
+            printf '%s=%s\n' "$field" "$value" >> "$GITHUB_OUTPUT"
+          done
+          bump="$(printf '%s' "$report" | jq -r '.bump')"
+          worthy="$(printf '%s' "$report" | jq -r '.release_worthy')"
+          eligible=false
+          case "$bump" in
+            major | minor | patch)
+              eligible="$(do-harness release eligible "$worthy" "$bump")"
+              if [ "$FORCE_RELEASE" = true ]; then
+                eligible=true
+              fi
+              ;;
+            none | pending | pending-release | held-rename) ;;
+            *)
+              echo "unknown release-derivation bump: $bump" >&2
+              exit 1
+              ;;
+          esac
+          printf 'eligible=%s\n' "$eligible" >> "$GITHUB_OUTPUT"
+          printf 'release eligibility: %s (bump=%s release-worthy=%s force=%s)\n' "$eligible" "$bump" "$worthy" "$FORCE_RELEASE"
+
+      - name: Apply the next version and open the release pull request
+        if: steps.derive.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ steps.derive.outputs.next }}
+          BUMP: ${{ steps.derive.outputs.bump }}
+          BASIS: ${{ steps.derive.outputs.basis }}
+          COMMITS: ${{ steps.derive.outputs.commits }}
+        run: |
+          set -eu
+          branch="release/v${NEXT}"
+          open="$(gh pr list --state open --limit 100 --json number,headRefName \
+            --jq '.[] | select(.headRefName | test("^release/v[0-9]+[.][0-9]+[.][0-9]+$")) | "\(.number) \(.headRefName)"')"
+          while read -r number head; do
+            [ -n "$number" ] || continue
+            if [ "$head" = "$branch" ]; then
+              echo "a proposal for $branch is already open (#$number)"
+              exit 0
+            fi
+            gh pr close "$number" --comment "Superseded by ${branch}, which carries the commits now on main."
+            git push origin --delete "$head"
+          done <<< "$open"
+          do-harness release prepare "$NEXT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add --all
+          if git diff --cached --quiet; then
+            echo "release prepare changed nothing for v${NEXT}"
+            exit 0
+          fi
+          git commit -m "chore(release): prepare v${NEXT}"
+          git push origin "$branch"
+          body="$(cat <<EOF
+          Release proposal derived by \`do-harness release next\` from the conventional commits on main.
+
+          - Version: v${NEXT}
+          - Bump: ${BUMP}
+          - Basis: ${BASIS}
+          - Commits since ${BASIS}: ${COMMITS}
+
+          Approve the held workflow runs on this pull request, then merge it. After the merge, tag the merge commit and push the tag:
+
+          \`\`\`
+          git tag v${NEXT}
+          git push origin v${NEXT}
+          \`\`\`
+
+          The tag push runs release.yml, which creates the GitHub Release.
+          EOF
+          )"
+          gh pr create --head "$branch" --title "chore(release): v${NEXT}" --body "$body"
