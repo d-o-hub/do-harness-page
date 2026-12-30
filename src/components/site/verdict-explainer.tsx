@@ -157,7 +157,7 @@ export function VerdictExplainer() {
       <h3 className="text-base font-semibold tracking-[-0.01em]">
         Toggle sensors, read the verdict
       </h3>
-      <p className="mt-2 max-w-[70ch] text-pretty text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-2 max-w-[58ch] text-pretty text-sm leading-relaxed text-muted-foreground">
         A sensor is unrunnable when its program cannot be spawned, its argv is
         empty, or a declared argv path is missing. Unrunnable sensors are named
         in the JSON report and keep a mixed run at exit 1; every selected
@@ -205,7 +205,7 @@ export function VerdictExplainer() {
         <div>
           <div
             aria-live="polite"
-            className="rounded-lg border border-border bg-background p-4"
+            className="border-b border-border pb-4"
           >
             <span className={`inline-flex items-center ${CHIP_CLASS[verdict.tone]}`}>
               {verdict.exit}
@@ -218,7 +218,7 @@ export function VerdictExplainer() {
             role="region"
             aria-label="Simulated verify JSON report"
             tabIndex={0}
-            className="cmd mt-3 h-[252px] overflow-x-auto p-4 text-[12px] leading-[20px]"
+            className="cmd mt-4 h-[252px] overflow-x-auto p-4 text-[12px] leading-[20px]"
           >
             <code>{report}</code>
           </pre>

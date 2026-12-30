@@ -145,12 +145,7 @@ export function Install({
               {methods.map((m, i) => (
                 <Reveal key={m.label} delay={Math.min(i * 0.05, 0.2)}>
                   <div className="grid gap-3 py-6 md:grid-cols-[8.5rem_minmax(0,1fr)] md:gap-6">
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-[11px] text-muted-foreground">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <h3 className="text-[15px] font-medium">{m.label}</h3>
-                    </div>
+                    <h3 className="text-[15px] font-medium">{m.label}</h3>
 
                     <div className="min-w-0">
                       <p className="max-w-[62ch] text-pretty text-sm leading-relaxed text-muted-foreground">

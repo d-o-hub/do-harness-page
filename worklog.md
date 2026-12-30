@@ -1688,3 +1688,21 @@ Work Log:
 Stage Summary: the skip link reveals by transform only, the ghost stage numbers are removed, the flagged 11px mono text is 12px, and all eight kicker labels are gone; rendered detect confirms the targeted findings are resolved, leaving only the out-of-scope line-length, pulsing-dot, nested-cards, straggler, and install-step numbered-label findings.
 
 Addendum to Task 47 (CI fix pass): the PR verify job failed the viewport-ux sensor with focus-visibility findings on the skip link on every route and cell. scripts/web-ui/lib/page-probe.mjs skips controls that are clip-hidden until focused, but it measures other controls before calling focus, so the offscreen translateY box read as outside the viewport. .skip-link now also sets clip-path: inset(50%) and white-space: nowrap at rest, and :focus clears clip-path while still moving the box with translateY only; box size, padding, and font stay identical in both states. DESIGN.md and the committed worklog entry were updated for the clip step. Merged current main (34ca57d) into the branch with the same tree so the PR diff is only this task's 18 files, then pushed.
+
+---
+
+Task ID: 48
+Agent: Buffy (Freebuff)
+Task: Fix the remaining rendered-page impeccable findings on / and /verify: the line-length warnings, the pulsing status dot, the nested cards, the straggler lines, and the numbered install-step labels; re-run detect against the running site, then commit, open a PR, and check CI.
+
+Work Log:
+- verdict-explainer.tsx: narrowed the sensor state explanation from max-w-[70ch] to max-w-[58ch], clearing the one line-length warning on /. Flattened the verdict readout box from a nested rounded border card to a bottom hairline block and moved the JSON report pre to mt-4, clearing the nested-cards advisory.
+- bento.tsx: added text-pretty to the language packs paragraph so Lighthouse. no longer sits alone on the last line.
+- sensor-cell.tsx: removed animate-pulse and motion-reduce:animate-none from the running sensor dot; it is now a static size-2 signal dot, with the check mark and running chip still carrying the state.
+- setup-builder.tsx: flattened the pack result box from a rounded border background card to a top hairline block (mt-4 border-t pt-4), clearing the nested-cards warning inside the setup panel.
+- install.tsx: removed the 01 to 05 mono index labels above the five install method h3 rows (npx, Windows, Shell, Cargo, Source), clearing all five numbered-section-labels advisories.
+- verify/page.tsx: narrowed the Latest runs and Sensors outside the signal sets paragraphs to max-w-[60ch], clearing both line-length warnings. Added text-pretty to the WorkflowCard trigger and SensorListCard note paragraphs, clearing the dispatch and pre-verified. straggler advisories.
+- metrics/page.tsx: added text-pretty to the snapshot footnote paragraph, clearing the remaining straggler advisory on /metrics.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; bun test tests/ 89 pass, 0 fail, 489 expect calls; bun run build exit 0; bun run build:pages exit 0; impeccable detect src/ exit 0; detect out/ exit 0; git diff --check clean; no new em or en dashes. Rendered impeccable detect on the standalone server at 127.0.0.1:3011: / exit 0 with 0 findings and 0 advisories (was 3 anti-patterns and 7 advisories), /verify exit 0 with 0 findings (was 2 anti-patterns and 2 advisories), /metrics exit 0 with 0 findings (was 1 straggler advisory). Browser-only sweep: e2e pass, viewport-ux clean across 72 cells, a11y clean on 3 routes, console clean on 3 routes; overflow check at 1440, 768, and 390 on all three routes in light and dark had 0 overflow cells and 0 console errors; setup panel, verdict panel, install rows, sensor cell, and verify cards checked in light and dark screenshots.
+
+Stage Summary: the remaining rendered-page findings are gone; rendered impeccable detect now returns zero findings and zero advisories on /, /verify, and /metrics, and lint, typecheck, tests, builds, static detect, browser sensors, and the visual check pass.

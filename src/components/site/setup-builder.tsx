@@ -36,7 +36,7 @@ export function SetupBuilder() {
       </div>
 
       <div
-        className="mt-4 rounded-lg border border-border bg-background p-3.5"
+        className="mt-4 border-t border-border pt-4"
         aria-live="polite"
       >
         <p className="font-mono text-[13px] text-foreground">
