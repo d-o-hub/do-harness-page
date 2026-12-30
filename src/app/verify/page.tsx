@@ -155,7 +155,7 @@ const SUPPORTING_WORKFLOWS: WorkflowDoc[] = [
     details: [
       'starts only after the strict main gate is green for the exact current main commit',
       'derives the next version from conventional commits with do-harness release next and applies the batch threshold (three release-worthy commits; manual dispatch can force)',
-      'applies the version to package.json with do-harness release prepare and opens a chore(release): v<version> pull request on release/v<version>',
+      'applies the version to package.json with do-harness release prepare and opens a chore(release) pull request for vX.Y.Z on release/vX.Y.Z',
       'GitHub holds that bot-authored pull request runs in action_required, so a maintainer approves the held runs and merges it; no release token secret is needed',
     ],
   },
