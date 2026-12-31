@@ -33,6 +33,7 @@ export const metadata: Metadata = {
 ----------------------------------------------------------------- */
 
 const REPO = 'd-o-hub/do-harness'
+const PR_LOOP_COMMAND = `do-harness metrics pr --repo ${REPO} --format json`
 const CLOSED_PRS_API = `https://api.github.com/repos/${REPO}/pulls?state=closed&per_page=30`
 const RUNS_API = (workflow: string) =>
   `https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/runs?per_page=30`
@@ -49,7 +50,7 @@ function apiHeaders(): HeadersInit {
 
 /* ----------------------------------------------------------------
    PR-loop measures, computed by the do-harness CLI itself. The
-   Deploy Pages workflow runs `do-harness metrics pr --format json`
+   Deploy Pages workflow runs PR_LOOP_COMMAND
    before the export and writes pr-loop.json (gitignored); this page
    reads it at build time. A missing file is the expected state for
    local and CI builds, so every consumer renders the explicit
@@ -419,7 +420,7 @@ export default async function MetricsPage() {
           <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
             Computed by the harness itself:{' '}
             <code className="font-mono text-[13px] text-foreground">
-              do-harness metrics pr
+              {PR_LOOP_COMMAND}
             </code>{' '}
             runs before the export and measures the {intOf(prLoop?.limit) ?? 30}{' '}
             newest pull requests updated in the last 30 days. Time-to-green
@@ -588,8 +589,9 @@ export default async function MetricsPage() {
               <>
                 ; PR loop measures from{' '}
                 <code className="font-mono text-[12px]">
-                  {prLoopVersion ? `${prLoopVersion} metrics pr` : 'do-harness metrics pr'}
+                  {PR_LOOP_COMMAND}
                 </code>
+                {prLoopVersion && ` (version ${prLoopVersion})`}
               </>
             )}
             .

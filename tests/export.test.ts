@@ -249,6 +249,9 @@ function metaContent(html: string, key: string): string | undefined {
   test("pr loop measures ship the harness snapshot or degrade explicitly", () => {
     const html = readOut("metrics.html");
     expect(html).toContain("PR loop measures");
+    const command = "do-harness metrics pr --repo d-o-hub/do-harness --format json";
+    expect(html).toContain(command);
+    expect(readOut("verify.html")).toContain(command);
     for (const label of [
       "Green heads",
       "Pushes per green",
