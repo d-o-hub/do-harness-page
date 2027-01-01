@@ -215,7 +215,6 @@ const ALL_SENSORS = [
   'console',
   'perf',
   'visual',
-  'i18n',
   'seo',
   'repo-target',
   'skills-metadata',
@@ -488,7 +487,7 @@ export default async function VerifyPage() {
             still fails.
           </p>
           <p className="mt-3 max-w-[70ch] text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            visual (screenshot diff), i18n, and seo run locally through the
+            visual (screenshot diff) and seo run locally through the
             --only option; seo needs the export from{' '}
             <code className="font-mono text-[13px] text-foreground">
               bun run build:pages
