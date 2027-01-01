@@ -1724,3 +1724,16 @@ Work Log:
 - Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; node scripts/repo-target-audit.mjs clean (52 files); node scripts/skills-metadata-audit.mjs clean (6 skills); bun run build:pages exit 0; bun test tests/ 92 pass, 0 fail, 503 expect calls; actionlint 1.7.8-style v1.7.7 (sha256 verified) exit 0 on every workflow; bash -n over every run block in auto-release.yml and release.yml exit 0; `do-harness release prepare 1.2.1` with the new [release] table rewrites only package.json and creates no lockfile; `do-harness release next --format json` on main derives current 1.2.0, basis v1.2.0, bump patch, next 1.2.1, release-worthy 3. The two new workflows have not run on GitHub yet; the next green do-harness verify run on main after merge is their first run.
 
 Addendum to Task 49 (CI fix pass): Codacy flagged the new verify page workflow cards with "Non-HTML variable 'steps' is used to store raw HTML" at src/app/verify/page.tsx:155. The rule matched the placeholder `<version>` inside the card strings. The WorkflowDoc field and its renderer now use `details` instead of `steps`, and the auto-release card says `vX.Y.Z` and `release/vX.Y.Z` instead of angle-bracket placeholders; no rendered markup structure changes. Re-verified: bun run lint exit 0; bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun test tests/ 92 pass, 0 fail.
+
+---
+
+Task ID: metrics-repo-argument
+Agent: Devin
+Task: Check website CLI examples against do-harness v0.13.0.
+
+Work Log:
+- Reproduced exit 2 without --repo. The Pages command returned JSON for d-o-hub/do-harness with a local gh fixture. Added the required version to release prepare after testing on a temporary manifest.
+- Matched the metrics and verification pages to the workflow, kept the version outside the command, and checked both exports.
+- Static export, website tests and the strict standalone QA sweep passed.
+
+Stage Summary: The displayed PR metrics command now names the repository it measures.
