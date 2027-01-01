@@ -1737,3 +1737,18 @@ Work Log:
 - Static export, website tests and the strict standalone QA sweep passed.
 
 Stage Summary: The displayed PR metrics command now names the repository it measures.
+
+---
+
+Task ID: 50
+Agent: Vibe Code
+Task: Quick cleanup: remove the stale src/app/api/route.ts reference from DEPLOY.md (the file no longer exists) and deregister the i18n sensor from do-harness.toml (single-locale site, sensor never runs in any signal set).
+
+Work Log:
+- DEPLOY.md: dropped the two-line bullet describing src/app/api/route.ts as a dead scaffold; the file was already removed from the tree.
+- do-harness.toml: removed the [[sensors]] i18n block and all four comment references (header env-var note, local deep sweeps list, [env] sensor list). The i18n runner scripts and web-ui library tests remain in place as pack library code; only the sensor registration is gone.
+- src/app/verify/page.tsx: removed i18n from ALL_SENSORS and updated the outside-sensors prose to "visual (screenshot diff) and seo".
+- AGENTS.md: repository map now reads "local-only perf/visual runners" without i18n.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun test tests/ 92 pass, 0 fail, 505 expect calls (the verify-page sync test reads the rebuilt out/verify.html); repo-target audit clean (52 files); skills-metadata audit clean (6 skills).
+
+Stage Summary: stale API-route doc reference removed and the i18n sensor deregistered from do-harness.toml, the verify page, and AGENTS.md; all lint, typecheck, test, and audit gates pass.

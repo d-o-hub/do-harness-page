@@ -72,8 +72,6 @@ Export-mode differences to know about:
 - The page is fully prerendered at build time — the star count and the
   install-script checksum are frozen at the moment of the build; they
   refresh on the next `build:pages` run, not hourly.
-- `src/app/api/route.ts` is exported as a static file; the route is a
-  dead scaffold, nothing on the page calls it.
 - Metadata (canonical, og:image, sitemap, robots) resolves against the
   Pages origin through the same `NEXT_PUBLIC_SITE_URL` variable — the
   robots sitemap join is subpath-safe (`/do-harness-page/sitemap.xml`).
