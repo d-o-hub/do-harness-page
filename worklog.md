@@ -1752,3 +1752,20 @@ Work Log:
 - Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; bun run build:pages exit 0; bun test tests/ 92 pass, 0 fail, 505 expect calls (the verify-page sync test reads the rebuilt out/verify.html); repo-target audit clean (52 files); skills-metadata audit clean (6 skills).
 
 Stage Summary: stale API-route doc reference removed and the i18n sensor deregistered from do-harness.toml, the verify page, and AGENTS.md; all lint, typecheck, test, and audit gates pass.
+
+---
+
+Task ID: feed-stable-ids
+Agent: Vibe Code
+Task: Close issue #130: keep Atom entry IDs stable when new website updates are prepended, inserted on the same day, reordered, or corrected.
+
+Work Log:
+- src/lib/changelog.ts: the trailing stamp now accepts comma-separated tokens after the date: a #PR ref and one permanent feed key (letter first, then letters, digits, ".", "_", "-"). Entry gains key: string | null; a stamp with two keys throws.
+- src/lib/feed.ts (new): buildFeed(markdown, base) renders the Atom XML from any changelog source so tests can render fixtures. Entry IDs are the feed URL plus the stamp key, never the array index. The build throws on a dated bullet without a key and on duplicate keys. originUrl keeps the Pages base path join; escapeXml unchanged.
+- src/app/feed.xml/route.ts: thin wrapper over buildFeed with the same NEXT_PUBLIC_SITE_URL base and content type as before.
+- CHANGELOG.md: all 93 dated Website updates bullets migrated by script; each stamp gained the key e-YYYY-MM-DD-N reproducing the entry's currently published ID fragment, so every published ID survives. Verified per entry that date, title, text, and order are unchanged. The header now documents the authoring rule (unique permanent key, never reuse or reword, #PR ref may precede it, build fails on missing or duplicate keys).
+- AGENTS.md: repository map and release-train notes now state that feed entry IDs are the permanent stamp keys.
+- Tests: tests/changelog.test.ts covers key parsing, wrapped stamps, the two-key error, and unique non-null keys on the committed changelog; tests/feed.test.ts (new) renders before and after prepend, same-day insertion, reorder, and wording correction, asserting stable unique IDs and exactly one new ID per insertion, plus missing-key and duplicate-key build failures and Pages base path with XML escaping.
+- Verification: bun run lint exit 0; bunx tsc --noEmit exit 0; bun run build exit 0; bun run build:pages exit 0; bun test tests/ 102 pass, 0 fail, 529 expect calls; repo-target audit clean (53 files); skills-metadata audit clean (6 skills). The exported out/feed.xml carries the same ID strings as the previously published feed (feed.xml#e-YYYY-MM-DD-N).
+
+Stage Summary: Atom feed entry IDs are permanent stamp keys instead of array indexes; all 93 published IDs are preserved by the migration, and prepends, same-day insertions, reorders, and wording corrections no longer shift them.

@@ -36,7 +36,9 @@ to a replacement through a documented pull request instead.
   design tokens**), `not-found.tsx` (branded 404, same tokens),
   `robots.ts`, `sitemap.ts`, `manifest.ts` (web app manifest with
   relative icon/start urls), `feed.xml/route.ts` (Atom feed generated
-  from CHANGELOG.md at build time), `icon.svg`, `apple-icon.png`
+  from CHANGELOG.md at build time; entry IDs are the permanent feed
+  keys in the dated bullet stamps, never array indexes),
+  `icon.svg`, `apple-icon.png`
   (generated, see `scripts/generate-icons.mjs`).
 - `src/components/site/` — one file per section or diagram; no
   shared UI kit. `use-loop-stage.ts` is the shared animation
@@ -101,7 +103,10 @@ to a replacement through a documented pull request instead.
   the tag against `package.json` and `main` and publishes the GitHub
   Release with generated notes. `CHANGELOG.md` stays the hand-curated
   feed source; only dated bullets under `Website updates` supply
-  `feed.xml`.
+  `feed.xml`, and each dated bullet stamp carries a permanent unique
+  feed key (authoring rule in the `CHANGELOG.md` header): never reuse,
+  rename, or derive it from wording or position, or published entry
+  IDs shift.
 - `.github/workflows/pr-title.yml` — conventional PR-title check
   (squash merges make the title the commit the release derivation reads;
   the local do-harness commitlint hooks cover the commits themselves).
